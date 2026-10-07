@@ -1,0 +1,19 @@
+PHASE 2 MODEL EVALUATION
+--------------------------
+Train games (pre-2023): 18915
+Test games (2023-Present): 4244
+
+Model Brier Score: 0.24835
+Base Brier Score : 0.25007
+Log Loss         : 0.68984
+ROC-AUC          : 0.54998
+
+Bootstrap Brier Reduction (Base - Model):
+Mean Reduction: 0.00173
+95% CI: [0.00081, 0.00260]
+Statistically Significant Edge: True
+
+Coefficients:
+Intercept (HFA): -0.3766
+Home 5v5 xGF%: 5.5080
+Away 5v5 xGF%: -4.7937

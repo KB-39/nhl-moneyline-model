@@ -1,3 +1,3 @@
 # STATE
-Phase: 1
-Status: MoneyPuck data ingested and audited. Schema discovered.
+Phase: 2
+Status: Base model trained and evaluated. Output saved.
