@@ -1,0 +1,26 @@
+name: Phase 2 Base Model Training
+on:
+  workflow_dispatch:
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+      - name: Run Phase 2 Model
+        run: python src/phase2_model.py
+      - name: Commit and Push
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add requirements.txt data/historical/ docs/STATE.md || true
+          git commit -m "Phase 2: Base logistic regression model" || echo "No changes to commit"
+          git push
