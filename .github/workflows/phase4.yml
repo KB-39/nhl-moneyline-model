@@ -1,0 +1,26 @@
+name: Phase 4 Situational Ablation
+on:
+  workflow_dispatch:
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+      - name: Run Phase 4 Ablation
+        run: python src/phase4_ablation.py
+      - name: Commit and Push
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add data/historical/ docs/STATE.md || true
+          git commit -m "Phase 4: Situational ablation and final weights" || echo "No changes to commit"
+          git push
