@@ -1,3 +1,3 @@
 # STATE
-Phase: 3
-Status: Goalie Ablation complete. Feature Kept.
+Phase: 4
+Status: Situational Ablation complete. Final model locked.

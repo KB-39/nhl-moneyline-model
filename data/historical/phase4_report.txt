@@ -1,0 +1,15 @@
+PHASE 4 SITUATIONAL ABLATION EVALUATION
+---------------------------------------
+Test games (2023-Present): 4244
+
+Base+GSAx (Champ) Brier : 0.24765
+Situational Model Brier : 0.24624
+
+Bootstrap Brier Reduction (Champ - Situational):
+Mean Reduction: 0.00142
+95% CI: [0.00082, 0.00203]
+Statistically Significant Improvement: True
+DECISION: KEEP Special Teams & Rest
+
+FINAL MODEL FEATURES:
+home_xGF_ratio, away_xGF_ratio, home_GSAx, away_GSAx, home_PP_xGF, away_PP_xGF, home_b2b, away_b2b
