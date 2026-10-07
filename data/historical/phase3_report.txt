@@ -1,0 +1,15 @@
+PHASE 3 GOALIE ABLATION EVALUATION
+----------------------------------
+Test games (2023-Present): 4244
+
+Base Model Brier Score : 0.24835
+GSAx Model Brier Score : 0.24765
+
+Bootstrap Brier Reduction (Base - GSAx Model):
+Mean Reduction: 0.00068
+95% CI: [0.00029, 0.00105]
+Statistically Significant Improvement: True
+DECISION: KEEP Goalie GSAx
+
+Individual Goalie File Schema Discovery:
+UNVERIFIED: HTTP Error 403: Forbidden

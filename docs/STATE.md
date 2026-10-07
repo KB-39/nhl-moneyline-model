@@ -1,3 +1,3 @@
 # STATE
-Phase: 2
-Status: Base model trained and evaluated. Output saved.
+Phase: 3
+Status: Goalie Ablation complete. Feature Kept.
