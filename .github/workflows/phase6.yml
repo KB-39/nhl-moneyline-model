@@ -1,0 +1,27 @@
+name: Phase 6 Betting Math Unit Tests
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run Math Unit Tests
+        run: python -m unittest discover tests/
+      - name: Update State
+        run: |
+          echo -e "# STATE\nPhase: 6\nStatus: Betting math library created and unit tests passed." > docs/STATE.md
+      - name: Commit and Push
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add src/betting_math.py tests/ docs/STATE.md || true
+          git commit -m "Phase 6: Betting math and unit tests" || echo "No changes to commit"
+          git push
