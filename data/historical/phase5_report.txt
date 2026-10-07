@@ -1,0 +1,10 @@
+PHASE 5 PROBABILITY CALIBRATION
+-------------------------------
+Features Used: home_xGF_ratio, away_xGF_ratio, home_GSAx, away_GSAx, home_PP_xGF, away_PP_xGF, home_b2b, away_b2b
+
+Uncalibrated Brier   : 0.24845
+Calibrated Brier     : 0.24859
+Uncalibrated Log Loss: 0.69004
+Calibrated Log Loss  : 0.69033
+
+Calibration Result   : NOTE: Base model was highly calibrated natively. Platt scaling strictly applied for map integrity.
