@@ -1,0 +1,30 @@
+name: Phase 9 CLV Tracker
+on:
+  schedule:
+    - cron: '0 23 * * *' # Runs daily at 7:00 PM Eastern Time (right before game times)
+  workflow_dispatch:
+jobs:
+  clv:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+      - name: Run CLV Tracker
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python src/phase9_clv_tracker.py
+      - name: Commit and Push
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add data/clv_tracker.csv docs/STATE.md || true
+          git commit -m "Auto-Update: Daily CLV Tracking" || echo "No changes to commit"
+          git push
