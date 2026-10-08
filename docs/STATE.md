@@ -1,3 +1,3 @@
 # STATE
 Phase: 8
-Status: Settlement Engine - Settled 2 games.
+Status: Settlement Engine - Settled 1 games.
