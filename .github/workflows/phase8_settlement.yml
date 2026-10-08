@@ -1,0 +1,28 @@
+name: Phase 8 Settlement Engine
+on:
+  schedule:
+    - cron: '0 12 * * *' # Runs at 8:00 AM Eastern Time (Before predictions)
+  workflow_dispatch:
+jobs:
+  settle:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+      - name: Run Settlement
+        run: python src/phase8_settlement.py
+      - name: Commit and Push
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add data/settlements.csv docs/STATE.md || true
+          git commit -m "Auto-Update: Game Settlements" || echo "No changes to commit"
+          git push
