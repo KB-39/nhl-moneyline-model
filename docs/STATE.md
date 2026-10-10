@@ -1,3 +1,3 @@
 # STATE
-Phase: 8
-Status: Settlement Engine - Settled 4 games.
+Phase: 7
+Status: Daily Engine - Ran successfully. Processed 11 games.
