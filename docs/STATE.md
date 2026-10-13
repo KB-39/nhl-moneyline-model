@@ -1,3 +1,3 @@
 # STATE
-Phase: 9
-Status: CLV Tracker - Ran successfully. Missing odds for CLV.
+Phase: 8
+Status: Settlement Engine - Settled 2 games.
