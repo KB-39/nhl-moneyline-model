@@ -1,3 +1,3 @@
 # STATE
-Phase: 9
-Status: CLV Tracker - Ran successfully. Tracked CLV for 1 bets.
+Phase: 8
+Status: Settlement Engine - Settled 2 games.
