@@ -1,0 +1,16 @@
+UPGRADE 4 — STARTING GOALIE GSAx ABLATION REPORT (REGULAR SEASON)
+=================================================================
+Goalies Loaded: 261/262 | Max Team Date: 20261114 | Max Goalie Date: 20261114
+Starter Match Coverage: 2023-2026=99.98% (n=4261) | Season 2026=100.00% (n=325)
+
+STEP A — VALIDATION (Train 2015-2020, Val 2021-2022):
+  Champion (Team GSAx Only) -> Brier: 0.23291 | LogLoss: 0.65827 | Acc: 62.04%
+  Starter GSAx Only         -> Brier: 0.23342 | LogLoss: 0.65943 | Acc: 61.59%
+  Team + Starter GSAx       -> Brier: 0.23327 | LogLoss: 0.65911 | Acc: 61.66%
+  VALIDATION WINNER: Team + Starter GSAx
+
+STEP B — UNTOUCHED HOLDOUT (Train 2015-2022, Test 2023-2026, n=4261):
+  Live Champion : Brier=0.24226 | LogLoss=0.67750 | AUC=0.60072 | Acc=56.68%
+  Team + Starter GSAx: Brier=0.24200 | LogLoss=0.67690 | AUC=0.60167 | Acc=56.86%
+  Bootstrap Brier Reduction (Champ - Goalie): 0.00028 | 95% CI [-0.00057, 0.00112]
+  STATISTICALLY CREDIBLE UPGRADE: False
