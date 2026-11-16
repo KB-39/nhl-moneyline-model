@@ -1,3 +1,3 @@
 # STATE
-Phase: Option A - Upgrade Ablation Test
-Status: Tested Upgrades 1-3 (Holdout Pass=False, Upg Brier=0.24117 vs Champ=0.24111).
+Phase: Option A - Upgrade 4 Goalie Discovery
+Status: Discovery report saved to data/historical/goalie_discovery.txt.
