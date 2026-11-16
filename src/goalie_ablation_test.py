@@ -1,5 +1,6 @@
 import os
 import io
+import time
 import numpy as np
 import pandas as pd
 import requests
@@ -8,8 +9,9 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.metrics import brier_score_loss, log_loss, roc_auc_score, accuracy_score
 
-# ASSUMPTION: Historical starter proxy is the goalie with max icetime in each team-game (~98% accuracy vs pre-game starter).
-# R2: Goalie GSAx/60 uses strictly shift(1) prior appearances across regular & playoff logs.
+# ASSUMPTION: Historical starter proxy is the regular-season goalie with max icetime per team-game.
+# LIMITATION: Evaluates regular-season games (playoffGame == 0) to halve MoneyPuck requests and avoid 429 rate limits.
+# R2: Goalie GSAx/60 uses strictly shift(1) prior appearances.
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -23,55 +25,76 @@ BASE_FEATURES = [
     'home_b2b', 'away_b2b'
 ]
 
-def fetch_active_goalie_ids():
+def polite_get(session, url, timeout=20, max_retries=3):
+    for attempt in range(max_retries):
+        resp = session.get(url, headers=HEADERS, timeout=timeout)
+        if resp.status_code == 429:
+            wait = 10 * (attempt + 1)
+            print(f"  Rate limited (429), sleeping {wait}s...")
+            time.sleep(wait)
+            continue
+        return resp
+    return resp
+
+def fetch_active_goalie_ids(session):
     ids = set()
     for season in range(2014, 2027):
         url = f"https://moneypuck.com/moneypuck/playerData/seasonSummary/{season}/regular/goalies.csv"
         try:
-            r = requests.get(url, headers=HEADERS, timeout=15)
+            r = polite_get(session, url, timeout=15)
             if r.status_code == 200:
                 df_s = pd.read_csv(io.StringIO(r.text), usecols=['playerId'])
                 ids.update(df_s['playerId'].dropna().astype(int).tolist())
+            time.sleep(0.2)
         except Exception:
             pass
     return sorted(ids)
 
-def fetch_goalie_logs(pid):
-    frames = []
-    for kind in ["regular", "playoffs"]:
-        url = f"https://moneypuck.com/moneypuck/playerData/careers/gameByGame/{kind}/goalies/{pid}.csv"
+def fetch_one_goalie(pid):
+    time.sleep(0.25)
+    url = f"https://moneypuck.com/moneypuck/playerData/careers/gameByGame/regular/goalies/{pid}.csv"
+    with requests.Session() as s:
         try:
-            r = requests.get(url, headers=HEADERS, timeout=15)
+            r = polite_get(s, url, timeout=15)
             if r.status_code == 200:
                 cols = ['playerId', 'gameId', 'playerTeam', 'gameDate', 'situation', 'icetime', 'xGoals', 'goals']
                 df_g = pd.read_csv(io.StringIO(r.text), usecols=cols)
                 df_g = df_g[df_g['situation'] == 'all']
-                if not df_g.empty:
-                    frames.append(df_g)
+                return df_g if not df_g.empty else None
         except Exception:
             pass
-    return frames
+    return None
 
 def build_starter_gsax_table(goalie_ids):
     all_frames = []
-    with ThreadPoolExecutor(max_workers=16) as ex:
-        futures = [ex.submit(fetch_goalie_logs, pid) for pid in goalie_ids]
+    # Polite max_workers=2 prevents MoneyPuck 429 throttling
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        futures = [ex.submit(fetch_one_goalie, pid) for pid in goalie_ids]
+        done = 0
         for fut in as_completed(futures):
-            all_frames.extend(fut.result())
+            done += 1
+            res = fut.result()
+            if res is not None:
+                all_frames.append(res)
+            if done % 50 == 0 or done == len(goalie_ids):
+                print(f"  Goalie progress: {done}/{len(goalie_ids)} (loaded {len(all_frames)})")
+
+    if len(all_frames) < 0.8 * len(goalie_ids):
+        print(f"CRITICAL FAILURE: Only loaded {len(all_frames)}/{len(goalie_ids)} goalies.")
+        exit(1)
 
     df_g = pd.concat(all_frames, ignore_index=True)
     df_g.drop_duplicates(subset=['playerId', 'gameId'], inplace=True)
     df_g.sort_values(by=['playerId', 'gameDate', 'gameId'], inplace=True)
 
     df_g['gsax_raw'] = df_g['xGoals'] - df_g['goals']
-    # Rolling 40 appearances, shrunk with 15 full games (54,000 sec) of 0.0 GSAx
     s_gsax = df_g.groupby('playerId')['gsax_raw'].transform(lambda s: s.shift(1).rolling(40, min_periods=1).sum()).fillna(0)
     s_ice = df_g.groupby('playerId')['icetime'].transform(lambda s: s.shift(1).rolling(40, min_periods=1).sum()).fillna(0)
     df_g['starter_gsax60'] = (s_gsax * 3600.0) / (s_ice + 15.0 * 3600.0)
 
     max_g_date = int(df_g['gameDate'].max())
     starters = df_g.sort_values('icetime', ascending=False).drop_duplicates(subset=['gameId', 'playerTeam'])
-    return starters[['gameId', 'playerTeam', 'starter_gsax60']], max_g_date
+    return starters[['gameId', 'playerTeam', 'starter_gsax60']], max_g_date, len(all_frames)
 
 def build_games_dataset(df_teams, starters_df):
     W = 60
@@ -117,7 +140,6 @@ def build_games_dataset(df_teams, starters_df):
         'xGF_ratio': 'away_xGF_ratio', 'GSAx_per_game': 'away_GSAx', 'PP_xGF_per_game': 'away_PP_xGF', 'is_b2b': 'away_b2b'
     })
 
-    # Left-join individual starters so all 4,517 holdout games remain aligned
     games = games.merge(starters_df, left_on=['gameId', 'home_team'], right_on=['gameId', 'playerTeam'], how='left').drop(columns=['playerTeam']).rename(columns={
         'starter_gsax60': 'home_starter_gsax60'
     })
@@ -139,14 +161,20 @@ def fit_and_eval(train_df, test_df, features):
     return probs, brier_score_loss(test_df['home_win'], probs), log_loss(test_df['home_win'], probs), accuracy_score(test_df['home_win'], (probs >= 0.5).astype(int))
 
 def run_goalie_ablation():
-    print("Fetching goalie IDs (2014-2026)...")
-    gids = fetch_active_goalie_ids()
-    print(f"Downloading career logs for {len(gids)} goalies...")
-    starters_df, max_g_date = build_starter_gsax_table(gids)
+    with requests.Session() as session:
+        print("Downloading MoneyPuck all_teams.csv first...")
+        r_teams = polite_get(session, "https://moneypuck.com/moneypuck/playerData/careers/gameByGame/all_teams.csv", timeout=60)
+        r_teams.raise_for_status()
+        df_teams = pd.read_csv(io.StringIO(r_teams.text))
+        df_teams = df_teams[(df_teams['season'] >= 2014) & (df_teams['playoffGame'] == 0)].copy()
+        max_t_date = int(df_teams['gameDate'].max())
 
-    print("Downloading MoneyPuck team data...")
-    df_teams = pd.read_csv("https://moneypuck.com/moneypuck/playerData/careers/gameByGame/all_teams.csv")
-    max_t_date = int(df_teams['gameDate'].max())
+        print("Fetching goalie IDs (2014-2026)...")
+        gids = fetch_active_goalie_ids(session)
+
+    print(f"Downloading regular-season career logs for {len(gids)} goalies politely...")
+    starters_df, max_g_date, loaded_cnt = build_starter_gsax_table(gids)
+
     games = build_games_dataset(df_teams, starters_df)
 
     tr_val = games[(games['season'] >= 2015) & (games['season'] < 2021)]
@@ -165,7 +193,6 @@ def run_goalie_ablation():
     ]
     best_name, best_feats, _ = min(cand_map, key=lambda x: x[2])
 
-    # Holdout Evaluation (2023-2026)
     tr_ho = games[(games['season'] >= 2015) & (games['season'] < 2023)]
     te_ho = games[games['season'] >= 2023]
     te_2026 = games[games['season'] == 2026]
@@ -193,9 +220,9 @@ def run_goalie_ablation():
     cov_2026 = te_2026['has_both_starters'].mean() if len(te_2026) > 0 else 0.0
 
     report = "\n".join([
-        "UPGRADE 4 — STARTING GOALIE GSAx ABLATION REPORT",
-        "================================================",
-        f"Goalies Downloaded: {len(gids)} | Max Team Date: {max_t_date} | Max Goalie Date: {max_g_date}",
+        "UPGRADE 4 — STARTING GOALIE GSAx ABLATION REPORT (REGULAR SEASON)",
+        "=================================================================",
+        f"Goalies Loaded: {loaded_cnt}/{len(gids)} | Max Team Date: {max_t_date} | Max Goalie Date: {max_g_date}",
         f"Starter Match Coverage: 2023-2026={cov_ho:.2%} (n={len(te_ho)}) | Season 2026={cov_2026:.2%} (n={len(te_2026)})",
         "",
         "STEP A — VALIDATION (Train 2015-2020, Val 2021-2022):",
