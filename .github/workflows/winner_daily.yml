@@ -28,5 +28,6 @@ jobs:
           git add docs/STATE.md || true
           git add data/winner_predictions.csv || true
           git add data/winner_settlements.csv || true
+          git add data/power_ranks_history.json || true
           git commit -m "Auto-Update: Daily NHL Winner Predictions & Results" || echo "No changes to commit"
           git push
