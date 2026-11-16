@@ -47,6 +47,26 @@ def format_start_ct(raw_utc):
     except Exception:
         return "-"
 
+def fetch_standings(today_str):
+    url = f"https://api-web.nhle.com/v1/standings/{today_str}"
+    standings = {}
+    try:
+        resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
+        if resp.status_code != 200:
+            return standings
+        for row in resp.json().get("standings", []):
+            raw_abbr = row.get("teamAbbrev", {}).get("default", "")
+            mp_abbr = NHL_TO_MP.get(raw_abbr, raw_abbr)
+            if mp_abbr:
+                standings[mp_abbr] = {
+                    "pts_pct": float(row.get("pointPctg", 0.5)),
+                    "rank": int(row.get("leagueSequence", 0)),
+                    "record": f"{int(row.get('wins', 0))}-{int(row.get('losses', 0))}-{int(row.get('otLosses', 0))}"
+                }
+    except Exception as e:
+        print(f"WARNING: Standings fetch failed ({e}). Continuing without underdog tags.")
+    return standings
+
 def build_drivers(p):
     pick_is_home = (p['predicted_winner'] == p['home'])
     pick_xg = p['home_xg_ratio'] if pick_is_home else p['away_xg_ratio']
@@ -57,6 +77,13 @@ def build_drivers(p):
     opp_b2b = p['away_b2b'] if pick_is_home else p['home_b2b']
 
     tags = []
+    if p.get('is_underdog') == 1:
+        pr = int(p.get('pick_rank', 0))
+        opr = int(p.get('opp_rank', 0))
+        if pr > 0 and opr > 0:
+            tags.append(f"🐶 #{pr} vs #{opr}")
+        else:
+            tags.append("🐶 Underdog")
     if (pick_xg - opp_xg) >= 0.015:
         tags.append(f"📊 5v5 +{(pick_xg - opp_xg):.1%}")
     if (pick_gs - opp_gs) >= 0.15:
@@ -120,6 +147,7 @@ def settle_past_games(today_str):
             actual_winner = row['home'] if home_win == 1 else row['away']
             correct = 1 if row['predicted_winner'] == actual_winner else 0
             brier = (float(row['home_win_prob']) - home_win) ** 2
+            is_dog = int(row['is_underdog']) if ('is_underdog' in row and pd.notna(row['is_underdog'])) else np.nan
 
             new_rows.append({
                 "date": date_str,
@@ -133,6 +161,7 @@ def settle_past_games(today_str):
                 "predicted_winner": row['predicted_winner'],
                 "winner_prob": float(row['winner_prob']),
                 "confidence_tier": row['confidence_tier'],
+                "is_underdog": is_dog,
                 "correct": correct,
                 "brier": round(brier, 5)
             })
@@ -196,7 +225,45 @@ def get_rolling_features(today_date_obj, window, shrink_xg):
         }
     return features
 
-def predict_today(today_str, today_date_obj):
+def compute_power_rankings(model, feature_cols, feat_dict, standings):
+    active_teams = sorted(set(NHL_TO_MP.values()))
+    rows = []
+    for team in active_teams:
+        tf = feat_dict.get(team)
+        if not tf:
+            continue
+        X_home = pd.DataFrame([{
+            'home_xGF_ratio': tf['xGF_ratio'], 'away_xGF_ratio': 0.5,
+            'home_GSAx': tf['GSAx'], 'away_GSAx': 0.0,
+            'home_PP_xGF': tf['PP_xGF'], 'away_PP_xGF': 0.5,
+            'home_b2b': 0, 'away_b2b': 0
+        }])[feature_cols]
+        X_away = pd.DataFrame([{
+            'home_xGF_ratio': 0.5, 'away_xGF_ratio': tf['xGF_ratio'],
+            'home_GSAx': 0.0, 'away_GSAx': tf['GSAx'],
+            'home_PP_xGF': 0.5, 'away_PP_xGF': tf['PP_xGF'],
+            'home_b2b': 0, 'away_b2b': 0
+        }])[feature_cols]
+
+        p_h = float(model.predict_proba(X_home)[0][1])
+        p_a = 1.0 - float(model.predict_proba(X_away)[0][1])
+        power_pct = 0.5 * (p_h + p_a)
+
+        st = standings.get(team, {})
+        nhl_rank = f"#{st['rank']}" if st.get('rank') else "-"
+        rows.append({
+            "team": team,
+            "power_pct": power_pct,
+            "xgf_pct": tf['xGF_ratio'],
+            "nhl_rank": nhl_rank
+        })
+
+    rows.sort(key=lambda x: x['power_pct'], reverse=True)
+    for idx, r in enumerate(rows, start=1):
+        r['model_rank'] = idx
+    return rows
+
+def predict_today(today_str, today_date_obj, standings):
     if not os.path.exists(MODEL_PATH) or not os.path.exists(CONFIG_PATH):
         print("CRITICAL FAILURE: winner_model.pkl or config missing.")
         exit(1)
@@ -210,6 +277,7 @@ def predict_today(today_str, today_date_obj):
     feature_cols = cfg['features']
 
     feat_dict = get_rolling_features(today_date_obj, window, shrink_xg)
+    power_rows = compute_power_rankings(model, feature_cols, feat_dict, standings)
 
     sched_url = f"https://api-web.nhle.com/v1/schedule/{today_str}"
     resp = requests.get(sched_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
@@ -225,7 +293,7 @@ def predict_today(today_str, today_date_obj):
     todays_games = [g for g in todays_games if g.get('gameType') in [2, 3]]
     if not todays_games:
         print(f"No NHL games scheduled for {today_str}.")
-        return []
+        return [], power_rows
 
     default_stats = {'xGF_ratio': 0.5, 'GSAx': 0.0, 'PP_xGF': 0.5, 'b2b': 0}
     new_preds = []
@@ -255,8 +323,15 @@ def predict_today(today_str, today_date_obj):
         home_prob = float(model.predict_proba(X)[0][1])
         away_prob = 1.0 - home_prob
         pred_winner = home_mp if home_prob >= 0.5 else away_mp
+        opp_team = away_mp if pred_winner == home_mp else home_mp
         winner_prob = max(home_prob, away_prob)
         tier = get_tier(winner_prob)
+
+        pick_st = standings.get(pred_winner)
+        opp_st = standings.get(opp_team)
+        is_underdog = 1 if (pick_st and opp_st and pick_st['pts_pct'] < opp_st['pts_pct']) else 0
+        pick_rank = pick_st['rank'] if pick_st else 0
+        opp_rank = opp_st['rank'] if opp_st else 0
 
         new_preds.append({
             "date": today_str,
@@ -274,7 +349,10 @@ def predict_today(today_str, today_date_obj):
             "away_win_prob": round(away_prob, 4),
             "predicted_winner": pred_winner,
             "winner_prob": round(winner_prob, 4),
-            "confidence_tier": tier
+            "confidence_tier": tier,
+            "is_underdog": is_underdog,
+            "pick_rank": pick_rank,
+            "opp_rank": opp_rank
         })
 
     df_new = pd.DataFrame(new_preds)
@@ -290,9 +368,9 @@ def predict_today(today_str, today_date_obj):
 
     df_final.to_csv(PREDS_PATH, index=False)
     print(f"-> Saved {len(new_preds)} predictions for {today_str}.")
-    return new_preds
+    return new_preds, power_rows
 
-def render_readme(today_str, today_date_obj, now_ct_str, todays_preds):
+def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_rows):
     lines = [
         "# 🏒 NHL Game Winner Predictor",
         "",
@@ -303,16 +381,30 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds):
     ]
 
     if todays_preds:
+        sorted_preds = sorted(todays_preds, key=lambda x: x['winner_prob'], reverse=True)
+        top_pick = sorted_preds[0]
+        top_opp = top_pick['away'] if top_pick['predicted_winner'] == top_pick['home'] else top_pick['home']
+        lines.append(f"⭐ **Top Pick:** **{top_pick['predicted_winner']}** ({top_pick['winner_prob']:.1%}) over {top_opp} — {build_drivers(top_pick)}")
+
+        dogs_today = [p for p in sorted_preds if p.get('is_underdog') == 1]
+        if dogs_today:
+            top_dog = dogs_today[0]
+            dog_opp = top_dog['away'] if top_dog['predicted_winner'] == top_dog['home'] else top_dog['home']
+            lines.append(f"🐶 **Top Underdog Watch:** **{top_dog['predicted_winner']}** ({top_dog['winner_prob']:.1%}) over {dog_opp} — {build_drivers(top_dog)}")
+
+        lines.append("")
         lines.append("| Matchup | Time | Pick | Win % (Edge) | Drivers |")
         lines.append("| :--- | :---: | :---: | :---: | :--- |")
-        for p in sorted(todays_preds, key=lambda x: x['winner_prob'], reverse=True):
+        for p in sorted_preds:
             badge_icon = TIER_BADGES.get(p['confidence_tier'], "🪙").split()[0]
+            road_tag = " ✈️" if p['predicted_winner'] == p['away'] else ""
+            dog_tag = " 🐶" if p.get('is_underdog') == 1 else ""
             edge_over_50 = p['winner_prob'] - 0.50
             drivers = build_drivers(p)
             lines.append(
-                f"| {p['away']} @ {p['home']} | {p.get('start_ct', '-')} | {badge_icon} **{p['predicted_winner']}** | **{p['winner_prob']:.1%}** (`+{edge_over_50:.1%}`) | {drivers} |"
+                f"| {p['away']} @ {p['home']} | {p.get('start_ct', '-')} | {badge_icon} **{p['predicted_winner']}**{dog_tag}{road_tag} | **{p['winner_prob']:.1%}** (`+{edge_over_50:.1%}`) | {drivers} |"
             )
-        lines.extend(["", "*Legend: `🔥 65%+` · `🟢 60-65%` · `🟡 55-60%` · `🪙 50-55%` | `Edge` = Win % above 50/50.*"])
+        lines.extend(["", "*Legend: `🔥 65%+` · `🟢 60-65%` · `🟡 55-60%` · `🪙 50-55%` · `🐶 Worse NHL Pts%` · `✈️ Road Pick` · `Edge = Win% above 50/50`.*"])
     else:
         lines.append(f"*No NHL games scheduled for {today_str}.*")
 
@@ -361,8 +453,16 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds):
         aw = int(away_picks['correct'].sum()) if not away_picks.empty else 0
         al = len(away_picks) - aw
 
+        dog_str = "0-0"
+        if 'is_underdog' in df_s.columns:
+            dogs = df_s[df_s['is_underdog'] == 1]
+            if not dogs.empty:
+                dw = int(dogs['correct'].sum())
+                dl = len(dogs) - dw
+                dog_str = f"{dw}-{dl} ({dw/len(dogs):.1%})"
+
         lines.append(f"**Overall:** `{wins}-{losses}` (**{acc:.2%}**) | **60%+ Picks:** `{hi_w}-{hi_l}`{hi_pct} | **7-Day:** `{w7}-{l7}`{acc7} | **Streak:** {streak_str}")
-        lines.append(f"**Brier:** `{brier:.5f}` (`{brier_skill:+.1%}` vs 50/50) | **Log Loss:** `{logloss:.5f}` | **Home:** `{hw}-{hl}` | **Away:** `{aw}-{al}`")
+        lines.append(f"**Brier:** `{brier:.5f}` (`{brier_skill:+.1%}` vs 50/50) | **🏠 Home:** `{hw}-{hl}` | **✈️ Road:** `{aw}-{al}` | **🐶 Underdogs:** `{dog_str}`")
         lines.append("")
         lines.append("| Confidence Tier | Record | Actual % | Model Avg % | Calib Diff |")
         lines.append("| :--- | :---: | :---: | :---: | :---: |")
@@ -385,11 +485,24 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds):
         recent = df_s.tail(15).iloc[::-1]
         for _, r in recent.iterrows():
             res_tag = "✅ WIN" if int(r['correct']) == 1 else "❌ LOSS"
+            dog_badge = " 🐶" if ('is_underdog' in r and pd.notna(r['is_underdog']) and int(r['is_underdog']) == 1) else ""
             lines.append(
-                f"| {r['date']} | {r['away']} {int(r['away_score'])} - {r['home']} {int(r['home_score'])} | {r['predicted_winner']} ({float(r['winner_prob']):.1%}) | {res_tag} |"
+                f"| {r['date']} | {r['away']} {int(r['away_score'])} - {r['home']} {int(r['home_score'])} | {r['predicted_winner']}{dog_badge} ({float(r['winner_prob']):.1%}) | {res_tag} |"
             )
     else:
         lines.append("*0-0 (Pending completion of today's slate; settles automatically next morning).*")
+
+    if power_rows:
+        lines.extend(["", "## 🏆 Model Power Index (Top 5 & Bottom 5)", ""])
+        lines.append("| Model | Team | Power % | 5v5 xGF% | NHL Rank |")
+        lines.append("| :---: | :---: | :---: | :---: | :---: |")
+        top5 = power_rows[:5]
+        bot5 = power_rows[-5:]
+        for r in top5:
+            lines.append(f"| #{r['model_rank']} | **{r['team']}** | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['nhl_rank']} |")
+        lines.append("| ... | ... | ... | ... | ... |")
+        for r in bot5:
+            lines.append(f"| #{r['model_rank']} | {r['team']} | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['nhl_rank']} |")
 
     lines.extend([
         "",
@@ -414,12 +527,13 @@ def run():
 
     print(f"--- RUNNING GITHUB-ONLY WINNER ENGINE FOR {today_str} ---")
     settled_cnt = settle_past_games(today_str)
-    todays_preds = predict_today(today_str, now_et.date())
-    render_readme(today_str, now_et.date(), now_ct_str, todays_preds)
+    standings = fetch_standings(today_str)
+    todays_preds, power_rows = predict_today(today_str, now_et.date(), standings)
+    render_readme(today_str, now_et.date(), now_ct_str, todays_preds, power_rows)
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: Option A - Step 2 (Live + Visual/Calibration QOL)\n"
+            f"# STATE\nPhase: Option A - Step 2 (Live + Underdog Radar + Power Index)\n"
             f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
