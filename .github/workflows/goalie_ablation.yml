@@ -1,0 +1,26 @@
+name: Upgrade 4 Goalie Ablation
+on:
+  workflow_dispatch:
+jobs:
+  ablate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+      - name: Run Goalie Ablation
+        run: python src/goalie_ablation_test.py
+      - name: Commit and Push
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add data/historical/goalie_ablation_report.txt docs/STATE.md || true
+          git commit -m "Upgrade 4: Starting goalie GSAx ablation report" || echo "No changes to commit"
+          git push
