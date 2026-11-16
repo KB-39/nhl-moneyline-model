@@ -4,7 +4,7 @@ import joblib
 import requests
 import numpy as np
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, timedelta
 import pytz
 
 # ASSUMPTION: Window=60 and Platt=True locked from Option A Step 1 chronological validation.
@@ -29,6 +29,16 @@ def get_tier(prob):
     if prob >= 0.60: return "60-65%"
     if prob >= 0.55: return "55-60%"
     return "50-55%"
+
+def format_start_ct(raw_utc):
+    if not raw_utc:
+        return "-"
+    try:
+        dt_utc = datetime.strptime(raw_utc, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=pytz.utc)
+        dt_ct = dt_utc.astimezone(pytz.timezone("US/Central"))
+        return dt_ct.strftime("%I:%M %p").lstrip("0") + " CT"
+    except Exception:
+        return "-"
 
 def settle_past_games(today_str):
     if not os.path.exists(PREDS_PATH):
@@ -57,7 +67,7 @@ def settle_past_games(today_str):
     for date_str, group in unsettled.groupby('date'):
         print(f"Fetching NHL scores for {date_str}...")
         url = f"https://api-web.nhle.com/v1/score/{date_str}"
-        resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
         resp.raise_for_status()
 
         score_map = {}
@@ -109,7 +119,6 @@ def get_rolling_features(today_date_obj, window, shrink_xg):
     url = "https://moneypuck.com/moneypuck/playerData/careers/gameByGame/all_teams.csv"
     df = pd.read_csv(url)
 
-    # R2: Strictly exclude any game on or after today's date
     today_int = int(today_date_obj.strftime("%Y%m%d"))
     df = df[df['gameDate'] < today_int].copy()
     df.sort_values(by=['team', 'gameDate', 'gameId'], inplace=True)
@@ -158,7 +167,7 @@ def get_rolling_features(today_date_obj, window, shrink_xg):
 
 def predict_today(today_str, today_date_obj):
     if not os.path.exists(MODEL_PATH) or not os.path.exists(CONFIG_PATH):
-        print("CRITICAL FAILURE: winner_model.pkl or config missing. Run Step 1 first.")
+        print("CRITICAL FAILURE: winner_model.pkl or config missing.")
         exit(1)
 
     model = joblib.load(MODEL_PATH)
@@ -172,7 +181,7 @@ def predict_today(today_str, today_date_obj):
     feat_dict = get_rolling_features(today_date_obj, window, shrink_xg)
 
     sched_url = f"https://api-web.nhle.com/v1/schedule/{today_str}"
-    resp = requests.get(sched_url, headers={"User-Agent": "Mozilla/5.0"})
+    resp = requests.get(sched_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
     resp.raise_for_status()
     game_week = resp.json().get('gameWeek', [])
 
@@ -182,7 +191,6 @@ def predict_today(today_str, today_date_obj):
             todays_games = day.get('games', [])
             break
 
-    # Predict regular season (2) and playoff (3) games only
     todays_games = [g for g in todays_games if g.get('gameType') in [2, 3]]
     if not todays_games:
         print(f"No NHL games scheduled for {today_str}.")
@@ -197,6 +205,7 @@ def predict_today(today_str, today_date_obj):
         home_raw = g['homeTeam']['abbrev']
         away_mp = NHL_TO_MP.get(away_raw, away_raw)
         home_mp = NHL_TO_MP.get(home_raw, home_raw)
+        start_ct = format_start_ct(g.get("startTimeUTC"))
 
         hf = feat_dict.get(home_mp, default_stats)
         af = feat_dict.get(away_mp, default_stats)
@@ -221,6 +230,7 @@ def predict_today(today_str, today_date_obj):
         new_preds.append({
             "date": today_str,
             "game_id": gid,
+            "start_ct": start_ct,
             "away": away_mp,
             "home": home_mp,
             "away_xg_ratio": round(af['xGF_ratio'], 4),
@@ -251,18 +261,18 @@ def predict_today(today_str, today_date_obj):
     print(f"-> Saved {len(new_preds)} predictions for {today_str}.")
     return new_preds
 
-def render_readme(today_str, now_est_str, todays_preds):
+def render_readme(today_str, today_date_obj, now_ct_str, todays_preds):
     lines = [
         "# NHL Game Winner Predictor",
         "",
-        f"**Last Updated:** {now_est_str} | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)",
+        f"**Last Updated:** {now_ct_str} | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)",
         "",
         f"## Today's Slate ({today_str})",
         ""
     ]
 
     if todays_preds:
-        lines.append("| Matchup | Pick | Win % | Tier | Rest |")
+        lines.append("| Matchup | Time | Pick | Win % | Rest |")
         lines.append("| :--- | :---: | :---: | :---: | :---: |")
         for p in sorted(todays_preds, key=lambda x: x['winner_prob'], reverse=True):
             notes = []
@@ -270,19 +280,17 @@ def render_readme(today_str, now_est_str, todays_preds):
             if p['home_b2b'] == 1: notes.append(f"{p['home']} B2B")
             rest_str = ", ".join(notes) if notes else "-"
             lines.append(
-                f"| {p['away']} @ {p['home']} | **{p['predicted_winner']}** | {p['winner_prob']:.1%} | {p['confidence_tier']} | {rest_str} |"
+                f"| {p['away']} @ {p['home']} | {p.get('start_ct', '-')} | **{p['predicted_winner']}** | {p['winner_prob']:.1%} | {rest_str} |"
             )
     else:
         lines.append(f"*No NHL games scheduled for {today_str}.*")
 
     lines.extend(["", "## Live Forward Record", ""])
 
-    if os.path.exists(SETTLE_PATH):
-        df_s = pd.read_csv(SETTLE_PATH)
-    else:
-        df_s = pd.DataFrame()
+    df_s = pd.read_csv(SETTLE_PATH) if os.path.exists(SETTLE_PATH) else pd.DataFrame()
 
     if not df_s.empty:
+        df_s = df_s.sort_values(['date', 'game_id']).reset_index(drop=True)
         total_g = len(df_s)
         wins = int(df_s['correct'].sum())
         losses = total_g - wins
@@ -292,7 +300,31 @@ def render_readme(today_str, now_est_str, todays_preds):
         y = df_s['home_win'].values
         logloss = float(-np.mean(y * np.log(p_clip) + (1 - y) * np.log(1 - p_clip)))
 
-        lines.append(f"**Overall:** `{wins}-{losses}` (**{acc:.2%}**) | **Brier Score:** `{brier:.5f}` | **Log Loss:** `{logloss:.5f}`")
+        # Streak & Last 7 Days
+        results_seq = df_s['correct'].tolist()
+        last_val = results_seq[-1]
+        streak_cnt = 0
+        for val in reversed(results_seq):
+            if val == last_val:
+                streak_cnt += 1
+            else:
+                break
+        streak_str = f"{'W' if last_val == 1 else 'L'}{streak_cnt}"
+
+        cutoff_7d = (today_date_obj - timedelta(days=7)).strftime("%Y-%m-%d")
+        sub_7d = df_s[df_s['date'] >= cutoff_7d]
+        w7 = int(sub_7d['correct'].sum()) if not sub_7d.empty else 0
+        l7 = len(sub_7d) - w7
+
+        home_picks = df_s[df_s['predicted_winner'] == df_s['home']]
+        away_picks = df_s[df_s['predicted_winner'] == df_s['away']]
+        hw = int(home_picks['correct'].sum()) if not home_picks.empty else 0
+        hl = len(home_picks) - hw
+        aw = int(away_picks['correct'].sum()) if not away_picks.empty else 0
+        al = len(away_picks) - aw
+
+        lines.append(f"**Overall:** `{wins}-{losses}` (**{acc:.2%}**) | **Brier:** `{brier:.5f}` | **Log Loss:** `{logloss:.5f}`")
+        lines.append(f"**Last 7 Days:** `{w7}-{l7}` | **Streak:** `{streak_str}` | **Home Picks:** `{hw}-{hl}` | **Away Picks:** `{aw}-{al}`")
         lines.append("")
         lines.append("| Confidence Tier | Record | Win % | Games |")
         lines.append("| :--- | :---: | :---: | :---: |")
@@ -310,9 +342,9 @@ def render_readme(today_str, now_est_str, todays_preds):
         lines.append("| :--- | :--- | :---: | :---: |")
         recent = df_s.tail(15).iloc[::-1]
         for _, r in recent.iterrows():
-            res_tag = "WIN" if int(r['correct']) == 1 else "LOSS"
+            res_tag = "✅ WIN" if int(r['correct']) == 1 else "❌ LOSS"
             lines.append(
-                f"| {r['date']} | {r['away']} {int(r['away_score'])} - {r['home']} {int(r['home_score'])} | {r['predicted_winner']} ({float(r['winner_prob']):.1%}) | **{res_tag}** |"
+                f"| {r['date']} | {r['away']} {int(r['away_score'])} - {r['home']} {int(r['home_score'])} | {r['predicted_winner']} ({float(r['winner_prob']):.1%}) | {res_tag} |"
             )
     else:
         lines.append("*0-0 (Pending completion of today's slate; settles automatically next morning).*")
@@ -330,20 +362,23 @@ def run():
     os.makedirs("data", exist_ok=True)
     os.makedirs("docs", exist_ok=True)
 
-    tz = pytz.timezone("US/Eastern")
-    now = datetime.now(tz)
-    today_str = now.strftime("%Y-%m-%d")
-    now_est_str = now.strftime("%Y-%m-%d %I:%M %p EST")
+    tz_et = pytz.timezone("US/Eastern")
+    tz_ct = pytz.timezone("US/Central")
+    now_et = datetime.now(tz_et)
+    now_ct = datetime.now(tz_ct)
+
+    today_str = now_et.strftime("%Y-%m-%d")
+    now_ct_str = now_ct.strftime("%Y-%m-%d %I:%M %p CT").lstrip("0")
 
     print(f"--- RUNNING GITHUB-ONLY WINNER ENGINE FOR {today_str} ---")
     settled_cnt = settle_past_games(today_str)
-    todays_preds = predict_today(today_str, now.date())
-    render_readme(today_str, now_est_str, todays_preds)
+    todays_preds = predict_today(today_str, now_et.date())
+    render_readme(today_str, now_et.date(), now_ct_str, todays_preds)
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: Option A - Step 2 (Live)\n"
-            f"Last Run: {now_est_str}\n"
+            f"# STATE\nPhase: Option A - Step 2 (Live + QOL)\n"
+            f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
     print("--- WINNER ENGINE COMPLETE ---")
