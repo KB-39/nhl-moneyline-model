@@ -1,0 +1,26 @@
+name: Option A Step 1 Model Rebuild
+on:
+  workflow_dispatch:
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+      - name: Run Option A Step 1
+        run: python src/rework_step1_train.py
+      - name: Commit and Push
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add data/historical/ docs/STATE.md || true
+          git commit -m "Option A Step 1: Rolling-window winner model validated" || echo "No changes to commit"
+          git push
