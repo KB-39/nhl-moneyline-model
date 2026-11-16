@@ -1,16 +1,16 @@
 # NHL Game Winner Predictor
 
-**Last Updated:** 2026-11-15 11:04 PM EST | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)
+**Last Updated:** 2026-11-15 10:46 PM CT | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)
 
 ## Today's Slate (2026-11-15)
 
-| Matchup | Pick | Win % | Tier | Rest |
+| Matchup | Time | Pick | Win % | Rest |
 | :--- | :---: | :---: | :---: | :---: |
-| VAN @ VGK | **VGK** | 75.0% | 65%+ | - |
-| CGY @ ANA | **ANA** | 60.3% | 60-65% | CGY B2B, ANA B2B |
-| NSH @ S.J | **NSH** | 59.8% | 55-60% | - |
-| FLA @ DAL | **DAL** | 54.2% | 50-55% | FLA B2B, DAL B2B |
-| EDM @ PHI | **EDM** | 53.6% | 50-55% | EDM B2B, PHI B2B |
+| VAN @ VGK | 8:00 PM CT | **VGK** | 75.0% | - |
+| CGY @ ANA | 7:00 PM CT | **ANA** | 60.3% | CGY B2B, ANA B2B |
+| NSH @ S.J | 8:00 PM CT | **NSH** | 59.8% | - |
+| FLA @ DAL | 7:00 PM CT | **DAL** | 54.2% | FLA B2B, DAL B2B |
+| EDM @ PHI | 6:30 PM CT | **EDM** | 53.6% | EDM B2B, PHI B2B |
 
 ## Live Forward Record
 

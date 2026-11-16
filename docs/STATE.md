@@ -1,3 +1,4 @@
 # STATE
-Phase: Option A - Upgrade 4 Goalie Ablation
-Status: Tested (Team + Starter GSAx, Holdout Pass=False, Brier=0.24200 vs Champ=0.24226).
+Phase: Option A - Step 2 (Live + QOL)
+Last Run: 2026-11-15 10:46 PM CT
+Status: Settled 0 past games, predicted 5 games today, README.md updated.
