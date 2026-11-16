@@ -1,7 +1,8 @@
 name: Daily NHL Winner Predictor
 on:
   schedule:
-    - cron: '0 14 * * *' # Runs daily at 9:00 AM EST / 10:00 AM EDT
+    - cron: '0 14 * * *'  # ~8:00 AM CST / 9:00 AM CDT
+    - cron: '30 18 * * *' # ~12:30 PM CST / 1:30 PM CDT (midday MoneyPuck refresh)
   workflow_dispatch:
 jobs:
   predict_and_settle:
