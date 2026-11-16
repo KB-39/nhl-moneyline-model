@@ -1,17 +1,172 @@
-UPGRADE 4 — GOALIE ENDPOINT & SCHEMA DISCOVERY
-==============================================
-1. MONEYPUCK all_goalies.csv PROBE:
-  HTTP Status: 404
+UPGRADE 4 — GOALIE DISCOVERY PASS 2
+====================================
+1. MONEYPUCK data.htm CSV LINKS:
+  HTTP Status: 200
+  CSV links found (80):
+    https://moneypuck.com/moneypuck/playerData/careers/gameByGame/all_teams.csv
+    https://peter-tanner.com/moneypuck/downloads/MoneyPuckDataDictionaryForPlayers.csv
+    https://peter-tanner.com/moneypuck/downloads/MoneyPuck_Shot_Data_Dictionary.csv
+    moneypuck/playerData/playerBios/allPlayersLookup.csv
+    moneypuck/playerData/seasonSummary/2008/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2008/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2008/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2008/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2009/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2009/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2009/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2009/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2010/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2010/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2010/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2010/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2011/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2011/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2011/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2011/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2012/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2012/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2012/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2012/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2013/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2013/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2013/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2013/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2014/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2014/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2014/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2014/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2015/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2015/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2015/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2015/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2016/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2016/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2016/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2016/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2017/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2017/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2017/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2017/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2018/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2018/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2018/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2018/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2019/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2019/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2019/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2019/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2020/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2020/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2020/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2020/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2021/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2021/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2021/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2021/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2022/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2022/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2022/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2022/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2023/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2023/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2023/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2023/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2024/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2024/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2024/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2024/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2025/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2025/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2025/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2025/regular/teams.csv
+    moneypuck/playerData/seasonSummary/2026/regular/goalies.csv
+    moneypuck/playerData/seasonSummary/2026/regular/lines.csv
+    moneypuck/playerData/seasonSummary/2026/regular/skaters.csv
+    moneypuck/playerData/seasonSummary/2026/regular/teams.csv
 
-2. DAILY FACEOFF starting-goalies PROBE:
-  HTTP Status: 200 | Bytes: 149655
-  __NEXT_DATA__ FOUND! pageProps keys: ['data', 'date', 'specificDate', 'toolkitPosts', 'stubData']
-  pageProps['data'] list len=5 | first item: {"homeTeamId": 22, "homeTeamName": "Philadelphia Flyers", "homeTeamAbbreviation": "PHI", "homeTeamSlug": "philadelphia-flyers", "homeTeamFantasydataId": 13, "homeTeamLogoSvg": "https://api.dailyfaceoff.com/uploads/team/logo_svg/22/philadelphia-flyers.svg", "homeTeamPrimaryColor": "#F47940", "homeTeamSecondaryColor": "#000000", "homeGoalieId": 3831, "homeGoalieLegacyId": null, "homeGoalieFantasydataId": 30002786, "homeGoaliePuckpediaUrlId": "dan-vladar", "homeGoalieSlug": "3831-dan-vladar", "homeGoalieName": "Dan Vladar", "homeGoalieRating": null, "homeGoaliePositionRank": null, "homeGoaliePositionRankColor": null, "homeGoalieFantasydataFaceUrl": "https://bctn-data.s3.amazonaws.com/headshots/nhl/200x200/6/62207370-ad28-485d-856d-ddf7d4806b7b.jpg", "homeGoalieHeadshotUrl": "https://api.dailyfaceoff.com/uploads/player/headshot/3831/Vladar-Dan_PHI-11_30_25_.png", "homeGoalieWins": 3, "homeGoalieLosses": 4, "homeGoalieOvertimeLosses": 4, "homeGoalieShutouts": 0, "homeGoalieSavePercentage": "0.874", "homeGoalieGoalsAgainstAvg": "3.31", "homeGoalieFantasySalary": null, "homeGoalieCapHit": 3350000, "homeGoalieContractLength": 2, "homeGoalieContractExpiryYear": 2027, "homeGoalieContractExpi
-  pageProps['toolkitPosts'] list len=6 | first item: {"node": {"id": "cG9zdDozMTY0MDM=", "databaseId": 316403, "title": "What are some perfect fits for players on the trade block?", "excerpt": "<p>Could Owen Tippett be a favorite among moveable names ahead of the 2027 Trade Deadline?</p>\n", "slug": "what-perfect-fits-nhl-players-on-trade-block", "author": {"node": {"name": "Ben Steiner", "slug": "bensteiner"}}, "categories": {"edges": [{"node": {"name": "Fantasy", "slug": "fantasy-hockey"}}]}, "featuredImage": {"node": {"altText": "", "mediaItemUrl": "https://publish.dailyfaceoff.com/wp-content/uploads/2026/10/2026-10-16T003542Z_1154948425_MT1USATODAY30092168_RTRMADP_3_NHL-PHILADELPHIA-FLYERS-AT-DETROIT-RED-WINGS-scaled.jpg", "mediaDetails": {"height": 1708, "width": 2560}}}}}
-  pageProps['stubData'] dict keys: ['metaTitle', 'metaDescription', 'jsonLdSnippet', 'content']
+2. MONEYPUCK 2026 seasonSummary/goalies.csv PROBE:
+  HTTP Status: 200
+  Shape: (380, 36)
+  Columns (36): ['playerId', 'season', 'name', 'team', 'position', 'situation', 'games_played', 'icetime', 'xGoals', 'goals', 'unblocked_shot_attempts', 'xRebounds', 'rebounds', 'xFreeze', 'freeze', 'xOnGoal', 'ongoal', 'xPlayStopped', 'playStopped', 'xPlayContinuedInZone', 'playContinuedInZone', 'xPlayContinuedOutsideZone', 'playContinuedOutsideZone', 'flurryAdjustedxGoals', 'lowDangerShots', 'mediumDangerShots', 'highDangerShots', 'lowDangerxGoals', 'mediumDangerxGoals', 'highDangerxGoals', 'lowDangerGoals', 'mediumDangerGoals', 'highDangerGoals', 'blocked_shot_attempts', 'penalityMinutes', 'penalties']
+  Sample Row: {"playerId": 8478048, "season": 2026, "name": "Igor Shesterkin", "team": "NYR", "position": "G", "situation": "other", "games_played": 5, "icetime": 725.0, "xGoals": 0.72, "goals": 0.0, "unblocked_shot_attempts": 17.0, "xRebounds": 0.52, "rebounds": 0.0, "xFreeze": 0.95, "freeze": 2.0, "xOnGoal": 5.62, "ongoal": 6.0, "xPlayStopped": 0.13, "playStopped": 0.0, "xPlayContinuedInZone": 3.23, "playContinuedInZone": 2.0, "xPlayContinuedOutsideZone": 2.55, "playContinuedOutsideZone": 4.0, "flurryAdjustedxGoals": 0.71, "lowDangerShots": 3.0, "mediumDangerShots": 5.0, "highDangerShots": 0.0, "lowDangerxGoals": 0.08, "mediumDangerxGoals": 0.64, "highDangerxGoals": 0.0, "lowDangerGoals": 0.0, "mediumDangerGoals": 0.0, "highDangerGoals": 0.0, "blocked_shot_attempts": 9.0, "penalityMinutes": 0.0, "penalties": 0.0}
 
-3. NHL API BOXSCORE GOALIE PROBE:
-  Game 2026020326 HTTP Status: 200
-  playerByGameStats keys: ['awayTeam', 'homeTeam']
-  awayTeam goalies count: 2
-  Sample Goalie Entry: {"playerId": 8482221, "sweaterNumber": 27, "name": {"default": "D. Levi"}, "position": "G", "evenStrengthShotsAgainst": "0/0", "powerPlayShotsAgainst": "0/0", "shorthandedShotsAgainst": "0/0", "saveShotsAgainst": "0/0", "evenStrengthGoalsAgainst": 0, "powerPlayGoalsAgainst": 0, "shorthandedGoalsAgainst": 0, "pim": 0, "goalsAgainst": 0, "toi": "00:00", "starter": false, "shotsAgainst": 0, "saves": 0}
+3. DAILY FACEOFF FULL SCHEMA (pageProps['data'][0]):
+  HTTP Status: 200
+  Matchups count: 5
+  Cleaned Keys & Values: {
+  "homeTeamId": 22,
+  "homeTeamName": "Philadelphia Flyers",
+  "homeTeamAbbreviation": "PHI",
+  "homeTeamSlug": "philadelphia-flyers",
+  "homeTeamFantasydataId": 13,
+  "homeTeamPrimaryColor": "#F47940",
+  "homeTeamSecondaryColor": "#000000",
+  "homeGoalieId": 3831,
+  "homeGoalieLegacyId": null,
+  "homeGoalieFantasydataId": 30002786,
+  "homeGoaliePuckpediaUrlId": "dan-vladar",
+  "homeGoalieSlug": "3831-dan-vladar",
+  "homeGoalieName": "Dan Vladar",
+  "homeGoalieRating": null,
+  "homeGoaliePositionRank": null,
+  "homeGoaliePositionRankColor": null,
+  "homeGoalieWins": 3,
+  "homeGoalieLosses": 4,
+  "homeGoalieOvertimeLosses": 4,
+  "homeGoalieShutouts": 0,
+  "homeGoalieSavePercentage": "0.874",
+  "homeGoalieGoalsAgainstAvg": "3.31",
+  "homeGoalieFantasySalary": null,
+  "homeGoalieCapHit": 3350000,
+  "homeGoalieContractLength": 2,
+  "homeGoalieContractExpiryYear": 2027,
+  "homeGoalieContractExpiresAs": "UFA",
+  "homeNewsStrengthId": 2,
+  "homeNewsStrengthName": "Confirmed",
+  "homeNewsDetails": "Vladar will start Sunday vs. the Oilers. ",
+  "homeNewsFantasyDetails": "",
+  "homeNewsSourceName": "Bill Meltzer",
+  "homeNewsCreatedAt": "2026-11-14T20:59:16.378Z",
+  "awayTeamId": 12,
+  "awayTeamName": "Edmonton Oilers",
+  "awayTeamAbbreviation": "EDM",
+  "awayTeamSlug": "edmonton-oilers",
+  "awayTeamFantasydataId": 25,
+  "awayTeamPrimaryColor": "#003777",
+  "awayTeamSecondaryColor": "#E66A20",
+  "awayGoalieId": 2626,
+  "awayGoalieLegacyId": 3024,
+  "awayGoalieFantasydataId": 30000392,
+  "awayGoaliePuckpediaUrlId": "tristan-jarry",
+  "awayGoalieSlug": "2626-tristan-jarry",
+  "awayGoalieName": "Tristan Jarry",
+  "awayGoalieRating": 68.2145998056747,
+  "awayGoaliePositionRank": 30,
+  "awayGoaliePositionRankColor": "#fff2d0",
+  "awayGoalieWins": 5,
+  "awayGoalieLosses": 1,
+  "awayGoalieOvertimeLosses": 3,
+  "awayGoalieShutouts": 2,
+  "awayGoalieSavePercentage": "0.908",
+  "awayGoalieGoalsAgainstAvg": "2.45",
+  "awayGoalieFantasySalary": null,
+  "awayGoalieCapHit": 5375000,
+  "awayGoalieContractLength": 5,
+  "awayGoalieContractExpiryYear": 2028,
+  "awayGoalieContractExpiresAs": "UFA",
+  "awayNewsStrengthId": 2,
+  "awayNewsStrengthName": "Confirmed",
+  "awayNewsDetails": "Jarry will start in Philadelphia on Sunday. ",
+  "awayNewsFantasyDetails": "",
+  "awayNewsSourceName": "Paige Martin",
+  "awayNewsCreatedAt": "2026-11-15T23:13:23.491Z",
+  "date": "2026-11-15",
+  "time": "19:30",
+  "pointSpread": 1.5,
+  "homeTeamMoneylinePointSpread": -205,
+  "awayTeamMoneylinePointSpread": 170,
+  "fantasySalaryProvider": "DraftKings",
+  "dateGmt": "2026-11-16T00:30:00.000Z",
+  "homeGoalieOverallScore": 20,
+  "awayGoalieOverallScore": 70
+}
