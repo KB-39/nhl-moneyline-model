@@ -1,0 +1,37 @@
+OPTION A — STEP 1: GAME WINNER MODEL REBUILD & VALIDATION
+==========================================================
+VALIDATION SEARCH (Train <2021, Val 2021-2022):
+  W=20 | Platt=False -> Brier: 0.23667 | LogLoss: 0.66610 | Acc: 60.41%
+  W=20 | Platt=True  -> Brier: 0.23507 | LogLoss: 0.66268 | Acc: 60.87%
+  W=30 | Platt=False -> Brier: 0.23566 | LogLoss: 0.66401 | Acc: 60.48%
+  W=30 | Platt=True  -> Brier: 0.23420 | LogLoss: 0.66088 | Acc: 60.84%
+  W=40 | Platt=False -> Brier: 0.23441 | LogLoss: 0.66141 | Acc: 60.91%
+  W=40 | Platt=True  -> Brier: 0.23308 | LogLoss: 0.65854 | Acc: 60.98%
+  W=60 | Platt=False -> Brier: 0.23375 | LogLoss: 0.66005 | Acc: 61.41%
+  W=60 | Platt=True  -> Brier: 0.23264 | LogLoss: 0.65765 | Acc: 61.48%
+  W=82 | Platt=False -> Brier: 0.23404 | LogLoss: 0.66062 | Acc: 60.87%
+  W=82 | Platt=True  -> Brier: 0.23296 | LogLoss: 0.65829 | Acc: 60.91%
+  W=EXP | Platt=False -> Brier: 0.24491 | LogLoss: 0.68291 | Acc: 56.84%
+  W=EXP | Platt=True  -> Brier: 0.24407 | LogLoss: 0.68119 | Acc: 56.55%
+SELECTED CONFIG: Window=60, Platt=True
+
+UNTOUCHED HOLDOUT (Seasons 2023-2026, n=4517):
+  Model Brier Score : 0.24111
+  Base Brier Score  : 0.25006
+  Log Loss          : 0.67506
+  ROC-AUC           : 0.60727
+  Winner Accuracy   : 57.18% (Baseline HFA: 49.57%)
+  Bootstrap Brier Reduction: 0.00908 | 95% CI [0.00658, 0.01163]
+  Acceptance Passed : True
+
+HOLDOUT ACCURACY BY CONFIDENCE TIER:
+  50-55%: 988-933 (51.43%) | n=1921
+  55-60%: 785-552 (58.71%) | n=1337
+  60-65%: 470-291 (61.76%) | n=761
+  65%+  : 340-158 (68.27%) | n=498
+
+HOLDOUT BY SEASON:
+  Season 2023: Games=1400 | Acc=58.86% | Brier=0.23936
+  Season 2024: Games=1398 | Acc=56.58% | Brier=0.24110
+  Season 2025: Games=1394 | Acc=55.38% | Brier=0.24487
+  Season 2026: Games=325 | Acc=60.31% | Brier=0.23262

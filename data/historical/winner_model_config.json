@@ -1,0 +1,16 @@
+{
+  "window": 60,
+  "shrink_xg": 20.0,
+  "use_platt": true,
+  "features": [
+    "home_xGF_ratio",
+    "away_xGF_ratio",
+    "home_GSAx",
+    "away_GSAx",
+    "home_PP_xGF",
+    "away_PP_xGF",
+    "home_b2b",
+    "away_b2b"
+  ],
+  "trained_through_season": 2025
+}
