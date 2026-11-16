@@ -1,4 +1,3 @@
 # STATE
-Phase: Option A - Step 2 (Live)
-Last Run: 2026-11-15 11:04 PM EST
-Status: Settled 0 past games, predicted 5 games today, README.md updated.
+Phase: Option A - Upgrade Ablation Test
+Status: Tested Upgrades 1-3 (Holdout Pass=False, Upg Brier=0.24117 vs Champ=0.24111).

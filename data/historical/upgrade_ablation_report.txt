@@ -1,0 +1,18 @@
+UPGRADES 1-3 ABLATION TEST REPORT
+=================================
+STEP A — SEQUENTIAL FEATURE SELECTION (Train <2021, Val 2021-2022):
+  Champion Baseline -> Brier: 0.23264 | LogLoss: 0.65765 | Acc: 61.48%
+  U1a (Flurry/Score/Venue Adj 5v5) -> Brier: 0.23209 | LogLoss: 0.65650 | Acc: 61.37% -> KEEP
+  U1b (4on5 Penalty Kill xGA) -> Brier: 0.23236 | LogLoss: 0.65704 | Acc: 61.16% -> DROP
+  U1c (5v5 Finishing GF-xGF) -> Brier: 0.23112 | LogLoss: 0.65450 | Acc: 61.59% -> KEEP
+  U2  (15-Game Recent Form) -> Brier: 0.23113 | LogLoss: 0.65449 | Acc: 61.73% -> DROP
+  U3  (Rest Days + 3-in-4 Fatigue) -> Brier: 0.23149 | LogLoss: 0.65528 | Acc: 61.44% -> DROP
+
+STEP B — UNTOUCHED HOLDOUT (2023-2026, n=4517):
+  Live Champion : Brier=0.24111 | LogLoss=0.67506 | AUC=0.60727 | Acc=57.18%
+  Upgraded Model: Brier=0.24117 | LogLoss=0.67517 | AUC=0.60596 | Acc=57.74%
+  Bootstrap Brier Reduction (Champ - Upg): -0.00005 | 95% CI [-0.00080, 0.00071]
+  STATISTICALLY CREDIBLE UPGRADE: False
+
+SELECTED FEATURES:
+  home_adj_xGF_ratio, away_adj_xGF_ratio, home_GSAx, away_GSAx, home_PP_xGF, away_PP_xGF, home_b2b, away_b2b, home_finishing, away_finishing
