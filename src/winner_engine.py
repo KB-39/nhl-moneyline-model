@@ -1,0 +1,356 @@
+import os
+import json
+import joblib
+import requests
+import numpy as np
+import pandas as pd
+from datetime import datetime
+import pytz
+
+# ASSUMPTION: Window=60 and Platt=True locked from Option A Step 1 chronological validation.
+# LIMITATION: Uses Team-level GSAx (individual goalie endpoints unverified due to MoneyPuck 403).
+
+NHL_TO_MP = {
+    "ANA": "ANA", "BOS": "BOS", "BUF": "BUF", "CAR": "CAR", "CBJ": "CBJ", "CGY": "CGY",
+    "CHI": "CHI", "COL": "COL", "DAL": "DAL", "DET": "DET", "EDM": "EDM", "FLA": "FLA",
+    "LAK": "L.A", "MIN": "MIN", "MTL": "MTL", "NJD": "N.J", "NSH": "NSH", "NYI": "NYI",
+    "NYR": "NYR", "OTT": "OTT", "PHI": "PHI", "PIT": "PIT", "SJS": "S.J", "SEA": "SEA",
+    "STL": "STL", "TBL": "T.B", "TOR": "TOR", "UTA": "UTA", "UTM": "UTA", "VAN": "VAN",
+    "VGK": "VGK", "WSH": "WSH", "WPG": "WPG"
+}
+
+PREDS_PATH = "data/winner_predictions.csv"
+SETTLE_PATH = "data/winner_settlements.csv"
+MODEL_PATH = "data/historical/winner_model.pkl"
+CONFIG_PATH = "data/historical/winner_model_config.json"
+
+def get_tier(prob):
+    if prob >= 0.65: return "65%+"
+    if prob >= 0.60: return "60-65%"
+    if prob >= 0.55: return "55-60%"
+    return "50-55%"
+
+def settle_past_games(today_str):
+    if not os.path.exists(PREDS_PATH):
+        return 0
+
+    df_preds = pd.read_csv(PREDS_PATH)
+    if df_preds.empty:
+        return 0
+
+    if os.path.exists(SETTLE_PATH):
+        df_settle = pd.read_csv(SETTLE_PATH)
+        settled_ids = set(df_settle['game_id'].astype(str).tolist())
+    else:
+        df_settle = pd.DataFrame()
+        settled_ids = set()
+
+    unsettled = df_preds[
+        (df_preds['date'] < today_str) &
+        (~df_preds['game_id'].astype(str).isin(settled_ids))
+    ].copy()
+
+    if unsettled.empty:
+        return 0
+
+    new_rows = []
+    for date_str, group in unsettled.groupby('date'):
+        print(f"Fetching NHL scores for {date_str}...")
+        url = f"https://api-web.nhle.com/v1/score/{date_str}"
+        resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        resp.raise_for_status()
+
+        score_map = {}
+        for g in resp.json().get('games', []):
+            if g.get('gameState') in ['FINAL', 'OFF']:
+                score_map[int(g['id'])] = {
+                    'home_score': int(g['homeTeam']['score']),
+                    'away_score': int(g['awayTeam']['score'])
+                }
+
+        for _, row in group.iterrows():
+            gid = int(row['game_id'])
+            if gid not in score_map:
+                continue
+
+            hs = score_map[gid]['home_score']
+            aws = score_map[gid]['away_score']
+            home_win = 1 if hs > aws else 0
+            actual_winner = row['home'] if home_win == 1 else row['away']
+            correct = 1 if row['predicted_winner'] == actual_winner else 0
+            brier = (float(row['home_win_prob']) - home_win) ** 2
+
+            new_rows.append({
+                "date": date_str,
+                "game_id": gid,
+                "away": row['away'],
+                "home": row['home'],
+                "away_score": aws,
+                "home_score": hs,
+                "home_win": home_win,
+                "home_win_prob": float(row['home_win_prob']),
+                "predicted_winner": row['predicted_winner'],
+                "winner_prob": float(row['winner_prob']),
+                "confidence_tier": row['confidence_tier'],
+                "correct": correct,
+                "brier": round(brier, 5)
+            })
+
+    if new_rows:
+        df_new = pd.DataFrame(new_rows)
+        df_final = pd.concat([df_settle, df_new], ignore_index=True) if not df_settle.empty else df_new
+        df_final.to_csv(SETTLE_PATH, index=False)
+        print(f"-> Settled {len(new_rows)} completed games.")
+        return len(new_rows)
+    return 0
+
+def get_rolling_features(today_date_obj, window, shrink_xg):
+    print("Downloading MoneyPuck team data...")
+    url = "https://moneypuck.com/moneypuck/playerData/careers/gameByGame/all_teams.csv"
+    df = pd.read_csv(url)
+
+    # R2: Strictly exclude any game on or after today's date
+    today_int = int(today_date_obj.strftime("%Y%m%d"))
+    df = df[df['gameDate'] < today_int].copy()
+    df.sort_values(by=['team', 'gameDate', 'gameId'], inplace=True)
+
+    df_5v5 = df[df['situation'] == '5on5']
+    df_all = df[df['situation'] == 'all'].copy()
+    df_all['GSAx_raw'] = df_all['xGoalsAgainst'] - df_all['goalsAgainst']
+    df_5v4 = df[df['situation'] == '5on4']
+
+    features = {}
+    for team in df['team'].unique():
+        t_5v5 = df_5v5[df_5v5['team'] == team]
+        t_all = df_all[df_all['team'] == team]
+        t_5v4 = df_5v4[df_5v4['team'] == team]
+
+        if window is not None:
+            t_5v5 = t_5v5.tail(window)
+            t_all = t_all.tail(window)
+            t_5v4 = t_5v4.tail(window)
+
+        xgf = t_5v5['xGoalsFor'].sum()
+        xga = t_5v5['xGoalsAgainst'].sum()
+        xgf_ratio = (xgf + shrink_xg) / (xgf + xga + 2.0 * shrink_xg)
+
+        gsax = t_all['GSAx_raw'].sum()
+        gp_all = len(t_all)
+        gsax_pg = gsax / (gp_all + 10.0)
+
+        pp_xgf = t_5v4['xGoalsFor'].sum()
+        gp_pp = len(t_5v4)
+        pp_pg = (pp_xgf + 5.0) / (gp_pp + 10.0)
+
+        is_b2b = 0
+        if gp_all > 0:
+            last_dt = datetime.strptime(str(int(t_all['gameDate'].iloc[-1])), "%Y%m%d").date()
+            if (today_date_obj - last_dt).days == 1:
+                is_b2b = 1
+
+        features[team] = {
+            'xGF_ratio': float(xgf_ratio),
+            'GSAx': float(gsax_pg),
+            'PP_xGF': float(pp_pg),
+            'b2b': int(is_b2b)
+        }
+    return features
+
+def predict_today(today_str, today_date_obj):
+    if not os.path.exists(MODEL_PATH) or not os.path.exists(CONFIG_PATH):
+        print("CRITICAL FAILURE: winner_model.pkl or config missing. Run Step 1 first.")
+        exit(1)
+
+    model = joblib.load(MODEL_PATH)
+    with open(CONFIG_PATH, "r") as f:
+        cfg = json.load(f)
+
+    window = cfg['window']
+    shrink_xg = cfg['shrink_xg']
+    feature_cols = cfg['features']
+
+    feat_dict = get_rolling_features(today_date_obj, window, shrink_xg)
+
+    sched_url = f"https://api-web.nhle.com/v1/schedule/{today_str}"
+    resp = requests.get(sched_url, headers={"User-Agent": "Mozilla/5.0"})
+    resp.raise_for_status()
+    game_week = resp.json().get('gameWeek', [])
+
+    todays_games = []
+    for day in game_week:
+        if day.get('date') == today_str:
+            todays_games = day.get('games', [])
+            break
+
+    # Predict regular season (2) and playoff (3) games only
+    todays_games = [g for g in todays_games if g.get('gameType') in [2, 3]]
+    if not todays_games:
+        print(f"No NHL games scheduled for {today_str}.")
+        return []
+
+    default_stats = {'xGF_ratio': 0.5, 'GSAx': 0.0, 'PP_xGF': 0.5, 'b2b': 0}
+    new_preds = []
+
+    for g in todays_games:
+        gid = int(g['id'])
+        away_raw = g['awayTeam']['abbrev']
+        home_raw = g['homeTeam']['abbrev']
+        away_mp = NHL_TO_MP.get(away_raw, away_raw)
+        home_mp = NHL_TO_MP.get(home_raw, home_raw)
+
+        hf = feat_dict.get(home_mp, default_stats)
+        af = feat_dict.get(away_mp, default_stats)
+
+        X = pd.DataFrame([{
+            'home_xGF_ratio': hf['xGF_ratio'],
+            'away_xGF_ratio': af['xGF_ratio'],
+            'home_GSAx': hf['GSAx'],
+            'away_GSAx': af['GSAx'],
+            'home_PP_xGF': hf['PP_xGF'],
+            'away_PP_xGF': af['PP_xGF'],
+            'home_b2b': hf['b2b'],
+            'away_b2b': af['b2b']
+        }])[feature_cols]
+
+        home_prob = float(model.predict_proba(X)[0][1])
+        away_prob = 1.0 - home_prob
+        pred_winner = home_mp if home_prob >= 0.5 else away_mp
+        winner_prob = max(home_prob, away_prob)
+        tier = get_tier(winner_prob)
+
+        new_preds.append({
+            "date": today_str,
+            "game_id": gid,
+            "away": away_mp,
+            "home": home_mp,
+            "away_xg_ratio": round(af['xGF_ratio'], 4),
+            "home_xg_ratio": round(hf['xGF_ratio'], 4),
+            "away_gsax": round(af['GSAx'], 4),
+            "home_gsax": round(hf['GSAx'], 4),
+            "away_b2b": af['b2b'],
+            "home_b2b": hf['b2b'],
+            "home_win_prob": round(home_prob, 4),
+            "away_win_prob": round(away_prob, 4),
+            "predicted_winner": pred_winner,
+            "winner_prob": round(winner_prob, 4),
+            "confidence_tier": tier
+        })
+
+    df_new = pd.DataFrame(new_preds)
+    if os.path.exists(PREDS_PATH):
+        df_hist = pd.read_csv(PREDS_PATH)
+        if not df_hist.empty:
+            df_hist = df_hist[~df_hist['game_id'].isin(df_new['game_id'])]
+            df_final = pd.concat([df_hist, df_new], ignore_index=True)
+        else:
+            df_final = df_new
+    else:
+        df_final = df_new
+
+    df_final.to_csv(PREDS_PATH, index=False)
+    print(f"-> Saved {len(new_preds)} predictions for {today_str}.")
+    return new_preds
+
+def render_readme(today_str, now_est_str, todays_preds):
+    lines = [
+        "# NHL Game Winner Predictor",
+        "",
+        f"**Last Updated:** {now_est_str} | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)",
+        "",
+        f"## Today's Slate ({today_str})",
+        ""
+    ]
+
+    if todays_preds:
+        lines.append("| Matchup | Pick | Win % | Tier | Rest |")
+        lines.append("| :--- | :---: | :---: | :---: | :---: |")
+        for p in sorted(todays_preds, key=lambda x: x['winner_prob'], reverse=True):
+            notes = []
+            if p['away_b2b'] == 1: notes.append(f"{p['away']} B2B")
+            if p['home_b2b'] == 1: notes.append(f"{p['home']} B2B")
+            rest_str = ", ".join(notes) if notes else "-"
+            lines.append(
+                f"| {p['away']} @ {p['home']} | **{p['predicted_winner']}** | {p['winner_prob']:.1%} | {p['confidence_tier']} | {rest_str} |"
+            )
+    else:
+        lines.append(f"*No NHL games scheduled for {today_str}.*")
+
+    lines.extend(["", "## Live Forward Record", ""])
+
+    if os.path.exists(SETTLE_PATH):
+        df_s = pd.read_csv(SETTLE_PATH)
+    else:
+        df_s = pd.DataFrame()
+
+    if not df_s.empty:
+        total_g = len(df_s)
+        wins = int(df_s['correct'].sum())
+        losses = total_g - wins
+        acc = wins / total_g
+        brier = float(df_s['brier'].mean())
+        p_clip = np.clip(df_s['home_win_prob'].values, 1e-15, 1 - 1e-15)
+        y = df_s['home_win'].values
+        logloss = float(-np.mean(y * np.log(p_clip) + (1 - y) * np.log(1 - p_clip)))
+
+        lines.append(f"**Overall:** `{wins}-{losses}` (**{acc:.2%}**) | **Brier Score:** `{brier:.5f}` | **Log Loss:** `{logloss:.5f}`")
+        lines.append("")
+        lines.append("| Confidence Tier | Record | Win % | Games |")
+        lines.append("| :--- | :---: | :---: | :---: |")
+        for tier in ["50-55%", "55-60%", "60-65%", "65%+"]:
+            sub = df_s[df_s['confidence_tier'] == tier]
+            if len(sub) > 0:
+                tw = int(sub['correct'].sum())
+                tl = len(sub) - tw
+                lines.append(f"| {tier} | {tw}-{tl} | {tw/len(sub):.1%} | {len(sub)} |")
+            else:
+                lines.append(f"| {tier} | 0-0 | - | 0 |")
+
+        lines.extend(["", "## Recent Graded Results (Last 15)", ""])
+        lines.append("| Date | Final | Pick | Result |")
+        lines.append("| :--- | :--- | :---: | :---: |")
+        recent = df_s.tail(15).iloc[::-1]
+        for _, r in recent.iterrows():
+            res_tag = "WIN" if int(r['correct']) == 1 else "LOSS"
+            lines.append(
+                f"| {r['date']} | {r['away']} {int(r['away_score'])} - {r['home']} {int(r['home_score'])} | {r['predicted_winner']} ({float(r['winner_prob']):.1%}) | **{res_tag}** |"
+            )
+    else:
+        lines.append("*0-0 (Pending completion of today's slate; settles automatically next morning).*")
+
+    lines.extend([
+        "",
+        "---",
+        "*Pre-Launch Holdout Benchmark (Seasons 2023–2026, n=4,517): 57.18% Acc, 0.24111 Brier | Season 2026 Pre-Launch (n=325): 60.31% Acc, 0.23262 Brier.*"
+    ])
+
+    with open("README.md", "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+def run():
+    os.makedirs("data", exist_ok=True)
+    os.makedirs("docs", exist_ok=True)
+
+    tz = pytz.timezone("US/Eastern")
+    now = datetime.now(tz)
+    today_str = now.strftime("%Y-%m-%d")
+    now_est_str = now.strftime("%Y-%m-%d %I:%M %p EST")
+
+    print(f"--- RUNNING GITHUB-ONLY WINNER ENGINE FOR {today_str} ---")
+    settled_cnt = settle_past_games(today_str)
+    todays_preds = predict_today(today_str, now.date())
+    render_readme(today_str, now_est_str, todays_preds)
+
+    with open("docs/STATE.md", "w") as f:
+        f.write(
+            f"# STATE\nPhase: Option A - Step 2 (Live)\n"
+            f"Last Run: {now_est_str}\n"
+            f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
+        )
+    print("--- WINNER ENGINE COMPLETE ---")
+
+if __name__ == "__main__":
+    try:
+        run()
+    except Exception as e:
+        print(f"CRITICAL FAILURE: {e}")
+        exit(1)
