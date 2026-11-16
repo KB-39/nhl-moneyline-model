@@ -28,6 +28,7 @@ TIER_BADGES = {
 
 PREDS_PATH = "data/winner_predictions.csv"
 SETTLE_PATH = "data/winner_settlements.csv"
+POWER_HIST_PATH = "data/power_ranks_history.json"
 MODEL_PATH = "data/historical/winner_model.pkl"
 CONFIG_PATH = "data/historical/winner_model_config.json"
 
@@ -225,7 +226,7 @@ def get_rolling_features(today_date_obj, window, shrink_xg):
         }
     return features
 
-def compute_power_rankings(model, feature_cols, feat_dict, standings):
+def compute_power_rankings(today_str, model, feature_cols, feat_dict, standings):
     active_teams = sorted(set(NHL_TO_MP.values()))
     rows = []
     for team in active_teams:
@@ -265,6 +266,36 @@ def compute_power_rankings(model, feature_cols, feat_dict, standings):
     for idx, r in enumerate(rows, start=1):
         r['model_rank'] = idx
         r['rank_diff'] = (r['nhl_rank_num'] - idx) if r['nhl_rank_num'] > 0 else 0
+
+    current_ranks = {r['team']: r['model_rank'] for r in rows}
+    prev_ranks = {}
+    if os.path.exists(POWER_HIST_PATH):
+        try:
+            with open(POWER_HIST_PATH, "r") as f:
+                hist = json.load(f)
+            if hist.get("current_date") == today_str:
+                prev_ranks = hist.get("prev", {})
+            else:
+                prev_ranks = hist.get("current", {})
+        except Exception:
+            prev_ranks = {}
+
+    with open(POWER_HIST_PATH, "w") as f:
+        json.dump({"current_date": today_str, "current": current_ranks, "prev": prev_ranks}, f, indent=2)
+
+    for r in rows:
+        tm = r['team']
+        if tm in prev_ranks:
+            delta = prev_ranks[tm] - r['model_rank']
+            if delta > 0:
+                r['move_str'] = f"▲+{delta}"
+            elif delta < 0:
+                r['move_str'] = f"▼{delta}"
+            else:
+                r['move_str'] = "•"
+        else:
+            r['move_str'] = "-"
+
     return rows
 
 def predict_today(today_str, today_date_obj, standings):
@@ -281,7 +312,7 @@ def predict_today(today_str, today_date_obj, standings):
     feature_cols = cfg['features']
 
     feat_dict = get_rolling_features(today_date_obj, window, shrink_xg)
-    power_rows = compute_power_rankings(model, feature_cols, feat_dict, standings)
+    power_rows = compute_power_rankings(today_str, model, feature_cols, feat_dict, standings)
 
     sched_url = f"https://api-web.nhle.com/v1/schedule/{today_str}"
     resp = requests.get(sched_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
@@ -436,6 +467,13 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         streak_icon = "🔥" if last_val == 1 else "❄️"
         streak_str = f"{streak_icon} {'W' if last_val == 1 else 'L'}{streak_cnt}"
 
+        yesterday_str = (today_date_obj - timedelta(days=1)).strftime("%Y-%m-%d")
+        last_slate_date = str(df_s['date'].iloc[-1])
+        sub_last = df_s[df_s['date'].astype(str) == last_slate_date]
+        lw = int(sub_last['correct'].sum())
+        ll_cnt = len(sub_last) - lw
+        slate_label = "Yesterday" if last_slate_date == yesterday_str else f"Last Slate ({last_slate_date})"
+
         cutoff_7d = (today_date_obj - timedelta(days=7)).strftime("%Y-%m-%d")
         sub_7d = df_s[df_s['date'] >= cutoff_7d]
         w7 = int(sub_7d['correct'].sum()) if not sub_7d.empty else 0
@@ -454,16 +492,20 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         aw = int(away_picks['correct'].sum()) if not away_picks.empty else 0
         al = len(away_picks) - aw
 
+        fav_str = "0-0"
         dog_str = "0-0"
         if 'is_underdog' in df_s.columns:
             dogs = df_s[df_s['is_underdog'] == 1]
             if not dogs.empty:
                 dw = int(dogs['correct'].sum())
-                dl = len(dogs) - dw
-                dog_str = f"{dw}-{dl} ({dw/len(dogs):.1%})"
+                dog_str = f"{dw}-{len(dogs)-dw} ({dw/len(dogs):.1%})"
+            favs = df_s[df_s['is_underdog'] == 0]
+            if not favs.empty:
+                fw = int(favs['correct'].sum())
+                fav_str = f"{fw}-{len(favs)-fw} ({fw/len(favs):.1%})"
 
-        lines.append(f"**Overall:** `{wins}-{losses}` (**{acc:.2%}**) | **60%+ Picks:** `{hi_w}-{hi_l}`{hi_pct} | **7-Day:** `{w7}-{l7}`{acc7} | **Streak:** {streak_str}")
-        lines.append(f"**Brier:** `{brier:.5f}` (`{brier_skill:+.1%}` vs 50/50) | **🏠 Home:** `{hw}-{hl}` | **✈️ Road:** `{aw}-{al}` | **🐶 Underdogs:** `{dog_str}`")
+        lines.append(f"**Overall:** `{wins}-{losses}` (**{acc:.2%}**) | **60%+ Picks:** `{hi_w}-{hi_l}`{hi_pct} | **{slate_label}:** `{lw}-{ll_cnt}` | **7-Day:** `{w7}-{l7}`{acc7} | **Streak:** {streak_str}")
+        lines.append(f"**Brier:** `{brier:.5f}` (`{brier_skill:+.1%}` vs 50/50) | **🏠 Home:** `{hw}-{hl}` | **✈️ Road:** `{aw}-{al}` | **👑 Favs:** `{fav_str}` | **🐶 Dogs:** `{dog_str}`")
         lines.append("")
         lines.append("| Confidence Tier | Record | Actual % | Model Avg % | Calib Diff |")
         lines.append("| :--- | :---: | :---: | :---: | :---: |")
@@ -480,7 +522,6 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
             else:
                 lines.append(f"| {label} | 0-0 | - | - | - |")
 
-        # Upgrade 3a: Monthly Splits
         df_s['month'] = df_s['date'].astype(str).str[:7]
         lines.extend(["", "### 📅 Monthly Splits", ""])
         lines.append("| Month | Record | Win % | Brier |")
@@ -491,7 +532,6 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
             mb = float(grp['brier'].mean())
             lines.append(f"| {m} | {mw}-{ml} | {mw/len(grp):.1%} | `{mb:.5f}` |")
 
-        # Upgrade 3b: Team Pick Accuracy (Best & Worst, min 3 graded picks)
         team_stats = []
         for tm, grp in df_s.groupby('predicted_winner'):
             if len(grp) >= 3:
@@ -522,6 +562,23 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
             lines.append(
                 f"| {r['date']} | {r['away']} {int(r['away_score'])} - {r['home']} {int(r['home_score'])} | {r['predicted_winner']}{dog_badge} ({float(r['winner_prob']):.1%}) | {res_tag} |"
             )
+
+        if total_g > 15:
+            lines.extend([
+                "",
+                "<details>",
+                f"<summary>📜 View Full Season Log ({total_g} Games)</summary>",
+                "",
+                "| Date | Final | Pick | Result |",
+                "| :--- | :--- | :---: | :---: |"
+            ])
+            for _, r in df_s.iloc[::-1].iterrows():
+                res_tag = "✅ WIN" if int(r['correct']) == 1 else "❌ LOSS"
+                dog_badge = " 🐶" if ('is_underdog' in r and pd.notna(r['is_underdog']) and int(r['is_underdog']) == 1) else ""
+                lines.append(
+                    f"| {r['date']} | {r['away']} {int(r['away_score'])} - {r['home']} {int(r['home_score'])} | {r['predicted_winner']}{dog_badge} ({float(r['winner_prob']):.1%}) | {res_tag} |"
+                )
+            lines.extend(["", "</details>"])
     else:
         lines.append("*0-0 (Pending completion of today's slate; settles automatically next morning).*")
 
@@ -530,12 +587,13 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         lines.append("| Model | Team | Power % | 5v5 xGF% | NHL Rank |")
         lines.append("| :---: | :---: | :---: | :---: | :---: |")
         for r in power_rows[:5]:
-            lines.append(f"| #{r['model_rank']} | **{r['team']}** | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['nhl_rank']} |")
+            rc = f"#{r['model_rank']} {r['move_str']}" if r['move_str'] != "-" else f"#{r['model_rank']}"
+            lines.append(f"| {rc} | **{r['team']}** | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['nhl_rank']} |")
         lines.append("| ... | ... | ... | ... | ... |")
         for r in power_rows[-5:]:
-            lines.append(f"| #{r['model_rank']} | {r['team']} | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['nhl_rank']} |")
+            rc = f"#{r['model_rank']} {r['move_str']}" if r['move_str'] != "-" else f"#{r['model_rank']}"
+            lines.append(f"| {rc} | {r['team']} | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['nhl_rank']} |")
 
-        # Upgrade 1: Underrated / Overrated Watchlist
         ranked_with_nhl = [r for r in power_rows if r['nhl_rank_num'] > 0]
         if ranked_with_nhl:
             underrated = sorted([r for r in ranked_with_nhl if r['rank_diff'] > 0], key=lambda x: x['rank_diff'], reverse=True)[:3]
@@ -549,7 +607,6 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
                 for r in overrated:
                     lines.append(f"| 📉 Overrated | {r['team']} | #{r['model_rank']} vs {r['nhl_rank']} | `{r['rank_diff']}` |")
 
-        # Upgrade 2: 1-Tap Expandable 32-Team Power Index
         lines.extend([
             "",
             "<details>",
@@ -559,7 +616,8 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
             "| :---: | :---: | :---: | :---: | :---: | :---: |"
         ])
         for r in power_rows:
-            lines.append(f"| #{r['model_rank']} | **{r['team']}** | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['gsax']:+.2f} | {r['nhl_rank']} |")
+            rc = f"#{r['model_rank']} {r['move_str']}" if r['move_str'] != "-" else f"#{r['model_rank']}"
+            lines.append(f"| {rc} | **{r['team']}** | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['gsax']:+.2f} | {r['nhl_rank']} |")
         lines.extend(["", "</details>"])
 
     lines.extend([
@@ -591,7 +649,7 @@ def run():
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: Option A - Step 2 (Live + Full QOL Pack)\n"
+            f"# STATE\nPhase: Option A - Step 2 (Live + Final Polish)\n"
             f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
