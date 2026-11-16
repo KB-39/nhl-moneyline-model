@@ -1,0 +1,31 @@
+name: Daily NHL Winner Predictor
+on:
+  schedule:
+    - cron: '0 14 * * *' # Runs daily at 9:00 AM EST / 10:00 AM EDT
+  workflow_dispatch:
+jobs:
+  predict_and_settle:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+      - name: Run GitHub-Only Winner Engine
+        run: python src/winner_engine.py
+      - name: Commit and Push
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add README.md || true
+          git add docs/STATE.md || true
+          git add data/winner_predictions.csv || true
+          git add data/winner_settlements.csv || true
+          git commit -m "Auto-Update: Daily NHL Winner Predictions & Results" || echo "No changes to commit"
+          git push
