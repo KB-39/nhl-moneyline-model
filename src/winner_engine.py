@@ -19,6 +19,13 @@ NHL_TO_MP = {
     "VGK": "VGK", "WSH": "WSH", "WPG": "WPG"
 }
 
+TIER_BADGES = {
+    "65%+": "🔥 65%+",
+    "60-65%": "🟢 60-65%",
+    "55-60%": "🟡 55-60%",
+    "50-55%": "🪙 50-55%"
+}
+
 PREDS_PATH = "data/winner_predictions.csv"
 SETTLE_PATH = "data/winner_settlements.csv"
 MODEL_PATH = "data/historical/winner_model.pkl"
@@ -39,6 +46,30 @@ def format_start_ct(raw_utc):
         return dt_ct.strftime("%I:%M %p").lstrip("0") + " CT"
     except Exception:
         return "-"
+
+def build_drivers(p):
+    pick_is_home = (p['predicted_winner'] == p['home'])
+    pick_xg = p['home_xg_ratio'] if pick_is_home else p['away_xg_ratio']
+    opp_xg = p['away_xg_ratio'] if pick_is_home else p['home_xg_ratio']
+    pick_gs = p['home_gsax'] if pick_is_home else p['away_gsax']
+    opp_gs = p['away_gsax'] if pick_is_home else p['home_gsax']
+    pick_b2b = p['home_b2b'] if pick_is_home else p['away_b2b']
+    opp_b2b = p['away_b2b'] if pick_is_home else p['home_b2b']
+
+    tags = []
+    if (pick_xg - opp_xg) >= 0.015:
+        tags.append(f"📊 5v5 +{(pick_xg - opp_xg):.1%}")
+    if (pick_gs - opp_gs) >= 0.15:
+        tags.append(f"🧤 GSAx +{(pick_gs - opp_gs):.2f}")
+    if opp_b2b == 1 and pick_b2b == 0:
+        tags.append("🔋 Rest Edge")
+    elif pick_b2b == 1 and opp_b2b == 1:
+        tags.append("😴 Both B2B")
+    elif pick_b2b == 1:
+        tags.append("⚠️ Pick B2B")
+    if not tags:
+        tags.append("🏠 Home Ice" if pick_is_home else "⚖️ Even")
+    return " · ".join(tags)
 
 def settle_past_games(today_str):
     if not os.path.exists(PREDS_PATH):
@@ -263,29 +294,29 @@ def predict_today(today_str, today_date_obj):
 
 def render_readme(today_str, today_date_obj, now_ct_str, todays_preds):
     lines = [
-        "# NHL Game Winner Predictor",
+        "# 🏒 NHL Game Winner Predictor",
         "",
         f"**Last Updated:** {now_ct_str} | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)",
         "",
-        f"## Today's Slate ({today_str})",
+        f"## 🎯 Today's Slate ({today_str})",
         ""
     ]
 
     if todays_preds:
-        lines.append("| Matchup | Time | Pick | Win % | Rest |")
-        lines.append("| :--- | :---: | :---: | :---: | :---: |")
+        lines.append("| Matchup | Time | Pick | Win % (Edge) | Drivers |")
+        lines.append("| :--- | :---: | :---: | :---: | :--- |")
         for p in sorted(todays_preds, key=lambda x: x['winner_prob'], reverse=True):
-            notes = []
-            if p['away_b2b'] == 1: notes.append(f"{p['away']} B2B")
-            if p['home_b2b'] == 1: notes.append(f"{p['home']} B2B")
-            rest_str = ", ".join(notes) if notes else "-"
+            badge_icon = TIER_BADGES.get(p['confidence_tier'], "🪙").split()[0]
+            edge_over_50 = p['winner_prob'] - 0.50
+            drivers = build_drivers(p)
             lines.append(
-                f"| {p['away']} @ {p['home']} | {p.get('start_ct', '-')} | **{p['predicted_winner']}** | {p['winner_prob']:.1%} | {rest_str} |"
+                f"| {p['away']} @ {p['home']} | {p.get('start_ct', '-')} | {badge_icon} **{p['predicted_winner']}** | **{p['winner_prob']:.1%}** (`+{edge_over_50:.1%}`) | {drivers} |"
             )
+        lines.extend(["", "*Legend: `🔥 65%+` · `🟢 60-65%` · `🟡 55-60%` · `🪙 50-55%` | `Edge` = Win % above 50/50.*"])
     else:
         lines.append(f"*No NHL games scheduled for {today_str}.*")
 
-    lines.extend(["", "## Live Forward Record", ""])
+    lines.extend(["", "## 📊 Live Forward Record", ""])
 
     df_s = pd.read_csv(SETTLE_PATH) if os.path.exists(SETTLE_PATH) else pd.DataFrame()
 
@@ -296,11 +327,11 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds):
         losses = total_g - wins
         acc = wins / total_g
         brier = float(df_s['brier'].mean())
+        brier_skill = (0.25 - brier) / 0.25
         p_clip = np.clip(df_s['home_win_prob'].values, 1e-15, 1 - 1e-15)
         y = df_s['home_win'].values
         logloss = float(-np.mean(y * np.log(p_clip) + (1 - y) * np.log(1 - p_clip)))
 
-        # Streak & Last 7 Days
         results_seq = df_s['correct'].tolist()
         last_val = results_seq[-1]
         streak_cnt = 0
@@ -309,12 +340,19 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds):
                 streak_cnt += 1
             else:
                 break
-        streak_str = f"{'W' if last_val == 1 else 'L'}{streak_cnt}"
+        streak_icon = "🔥" if last_val == 1 else "❄️"
+        streak_str = f"{streak_icon} {'W' if last_val == 1 else 'L'}{streak_cnt}"
 
         cutoff_7d = (today_date_obj - timedelta(days=7)).strftime("%Y-%m-%d")
         sub_7d = df_s[df_s['date'] >= cutoff_7d]
         w7 = int(sub_7d['correct'].sum()) if not sub_7d.empty else 0
         l7 = len(sub_7d) - w7
+        acc7 = f" ({w7/len(sub_7d):.1%})" if not sub_7d.empty else ""
+
+        hi = df_s[df_s['winner_prob'] >= 0.60]
+        hi_w = int(hi['correct'].sum()) if not hi.empty else 0
+        hi_l = len(hi) - hi_w
+        hi_pct = f" ({hi_w/len(hi):.1%})" if not hi.empty else ""
 
         home_picks = df_s[df_s['predicted_winner'] == df_s['home']]
         away_picks = df_s[df_s['predicted_winner'] == df_s['away']]
@@ -323,21 +361,25 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds):
         aw = int(away_picks['correct'].sum()) if not away_picks.empty else 0
         al = len(away_picks) - aw
 
-        lines.append(f"**Overall:** `{wins}-{losses}` (**{acc:.2%}**) | **Brier:** `{brier:.5f}` | **Log Loss:** `{logloss:.5f}`")
-        lines.append(f"**Last 7 Days:** `{w7}-{l7}` | **Streak:** `{streak_str}` | **Home Picks:** `{hw}-{hl}` | **Away Picks:** `{aw}-{al}`")
+        lines.append(f"**Overall:** `{wins}-{losses}` (**{acc:.2%}**) | **60%+ Picks:** `{hi_w}-{hi_l}`{hi_pct} | **7-Day:** `{w7}-{l7}`{acc7} | **Streak:** {streak_str}")
+        lines.append(f"**Brier:** `{brier:.5f}` (`{brier_skill:+.1%}` vs 50/50) | **Log Loss:** `{logloss:.5f}` | **Home:** `{hw}-{hl}` | **Away:** `{aw}-{al}`")
         lines.append("")
-        lines.append("| Confidence Tier | Record | Win % | Games |")
-        lines.append("| :--- | :---: | :---: | :---: |")
+        lines.append("| Confidence Tier | Record | Actual % | Model Avg % | Calib Diff |")
+        lines.append("| :--- | :---: | :---: | :---: | :---: |")
         for tier in ["50-55%", "55-60%", "60-65%", "65%+"]:
+            label = TIER_BADGES[tier]
             sub = df_s[df_s['confidence_tier'] == tier]
             if len(sub) > 0:
                 tw = int(sub['correct'].sum())
                 tl = len(sub) - tw
-                lines.append(f"| {tier} | {tw}-{tl} | {tw/len(sub):.1%} | {len(sub)} |")
+                actual = tw / len(sub)
+                exp_avg = float(sub['winner_prob'].mean())
+                diff = actual - exp_avg
+                lines.append(f"| {label} | {tw}-{tl} | {actual:.1%} | {exp_avg:.1%} | `{diff:+.1%}` |")
             else:
-                lines.append(f"| {tier} | 0-0 | - | 0 |")
+                lines.append(f"| {label} | 0-0 | - | - | - |")
 
-        lines.extend(["", "## Recent Graded Results (Last 15)", ""])
+        lines.extend(["", "## 📝 Recent Graded Results (Last 15)", ""])
         lines.append("| Date | Final | Pick | Result |")
         lines.append("| :--- | :--- | :---: | :---: |")
         recent = df_s.tail(15).iloc[::-1]
@@ -377,7 +419,7 @@ def run():
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: Option A - Step 2 (Live + QOL)\n"
+            f"# STATE\nPhase: Option A - Step 2 (Live + Visual/Calibration QOL)\n"
             f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
