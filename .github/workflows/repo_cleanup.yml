@@ -1,0 +1,52 @@
+name: Archive Retired Betting Files
+on:
+  workflow_dispatch:
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Move Retired Files to archive/
+        run: |
+          mkdir -p archive/src archive/tests archive/data/historical archive/data/snapshots
+
+          for f in \
+            src/phase0_snapshot.py src/phase1_ingestion.py src/phase2_model.py \
+            src/phase3_goalies.py src/phase4_ablation.py src/phase5_calibration.py \
+            src/betting_math.py src/phase7_daily_engine.py src/phase8_settlement.py \
+            src/phase9_clv_tracker.py src/upgrade_ablation_test.py \
+            src/goalie_discovery.py src/goalie_ablation_test.py src/standings_probe.py
+          do
+            if [ -e "$f" ]; then git mv "$f" archive/src/; fi
+          done
+
+          if [ -e "tests/test_betting_math.py" ]; then git mv "tests/test_betting_math.py" archive/tests/; fi
+
+          for f in data/predictions.csv data/settlements.csv data/clv_tracker.csv; do
+            if [ -e "$f" ]; then git mv "$f" archive/data/; fi
+          done
+
+          for f in \
+            data/historical/mp_discovery.json data/historical/phase2_report.txt \
+            data/historical/model_weights.json data/historical/phase3_report.txt \
+            data/historical/phase4_report.txt data/historical/final_model_weights.json \
+            data/historical/phase5_report.txt data/historical/calibrated_model.pkl \
+            data/historical/upgrade_ablation_report.txt data/historical/goalie_discovery.txt \
+            data/historical/goalie_ablation_report.txt data/historical/standings_probe.txt
+          do
+            if [ -e "$f" ]; then git mv "$f" archive/data/historical/; fi
+          done
+
+          if [ -d "data/snapshots" ]; then
+            for f in data/snapshots/*; do
+              if [ -e "$f" ]; then git mv "$f" archive/data/snapshots/; fi
+            done
+          fi
+
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git commit -m "Cleanup: Archived retired betting & ablation files" || echo "Nothing to archive"
+          git push
