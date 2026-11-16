@@ -1,6 +1,6 @@
 # 🏒 NHL Game Winner Predictor
 
-**Last Updated:** 2026-11-16 1:37 PM CT | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)
+**Last Updated:** 2026-11-16 1:48 PM CT | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)
 
 ## 🎯 Today's Slate (2026-11-16)
 
@@ -15,8 +15,8 @@
 
 ## 📊 Live Forward Record
 
-**Overall:** `3-2` (**60.00%**) | **60%+ Picks:** `1-1` (50.0%) | **7-Day:** `3-2` (60.0%) | **Streak:** ❄️ L2
-**Brier:** `0.30049` (`-20.2%` vs 50/50) | **🏠 Home:** `2-1` | **✈️ Road:** `1-1` | **🐶 Underdogs:** `0-0`
+**Overall:** `3-2` (**60.00%**) | **60%+ Picks:** `1-1` (50.0%) | **Yesterday:** `3-2` | **7-Day:** `3-2` (60.0%) | **Streak:** ❄️ L2
+**Brier:** `0.30049` (`-20.2%` vs 50/50) | **🏠 Home:** `2-1` | **✈️ Road:** `1-1` | **👑 Favs:** `0-0` | **🐶 Dogs:** `0-0`
 
 | Confidence Tier | Record | Actual % | Model Avg % | Calib Diff |
 | :--- | :---: | :---: | :---: | :---: |
