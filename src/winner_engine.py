@@ -250,17 +250,21 @@ def compute_power_rankings(model, feature_cols, feat_dict, standings):
         power_pct = 0.5 * (p_h + p_a)
 
         st = standings.get(team, {})
-        nhl_rank = f"#{st['rank']}" if st.get('rank') else "-"
+        nhl_rank_num = int(st.get('rank', 0))
+        nhl_rank = f"#{nhl_rank_num}" if nhl_rank_num > 0 else "-"
         rows.append({
             "team": team,
             "power_pct": power_pct,
             "xgf_pct": tf['xGF_ratio'],
+            "gsax": tf['GSAx'],
+            "nhl_rank_num": nhl_rank_num,
             "nhl_rank": nhl_rank
         })
 
     rows.sort(key=lambda x: x['power_pct'], reverse=True)
     for idx, r in enumerate(rows, start=1):
         r['model_rank'] = idx
+        r['rank_diff'] = (r['nhl_rank_num'] - idx) if r['nhl_rank_num'] > 0 else 0
     return rows
 
 def predict_today(today_str, today_date_obj, standings):
@@ -420,9 +424,6 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         acc = wins / total_g
         brier = float(df_s['brier'].mean())
         brier_skill = (0.25 - brier) / 0.25
-        p_clip = np.clip(df_s['home_win_prob'].values, 1e-15, 1 - 1e-15)
-        y = df_s['home_win'].values
-        logloss = float(-np.mean(y * np.log(p_clip) + (1 - y) * np.log(1 - p_clip)))
 
         results_seq = df_s['correct'].tolist()
         last_val = results_seq[-1]
@@ -479,6 +480,38 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
             else:
                 lines.append(f"| {label} | 0-0 | - | - | - |")
 
+        # Upgrade 3a: Monthly Splits
+        df_s['month'] = df_s['date'].astype(str).str[:7]
+        lines.extend(["", "### 📅 Monthly Splits", ""])
+        lines.append("| Month | Record | Win % | Brier |")
+        lines.append("| :--- | :---: | :---: | :---: |")
+        for m, grp in df_s.groupby('month'):
+            mw = int(grp['correct'].sum())
+            ml = len(grp) - mw
+            mb = float(grp['brier'].mean())
+            lines.append(f"| {m} | {mw}-{ml} | {mw/len(grp):.1%} | `{mb:.5f}` |")
+
+        # Upgrade 3b: Team Pick Accuracy (Best & Worst, min 3 graded picks)
+        team_stats = []
+        for tm, grp in df_s.groupby('predicted_winner'):
+            if len(grp) >= 3:
+                tw = int(grp['correct'].sum())
+                tl = len(grp) - tw
+                team_stats.append((tm, tw, tl, tw / len(grp), len(grp)))
+        lines.extend(["", "### 🎯 Team Accuracy (Min 3 Picks)", ""])
+        if team_stats:
+            team_stats.sort(key=lambda x: (-x[3], -x[1], x[2]))
+            best_t = team_stats[:3]
+            worst_t = sorted(team_stats, key=lambda x: (x[3], -x[2], x[1]))[:3]
+            lines.append("| Group | Team | Record | Win % |")
+            lines.append("| :--- | :---: | :---: | :---: |")
+            for tm, tw, tl, pct, _ in best_t:
+                lines.append(f"| 🟢 Best | **{tm}** | {tw}-{tl} | {pct:.1%} |")
+            for tm, tw, tl, pct, _ in worst_t:
+                lines.append(f"| 🔴 Cold | {tm} | {tw}-{tl} | {pct:.1%} |")
+        else:
+            lines.append("*Activates automatically once any team reaches 3+ graded picks.*")
+
         lines.extend(["", "## 📝 Recent Graded Results (Last 15)", ""])
         lines.append("| Date | Final | Pick | Result |")
         lines.append("| :--- | :--- | :---: | :---: |")
@@ -496,13 +529,38 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         lines.extend(["", "## 🏆 Model Power Index (Top 5 & Bottom 5)", ""])
         lines.append("| Model | Team | Power % | 5v5 xGF% | NHL Rank |")
         lines.append("| :---: | :---: | :---: | :---: | :---: |")
-        top5 = power_rows[:5]
-        bot5 = power_rows[-5:]
-        for r in top5:
+        for r in power_rows[:5]:
             lines.append(f"| #{r['model_rank']} | **{r['team']}** | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['nhl_rank']} |")
         lines.append("| ... | ... | ... | ... | ... |")
-        for r in bot5:
+        for r in power_rows[-5:]:
             lines.append(f"| #{r['model_rank']} | {r['team']} | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['nhl_rank']} |")
+
+        # Upgrade 1: Underrated / Overrated Watchlist
+        ranked_with_nhl = [r for r in power_rows if r['nhl_rank_num'] > 0]
+        if ranked_with_nhl:
+            underrated = sorted([r for r in ranked_with_nhl if r['rank_diff'] > 0], key=lambda x: x['rank_diff'], reverse=True)[:3]
+            overrated = sorted([r for r in ranked_with_nhl if r['rank_diff'] < 0], key=lambda x: x['rank_diff'])[:3]
+            if underrated or overrated:
+                lines.extend(["", "### 🔍 Standings Discrepancy Watchlist", ""])
+                lines.append("| Signal | Team | Model vs NHL | Gap |")
+                lines.append("| :--- | :---: | :---: | :---: |")
+                for r in underrated:
+                    lines.append(f"| 📈 Underrated | **{r['team']}** | #{r['model_rank']} vs {r['nhl_rank']} | `+{r['rank_diff']}` |")
+                for r in overrated:
+                    lines.append(f"| 📉 Overrated | {r['team']} | #{r['model_rank']} vs {r['nhl_rank']} | `{r['rank_diff']}` |")
+
+        # Upgrade 2: 1-Tap Expandable 32-Team Power Index
+        lines.extend([
+            "",
+            "<details>",
+            "<summary>🔽 View All 32 Teams (Full Power Index)</summary>",
+            "",
+            "| Model | Team | Power % | 5v5 xGF% | GSAx/G | NHL |",
+            "| :---: | :---: | :---: | :---: | :---: | :---: |"
+        ])
+        for r in power_rows:
+            lines.append(f"| #{r['model_rank']} | **{r['team']}** | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['gsax']:+.2f} | {r['nhl_rank']} |")
+        lines.extend(["", "</details>"])
 
     lines.extend([
         "",
@@ -523,7 +581,7 @@ def run():
     now_ct = datetime.now(tz_ct)
 
     today_str = now_et.strftime("%Y-%m-%d")
-    now_ct_str = now_ct.strftime("%Y-%m-%d %I:%M %p CT").lstrip("0")
+    now_ct_str = now_ct.strftime("%Y-%m-%d ") + now_ct.strftime("%I:%M %p").lstrip("0") + " CT"
 
     print(f"--- RUNNING GITHUB-ONLY WINNER ENGINE FOR {today_str} ---")
     settled_cnt = settle_past_games(today_str)
@@ -533,7 +591,7 @@ def run():
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: Option A - Step 2 (Live + Underdog Radar + Power Index)\n"
+            f"# STATE\nPhase: Option A - Step 2 (Live + Full QOL Pack)\n"
             f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
