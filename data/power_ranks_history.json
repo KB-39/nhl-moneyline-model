@@ -1,6 +1,40 @@
 {
-  "current_date": "2026-11-16",
+  "current_date": "2026-11-17",
   "current": {
+    "CAR": 1,
+    "COL": 2,
+    "VGK": 3,
+    "OTT": 4,
+    "DAL": 5,
+    "MIN": 6,
+    "UTA": 7,
+    "T.B": 8,
+    "BUF": 9,
+    "MTL": 10,
+    "NYR": 11,
+    "BOS": 12,
+    "ANA": 13,
+    "FLA": 14,
+    "DET": 15,
+    "CBJ": 16,
+    "PIT": 17,
+    "STL": 18,
+    "EDM": 19,
+    "WPG": 20,
+    "NYI": 21,
+    "WSH": 22,
+    "NSH": 23,
+    "PHI": 24,
+    "S.J": 25,
+    "L.A": 26,
+    "N.J": 27,
+    "CGY": 28,
+    "SEA": 29,
+    "TOR": 30,
+    "CHI": 31,
+    "VAN": 32
+  },
+  "prev": {
     "CAR": 1,
     "COL": 2,
     "VGK": 3,
@@ -33,6 +67,5 @@
     "TOR": 30,
     "CHI": 31,
     "VAN": 32
-  },
-  "prev": {}
+  }
 }
