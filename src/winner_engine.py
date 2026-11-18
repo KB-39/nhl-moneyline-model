@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import joblib
 import requests
@@ -8,7 +9,7 @@ from datetime import datetime, timedelta
 import pytz
 
 # ASSUMPTION: Window=60 and Platt=True locked from Option A Step 1 chronological validation.
-# LIMITATION: Uses Team-level GSAx (individual goalie endpoints unverified due to MoneyPuck 403).
+# LIMITATION: Uses Team-level GSAx for model math; Daily Faceoff goalies displayed as informational QOL.
 
 NHL_TO_MP = {
     "ANA": "ANA", "BOS": "BOS", "BUF": "BUF", "CAR": "CAR", "CBJ": "CBJ", "CGY": "CGY",
@@ -24,6 +25,13 @@ TIER_BADGES = {
     "60-65%": "🟢 60-65%",
     "55-60%": "🟡 55-60%",
     "50-55%": "🪙 50-55%"
+}
+
+BROWSER_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Cache-Control": "no-cache, no-store, must-revalidate",
+    "Pragma": "no-cache"
 }
 
 PREDS_PATH = "data/winner_predictions.csv"
@@ -47,6 +55,57 @@ def format_start_ct(raw_utc):
         return dt_ct.strftime("%I:%M %p").lstrip("0") + " CT"
     except Exception:
         return "-"
+
+def format_goalie_short(name, status):
+    if not name or str(name).strip() in ["", "None", "nan"]:
+        return "TBD"
+    parts = str(name).strip().split()
+    last_name = parts[-1] if parts else str(name)
+    st = str(status).lower()
+    if "confirm" in st:
+        icon = "✅"
+    elif any(k in st for k in ["project", "expect", "likely"]):
+        icon = "⏳"
+    elif "unconfirm" in st:
+        icon = "❓"
+    else:
+        icon = ""
+    return f"{last_name} {icon}".strip()
+
+def fetch_dailyfaceoff_goalies():
+    goalie_map = {}
+    url = "https://www.dailyfaceoff.com/starting-goalies"
+    try:
+        resp = requests.get(url, headers=BROWSER_HEADERS, timeout=15)
+        if resp.status_code == 200:
+            m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', resp.text, re.DOTALL)
+            if m:
+                data = json.loads(m.group(1))
+                items = data.get("props", {}).get("pageProps", {}).get("data", [])
+                for item in items:
+                    raw_home = item.get("homeTeamAbbreviation")
+                    raw_away = item.get("awayTeamAbbreviation")
+                    home_mp = NHL_TO_MP.get(raw_home, raw_home)
+                    away_mp = NHL_TO_MP.get(raw_away, raw_away)
+                    if not home_mp or not away_mp:
+                        continue
+
+                    h_name = item.get("homeGoalieName")
+                    h_status = item.get("homeNewsStrengthName", "")
+                    a_name = item.get("awayGoalieName")
+                    a_status = item.get("awayNewsStrengthName", "")
+
+                    h_short = format_goalie_short(h_name, h_status)
+                    a_short = format_goalie_short(a_name, a_status)
+
+                    goalie_map[(away_mp, home_mp)] = {
+                        "away_goalie": a_short,
+                        "home_goalie": h_short,
+                        "display": f"{a_short} @ {h_short}"
+                    }
+    except Exception as e:
+        print(f"WARNING: Daily Faceoff goalie fetch failed ({e}). Proceeding without live goalies.")
+    return goalie_map
 
 def fetch_standings(today_str):
     url = f"https://api-web.nhle.com/v1/standings/{today_str}"
@@ -298,7 +357,7 @@ def compute_power_rankings(today_str, model, feature_cols, feat_dict, standings)
 
     return rows
 
-def predict_today(today_str, today_date_obj, standings):
+def predict_today(today_str, today_date_obj, standings, dfo_goalies):
     if not os.path.exists(MODEL_PATH) or not os.path.exists(CONFIG_PATH):
         print("CRITICAL FAILURE: winner_model.pkl or config missing.")
         exit(1)
@@ -368,6 +427,11 @@ def predict_today(today_str, today_date_obj, standings):
         pick_rank = pick_st['rank'] if pick_st else 0
         opp_rank = opp_st['rank'] if opp_st else 0
 
+        g_info = dfo_goalies.get((away_mp, home_mp), {})
+        in_net_display = g_info.get("display", "TBD @ TBD")
+        away_g_short = g_info.get("away_goalie", "TBD")
+        home_g_short = g_info.get("home_goalie", "TBD")
+
         new_preds.append({
             "date": today_str,
             "game_id": gid,
@@ -387,7 +451,10 @@ def predict_today(today_str, today_date_obj, standings):
             "confidence_tier": tier,
             "is_underdog": is_underdog,
             "pick_rank": pick_rank,
-            "opp_rank": opp_rank
+            "opp_rank": opp_rank,
+            "in_net": in_net_display,
+            "away_goalie": away_g_short,
+            "home_goalie": home_g_short
         })
 
     df_new = pd.DataFrame(new_preds)
@@ -419,27 +486,32 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         sorted_preds = sorted(todays_preds, key=lambda x: x['winner_prob'], reverse=True)
         top_pick = sorted_preds[0]
         top_opp = top_pick['away'] if top_pick['predicted_winner'] == top_pick['home'] else top_pick['home']
-        lines.append(f"⭐ **Top Pick:** **{top_pick['predicted_winner']}** ({top_pick['winner_prob']:.1%}) over {top_opp} — {build_drivers(top_pick)}")
+        top_g = top_pick.get('in_net', '')
+        top_g_str = f" · 🥅 `{top_g}`" if top_g and top_g != "TBD @ TBD" else ""
+        lines.append(f"⭐ **Top Pick:** **{top_pick['predicted_winner']}** ({top_pick['winner_prob']:.1%}) over {top_opp}{top_g_str} — {build_drivers(top_pick)}")
 
         dogs_today = [p for p in sorted_preds if p.get('is_underdog') == 1]
         if dogs_today:
             top_dog = dogs_today[0]
             dog_opp = top_dog['away'] if top_dog['predicted_winner'] == top_dog['home'] else top_dog['home']
-            lines.append(f"🐶 **Top Underdog Watch:** **{top_dog['predicted_winner']}** ({top_dog['winner_prob']:.1%}) over {dog_opp} — {build_drivers(top_dog)}")
+            dog_g = top_dog.get('in_net', '')
+            dog_g_str = f" · 🥅 `{dog_g}`" if dog_g and dog_g != "TBD @ TBD" else ""
+            lines.append(f"🐶 **Top Underdog Watch:** **{top_dog['predicted_winner']}** ({top_dog['winner_prob']:.1%}) over {dog_opp}{dog_g_str} — {build_drivers(top_dog)}")
 
         lines.append("")
-        lines.append("| Matchup | Time | Pick | Win % (Edge) | Drivers |")
-        lines.append("| :--- | :---: | :---: | :---: | :--- |")
+        lines.append("| Matchup | Time | Pick | Win % (Edge) | In Net (Away @ Home) | Drivers |")
+        lines.append("| :--- | :---: | :---: | :---: | :---: | :--- |")
         for p in sorted_preds:
             badge_icon = TIER_BADGES.get(p['confidence_tier'], "🪙").split()[0]
             road_tag = " ✈️" if p['predicted_winner'] == p['away'] else ""
             dog_tag = " 🐶" if p.get('is_underdog') == 1 else ""
             edge_over_50 = p['winner_prob'] - 0.50
             drivers = build_drivers(p)
+            in_net = p.get('in_net', 'TBD @ TBD')
             lines.append(
-                f"| {p['away']} @ {p['home']} | {p.get('start_ct', '-')} | {badge_icon} **{p['predicted_winner']}**{dog_tag}{road_tag} | **{p['winner_prob']:.1%}** (`+{edge_over_50:.1%}`) | {drivers} |"
+                f"| {p['away']} @ {p['home']} | {p.get('start_ct', '-')} | {badge_icon} **{p['predicted_winner']}**{dog_tag}{road_tag} | **{p['winner_prob']:.1%}** (`+{edge_over_50:.1%}`) | {in_net} | {drivers} |"
             )
-        lines.extend(["", "*Legend: `🔥 65%+` · `🟢 60-65%` · `🟡 55-60%` · `🪙 50-55%` · `🐶 Worse NHL Pts%` · `✈️ Road Pick` · `Edge = Win% above 50/50`.*"])
+        lines.extend(["", "*Legend: `🔥 65%+` · `🟢 60-65%` · `🟡 55-60%` · `🪙 50-55%` · `✅ Confirmed` · `⏳ Projected` · `🐶 Worse NHL Pts%` · `✈️ Road Pick` · `Edge = Win% above 50/50`.*"])
     else:
         lines.append(f"*No NHL games scheduled for {today_str}.*")
 
@@ -644,12 +716,13 @@ def run():
     print(f"--- RUNNING GITHUB-ONLY WINNER ENGINE FOR {today_str} ---")
     settled_cnt = settle_past_games(today_str)
     standings = fetch_standings(today_str)
-    todays_preds, power_rows = predict_today(today_str, now_et.date(), standings)
+    dfo_goalies = fetch_dailyfaceoff_goalies()
+    todays_preds, power_rows = predict_today(today_str, now_et.date(), standings, dfo_goalies)
     render_readme(today_str, now_et.date(), now_ct_str, todays_preds, power_rows)
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: Option A - Step 2 (Live + Final Polish)\n"
+            f"# STATE\nPhase: Option A - Step 2 (Live + Daily Faceoff Goalies QOL)\n"
             f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
