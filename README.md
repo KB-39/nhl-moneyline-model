@@ -1,6 +1,6 @@
 # 🏒 NHL Game Winner Predictor
 
-**Last Updated:** 2026-11-18 11:16 AM CT | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)
+**Last Updated:** 2026-11-18 3:39 PM CT | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)
 
 ## 🎯 Today's Slate (2026-11-18)
 
@@ -10,7 +10,7 @@
 | Matchup | Time | Pick | Win % (Edge) | In Net (Away @ Home) | Drivers |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | MTL @ N.J | 6:30 PM CT | 🟢 **MTL** 🐶 ✈️ | **64.4%** (`+14.4%`) | Fowler [S] ✅ @ Hellebuyck [S] ✅ | 🐶 #9 vs #5 · 🧤 GSAx +1.05 |
-| COL @ UTA | 9:00 PM CT | 🟡 **COL** ✈️ | **55.7%** (`+5.7%`) | Blackwood [S] @ Vejmelka [S] | 📊 5v5 +2.2% · 🧤 GSAx +0.34 |
+| COL @ UTA | 9:00 PM CT | 🟡 **COL** ✈️ | **55.7%** (`+5.7%`) | Blackwood [S] ✅ @ Cossa 🚨 [BU] ⏳ | 🎯 Opp Backup in Net · 📊 5v5 +2.2% · 🧤 GSAx +0.34 |
 | BOS @ DET | 6:30 PM CT | 🪙 **DET** 🐶 | **54.1%** (`+4.1%`) | Swayman [S] @ Tarasov 🚨 [BU] ✅ | 🚨 Pick Backup in Net · 🐶 #26 vs #11 · 🔋 Rest Edge |
 
 *Legend: `🔥 65%+` · `🟢 60-65%` · `🟡 55-60%` · `🪙 50-55%` · `[S]` Primary Starter · `🚨 [BU]` Backup Goalie · `✅` Confirmed · `⏳` Projected · `🐶 Worse NHL Pts%` · `✈️ Road Pick` · `Edge = Win% above 50/50`.*
