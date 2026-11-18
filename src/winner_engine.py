@@ -1,4 +1,5 @@
 import os
+import io
 import re
 import json
 import joblib
@@ -9,7 +10,7 @@ from datetime import datetime, timedelta
 import pytz
 
 # ASSUMPTION: Window=60 and Platt=True locked from Option A Step 1 chronological validation.
-# LIMITATION: Uses Team-level GSAx for model math; Daily Faceoff goalies displayed as informational QOL.
+# LIMITATION: Uses Team-level GSAx for model math; Daily Faceoff & MoneyPuck starter/backup roles displayed for QOL.
 
 NHL_TO_MP = {
     "ANA": "ANA", "BOS": "BOS", "BUF": "BUF", "CAR": "CAR", "CBJ": "CBJ", "CGY": "CGY",
@@ -56,23 +57,63 @@ def format_start_ct(raw_utc):
     except Exception:
         return "-"
 
-def format_goalie_short(name, status):
+def fetch_team_starters(today_str):
+    team_starters = {}
+    year = today_str[:4]
+    url = f"https://moneypuck.com/moneypuck/playerData/seasonSummary/{year}/regular/goalies.csv"
+    try:
+        resp = requests.get(url, headers={**BROWSER_HEADERS, "Referer": "https://moneypuck.com/data.htm"}, timeout=15)
+        if resp.status_code == 200:
+            df_g = pd.read_csv(io.StringIO(resp.text))
+            df_g = df_g[df_g['situation'] == 'all'].copy()
+            for team, grp in df_g.groupby('team'):
+                sorted_g = grp.sort_values(by='icetime', ascending=False)
+                ranks = {}
+                for idx, (_, r) in enumerate(sorted_g.iterrows(), start=1):
+                    full_name = str(r['name']).strip().lower()
+                    ranks[full_name] = idx
+                    parts = full_name.split()
+                    if parts:
+                        ranks[parts[-1]] = idx
+                team_starters[team] = {
+                    "starter_name": sorted_g.iloc[0]['name'],
+                    "ranks": ranks
+                }
+    except Exception as e:
+        print(f"WARNING: Team starters fetch failed ({e}). Proceeding without backup tags.")
+    return team_starters
+
+def format_goalie_badge(name, status, team_abbr, team_starters):
     if not name or str(name).strip() in ["", "None", "nan"]:
-        return "TBD"
+        return "TBD", False
     parts = str(name).strip().split()
     last_name = parts[-1] if parts else str(name)
+    clean_full = str(name).strip().lower()
+
     st = str(status).lower()
     if "confirm" in st:
-        icon = "✅"
+        st_icon = "✅"
     elif any(k in st for k in ["project", "expect", "likely"]):
-        icon = "⏳"
+        st_icon = "⏳"
     elif "unconfirm" in st:
-        icon = "❓"
+        st_icon = "❓"
     else:
-        icon = ""
-    return f"{last_name} {icon}".strip()
+        st_icon = ""
 
-def fetch_dailyfaceoff_goalies():
+    is_backup = False
+    role_tag = "[S]"
+    t_info = team_starters.get(team_abbr)
+    if t_info and t_info.get("ranks"):
+        ranks = t_info["ranks"]
+        rank = ranks.get(clean_full, ranks.get(last_name.lower(), 99))
+        if rank > 1:
+            is_backup = True
+            role_tag = "🚨 [BU]"
+
+    display = f"{last_name} {role_tag} {st_icon}".strip()
+    return display, is_backup
+
+def fetch_dailyfaceoff_goalies(team_starters):
     goalie_map = {}
     url = "https://www.dailyfaceoff.com/starting-goalies"
     try:
@@ -95,13 +136,15 @@ def fetch_dailyfaceoff_goalies():
                     a_name = item.get("awayGoalieName")
                     a_status = item.get("awayNewsStrengthName", "")
 
-                    h_short = format_goalie_short(h_name, h_status)
-                    a_short = format_goalie_short(a_name, a_status)
+                    h_display, h_is_bu = format_goalie_badge(h_name, h_status, home_mp, team_starters)
+                    a_display, a_is_bu = format_goalie_badge(a_name, a_status, away_mp, team_starters)
 
                     goalie_map[(away_mp, home_mp)] = {
-                        "away_goalie": a_short,
-                        "home_goalie": h_short,
-                        "display": f"{a_short} @ {h_short}"
+                        "away_display": a_display,
+                        "home_display": h_display,
+                        "away_is_backup": int(a_is_bu),
+                        "home_is_backup": int(h_is_bu),
+                        "display": f"{a_display} @ {h_display}"
                     }
     except Exception as e:
         print(f"WARNING: Daily Faceoff goalie fetch failed ({e}). Proceeding without live goalies.")
@@ -136,7 +179,17 @@ def build_drivers(p):
     pick_b2b = p['home_b2b'] if pick_is_home else p['away_b2b']
     opp_b2b = p['away_b2b'] if pick_is_home else p['home_b2b']
 
+    pick_is_bu = p.get('home_is_backup', 0) if pick_is_home else p.get('away_is_backup', 0)
+    opp_is_bu = p.get('away_is_backup', 0) if pick_is_home else p.get('home_is_backup', 0)
+
     tags = []
+    # 1. Critical Goalie Starter/Backup Alerts
+    if pick_is_bu == 1:
+        tags.append("🚨 Pick Backup in Net")
+    elif opp_is_bu == 1:
+        tags.append("🎯 Opp Backup in Net")
+
+    # 2. Standings & Underlying Signals
     if p.get('is_underdog') == 1:
         pr = int(p.get('pick_rank', 0))
         opr = int(p.get('opp_rank', 0))
@@ -429,8 +482,10 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies):
 
         g_info = dfo_goalies.get((away_mp, home_mp), {})
         in_net_display = g_info.get("display", "TBD @ TBD")
-        away_g_short = g_info.get("away_goalie", "TBD")
-        home_g_short = g_info.get("home_goalie", "TBD")
+        away_g_display = g_info.get("away_display", "TBD")
+        home_g_display = g_info.get("home_display", "TBD")
+        away_is_bu = g_info.get("away_is_backup", 0)
+        home_is_bu = g_info.get("home_is_backup", 0)
 
         new_preds.append({
             "date": today_str,
@@ -453,8 +508,10 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies):
             "pick_rank": pick_rank,
             "opp_rank": opp_rank,
             "in_net": in_net_display,
-            "away_goalie": away_g_short,
-            "home_goalie": home_g_short
+            "away_goalie": away_g_display,
+            "home_goalie": home_g_display,
+            "away_is_backup": away_is_bu,
+            "home_is_backup": home_is_bu
         })
 
     df_new = pd.DataFrame(new_preds)
@@ -511,7 +568,7 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
             lines.append(
                 f"| {p['away']} @ {p['home']} | {p.get('start_ct', '-')} | {badge_icon} **{p['predicted_winner']}**{dog_tag}{road_tag} | **{p['winner_prob']:.1%}** (`+{edge_over_50:.1%}`) | {in_net} | {drivers} |"
             )
-        lines.extend(["", "*Legend: `🔥 65%+` · `🟢 60-65%` · `🟡 55-60%` · `🪙 50-55%` · `✅ Confirmed` · `⏳ Projected` · `🐶 Worse NHL Pts%` · `✈️ Road Pick` · `Edge = Win% above 50/50`.*"])
+        lines.extend(["", "*Legend: `🔥 65%+` · `🟢 60-65%` · `🟡 55-60%` · `🪙 50-55%` · `[S]` Primary Starter · `🚨 [BU]` Backup Goalie · `✅` Confirmed · `⏳` Projected · `🐶 Worse NHL Pts%` · `✈️ Road Pick` · `Edge = Win% above 50/50`.*"])
     else:
         lines.append(f"*No NHL games scheduled for {today_str}.*")
 
@@ -716,21 +773,15 @@ def run():
     print(f"--- RUNNING GITHUB-ONLY WINNER ENGINE FOR {today_str} ---")
     settled_cnt = settle_past_games(today_str)
     standings = fetch_standings(today_str)
-    dfo_goalies = fetch_dailyfaceoff_goalies()
+    team_starters = fetch_team_starters(today_str)
+    dfo_goalies = fetch_dailyfaceoff_goalies(team_starters)
     todays_preds, power_rows = predict_today(today_str, now_et.date(), standings, dfo_goalies)
     render_readme(today_str, now_et.date(), now_ct_str, todays_preds, power_rows)
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: Option A - Step 2 (Live + Daily Faceoff Goalies QOL)\n"
+            f"# STATE\nPhase: Option A - Step 2 (Live + Goalie Starter/Backup Flags QOL)\n"
             f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
-    print("--- WINNER ENGINE COMPLETE ---")
-
-if __name__ == "__main__":
-    try:
-        run()
-    except Exception as e:
-        print(f"CRITICAL FAILURE: {e}")
-        exit(1)
+    print("--- WINNER ENGINE COMPLETE -
