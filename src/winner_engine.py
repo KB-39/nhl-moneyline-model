@@ -183,13 +183,11 @@ def build_drivers(p):
     opp_is_bu = p.get('away_is_backup', 0) if pick_is_home else p.get('home_is_backup', 0)
 
     tags = []
-    # 1. Critical Goalie Starter/Backup Alerts
     if pick_is_bu == 1:
         tags.append("🚨 Pick Backup in Net")
     elif opp_is_bu == 1:
         tags.append("🎯 Opp Backup in Net")
 
-    # 2. Standings & Underlying Signals
     if p.get('is_underdog') == 1:
         pr = int(p.get('pick_rank', 0))
         opr = int(p.get('opp_rank', 0))
@@ -784,4 +782,11 @@ def run():
             f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
-    print("--- WINNER ENGINE COMPLETE -
+    print("--- WINNER ENGINE COMPLETE ---")
+
+if __name__ == "__main__":
+    try:
+        run()
+    except Exception as e:
+        print(f"CRITICAL FAILURE: {e}")
+        exit(1)
