@@ -1,6 +1,6 @@
 # 🏒 NHL Game Winner Predictor
 
-**Last Updated:** 2026-11-17 3:57 PM CT | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)
+**Last Updated:** 2026-11-17 7:12 PM CT | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)
 
 ## 🎯 Today's Slate (2026-11-17)
 
