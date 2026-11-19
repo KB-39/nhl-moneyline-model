@@ -4,6 +4,7 @@ import re
 import json
 import joblib
 import requests
+import unicodedata
 import numpy as np
 import pandas as pd
 from datetime import datetime, timedelta
@@ -47,6 +48,23 @@ def get_tier(prob):
     if prob >= 0.55: return "55-60%"
     return "50-55%"
 
+def normalize_name(name):
+    if not name:
+        return ""
+    s = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode("ascii")
+    return " ".join(s.strip().lower().split())
+
+def format_sv_pct(sv_raw):
+    if sv_raw is None or str(sv_raw).strip() in ["", "None", "nan", "null"]:
+        return ""
+    try:
+        val = float(sv_raw)
+        if val <= 0:
+            return ""
+        return f"{val:.3f}".lstrip("0")
+    except Exception:
+        return ""
+
 def format_start_ct(raw_utc):
     if not raw_utc:
         return "-"
@@ -57,10 +75,33 @@ def format_start_ct(raw_utc):
     except Exception:
         return "-"
 
-def fetch_team_starters(today_str):
+def fetch_yesterday_b2b_teams(today_date_obj):
+    yest_str = (today_date_obj - timedelta(days=1)).strftime("%Y-%m-%d")
+    url = f"https://api-web.nhle.com/v1/schedule/{yest_str}"
+    teams = set()
+    try:
+        resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+        if resp.status_code == 200:
+            for day in resp.json().get("gameWeek", []):
+                if day.get("date") == yest_str:
+                    for g in day.get("games", []):
+                        if g.get("gameType") in [2, 3]:
+                            a_raw = g.get("awayTeam", {}).get("abbrev")
+                            h_raw = g.get("homeTeam", {}).get("abbrev")
+                            if a_raw:
+                                teams.add(NHL_TO_MP.get(a_raw, a_raw))
+                            if h_raw:
+                                teams.add(NHL_TO_MP.get(h_raw, h_raw))
+                    break
+            return teams, True
+    except Exception as e:
+        print(f"WARNING: Yesterday NHL schedule B2B fetch failed ({e}). Falling back to MoneyPuck dates.")
+    return teams, False
+
+def fetch_team_starters(today_date_obj):
     team_starters = {}
-    year = today_str[:4]
-    url = f"https://moneypuck.com/moneypuck/playerData/seasonSummary/{year}/regular/goalies.csv"
+    season_year = today_date_obj.year if today_date_obj.month >= 9 else today_date_obj.year - 1
+    url = f"https://moneypuck.com/moneypuck/playerData/seasonSummary/{season_year}/regular/goalies.csv"
     try:
         resp = requests.get(url, headers={**BROWSER_HEADERS, "Referer": "https://moneypuck.com/data.htm"}, timeout=15)
         if resp.status_code == 200:
@@ -70,11 +111,13 @@ def fetch_team_starters(today_str):
                 sorted_g = grp.sort_values(by='icetime', ascending=False)
                 ranks = {}
                 for idx, (_, r) in enumerate(sorted_g.iterrows(), start=1):
-                    full_name = str(r['name']).strip().lower()
-                    ranks[full_name] = idx
+                    full_name = normalize_name(r['name'])
+                    if not full_name:
+                        continue
+                    ranks.setdefault(full_name, idx)
                     parts = full_name.split()
                     if parts:
-                        ranks[parts[-1]] = idx
+                        ranks.setdefault(parts[-1], idx)
                 team_starters[team] = {
                     "starter_name": sorted_g.iloc[0]['name'],
                     "ranks": ranks
@@ -83,12 +126,13 @@ def fetch_team_starters(today_str):
         print(f"WARNING: Team starters fetch failed ({e}). Proceeding without backup tags.")
     return team_starters
 
-def format_goalie_badge(name, status, team_abbr, team_starters):
+def format_goalie_badge(name, status, sv_raw, team_abbr, team_starters):
     if not name or str(name).strip() in ["", "None", "nan"]:
         return "TBD", False
     parts = str(name).strip().split()
     last_name = parts[-1] if parts else str(name)
-    clean_full = str(name).strip().lower()
+    clean_full = normalize_name(name)
+    clean_last = normalize_name(last_name)
 
     st = str(status).lower()
     if "confirm" in st:
@@ -105,13 +149,18 @@ def format_goalie_badge(name, status, team_abbr, team_starters):
     t_info = team_starters.get(team_abbr)
     if t_info and t_info.get("ranks"):
         ranks = t_info["ranks"]
-        rank = ranks.get(clean_full, ranks.get(last_name.lower(), 99))
+        rank = ranks.get(clean_full, ranks.get(clean_last, 99))
         if rank > 1:
             is_backup = True
             role_tag = "🚨 [BU]"
 
-    display = f"{last_name} {role_tag} {st_icon}".strip()
-    return display, is_backup
+    sv_str = format_sv_pct(sv_raw)
+    pieces = [last_name, role_tag]
+    if sv_str:
+        pieces.append(sv_str)
+    if st_icon:
+        pieces.append(st_icon)
+    return " ".join(pieces), is_backup
 
 def fetch_dailyfaceoff_goalies(team_starters):
     goalie_map = {}
@@ -133,11 +182,13 @@ def fetch_dailyfaceoff_goalies(team_starters):
 
                     h_name = item.get("homeGoalieName")
                     h_status = item.get("homeNewsStrengthName", "")
+                    h_sv = item.get("homeGoalieSavePercentage", "")
                     a_name = item.get("awayGoalieName")
                     a_status = item.get("awayNewsStrengthName", "")
+                    a_sv = item.get("awayGoalieSavePercentage", "")
 
-                    h_display, h_is_bu = format_goalie_badge(h_name, h_status, home_mp, team_starters)
-                    a_display, a_is_bu = format_goalie_badge(a_name, a_status, away_mp, team_starters)
+                    h_display, h_is_bu = format_goalie_badge(h_name, h_status, h_sv, home_mp, team_starters)
+                    a_display, a_is_bu = format_goalie_badge(a_name, a_status, a_sv, away_mp, team_starters)
 
                     goalie_map[(away_mp, home_mp)] = {
                         "away_display": a_display,
@@ -285,7 +336,7 @@ def settle_past_games(today_str):
         return len(new_rows)
     return 0
 
-def get_rolling_features(today_date_obj, window, shrink_xg):
+def get_rolling_features(today_date_obj, window, shrink_xg, b2b_teams, b2b_api_ok):
     print("Downloading MoneyPuck team data...")
     url = "https://moneypuck.com/moneypuck/playerData/careers/gameByGame/all_teams.csv"
     df = pd.read_csv(url)
@@ -322,11 +373,14 @@ def get_rolling_features(today_date_obj, window, shrink_xg):
         gp_pp = len(t_5v4)
         pp_pg = (pp_xgf + 5.0) / (gp_pp + 10.0)
 
-        is_b2b = 0
-        if gp_all > 0:
-            last_dt = datetime.strptime(str(int(t_all['gameDate'].iloc[-1])), "%Y%m%d").date()
-            if (today_date_obj - last_dt).days == 1:
-                is_b2b = 1
+        if b2b_api_ok:
+            is_b2b = 1 if team in b2b_teams else 0
+        else:
+            is_b2b = 0
+            if gp_all > 0:
+                last_dt = datetime.strptime(str(int(t_all['gameDate'].iloc[-1])), "%Y%m%d").date()
+                if (today_date_obj - last_dt).days == 1:
+                    is_b2b = 1
 
         features[team] = {
             'xGF_ratio': float(xgf_ratio),
@@ -408,7 +462,7 @@ def compute_power_rankings(today_str, model, feature_cols, feat_dict, standings)
 
     return rows
 
-def predict_today(today_str, today_date_obj, standings, dfo_goalies):
+def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, b2b_api_ok):
     if not os.path.exists(MODEL_PATH) or not os.path.exists(CONFIG_PATH):
         print("CRITICAL FAILURE: winner_model.pkl or config missing.")
         exit(1)
@@ -421,7 +475,7 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies):
     shrink_xg = cfg['shrink_xg']
     feature_cols = cfg['features']
 
-    feat_dict = get_rolling_features(today_date_obj, window, shrink_xg)
+    feat_dict = get_rolling_features(today_date_obj, window, shrink_xg, b2b_teams, b2b_api_ok)
     power_rows = compute_power_rankings(today_str, model, feature_cols, feat_dict, standings)
 
     sched_url = f"https://api-web.nhle.com/v1/schedule/{today_str}"
@@ -451,8 +505,11 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies):
         home_mp = NHL_TO_MP.get(home_raw, home_raw)
         start_ct = format_start_ct(g.get("startTimeUTC"))
 
-        hf = feat_dict.get(home_mp, default_stats)
-        af = feat_dict.get(away_mp, default_stats)
+        hf = dict(feat_dict.get(home_mp, default_stats))
+        af = dict(feat_dict.get(away_mp, default_stats))
+        if b2b_api_ok:
+            hf['b2b'] = 1 if home_mp in b2b_teams else 0
+            af['b2b'] = 1 if away_mp in b2b_teams else 0
 
         X = pd.DataFrame([{
             'home_xGF_ratio': hf['xGF_ratio'],
@@ -771,14 +828,15 @@ def run():
     print(f"--- RUNNING GITHUB-ONLY WINNER ENGINE FOR {today_str} ---")
     settled_cnt = settle_past_games(today_str)
     standings = fetch_standings(today_str)
-    team_starters = fetch_team_starters(today_str)
+    b2b_teams, b2b_api_ok = fetch_yesterday_b2b_teams(now_et.date())
+    team_starters = fetch_team_starters(now_et.date())
     dfo_goalies = fetch_dailyfaceoff_goalies(team_starters)
-    todays_preds, power_rows = predict_today(today_str, now_et.date(), standings, dfo_goalies)
+    todays_preds, power_rows = predict_today(today_str, now_et.date(), standings, dfo_goalies, b2b_teams, b2b_api_ok)
     render_readme(today_str, now_et.date(), now_ct_str, todays_preds, power_rows)
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: Option A - Step 2 (Live + Goalie Starter/Backup Flags QOL)\n"
+            f"# STATE\nPhase: Option A - Step 2 (Audit Patched + Live Goalie SV%)\n"
             f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
