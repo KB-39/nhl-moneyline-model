@@ -1,26 +1,26 @@
 # 🏒 NHL Game Winner Predictor
 
-**Last Updated:** 2026-11-19 9:00 AM CT | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)
+**Last Updated:** 2026-11-19 3:55 PM CT | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)
 
 ## 🎯 Today's Slate (2026-11-19)
 
-⭐ **Top Pick:** **CBJ** (68.4%) over CHI · 🥅 `Talbot 🚨 [BU] .907 @ Knight [S] .884` — 🚨 Pick Backup in Net · 📊 5v5 +10.2% · 🧤 GSAx +0.22
-🐶 **Top Underdog Watch:** **BUF** (56.2%) over WSH · 🥅 `Luukkonen [S] .867 @ Thompson [S] .885` — 🐶 #23 vs #22
+⭐ **Top Pick:** **CBJ** (68.4%) over CHI · 🥅 `Talbot 🚨 [BU] .907 ✅ @ Knight [S] .884` — 🚨 Pick Backup in Net · 📊 5v5 +10.2% · 🧤 GSAx +0.22
+🐶 **Top Underdog Watch:** **BUF** (56.2%) over WSH · 🥅 `Luukkonen [S] .867 ✅ @ Thompson [S] .885 ✅` — 🐶 #23 vs #22
 
 | Matchup | Time | Pick | Win % (Edge) | In Net (Away @ Home) | Drivers |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| CBJ @ CHI | 7:00 PM CT | 🔥 **CBJ** ✈️ | **68.4%** (`+18.4%`) | Talbot 🚨 [BU] .907 @ Knight [S] .884 | 🚨 Pick Backup in Net · 📊 5v5 +10.2% · 🧤 GSAx +0.22 |
+| CBJ @ CHI | 7:00 PM CT | 🔥 **CBJ** ✈️ | **68.4%** (`+18.4%`) | Talbot 🚨 [BU] .907 ✅ @ Knight [S] .884 | 🚨 Pick Backup in Net · 📊 5v5 +10.2% · 🧤 GSAx +0.22 |
 | MTL @ CAR | 6:00 PM CT | 🔥 **CAR** | **66.6%** (`+16.6%`) | Dobes 🚨 [BU] .852 ✅ @ Kochetkov [S] .920 | 🎯 Opp Backup in Net · 📊 5v5 +9.4% · 🔋 Rest Edge |
-| MIN @ CGY | 7:00 PM CT | 🔥 **MIN** ✈️ | **66.4%** (`+16.4%`) | Wallstedt [S] .924 @ Wolf [S] .878 | 📊 5v5 +6.4% |
-| PHI @ OTT | 6:00 PM CT | 🟡 **OTT** | **59.2%** (`+9.2%`) | Vladar [S] .874 @ Ullmark [S] .940 | 📊 5v5 +6.3% |
-| BUF @ WSH | 6:00 PM CT | 🟡 **BUF** 🐶 ✈️ | **56.2%** (`+6.2%`) | Luukkonen [S] .867 @ Thompson [S] .885 | 🐶 #23 vs #22 |
-| VAN @ SEA | 8:40 PM CT | 🪙 **SEA** | **54.8%** (`+4.8%`) | Merilainen 🚨 [BU] .887 @ Grubauer [S] .894 | 🎯 Opp Backup in Net · 📊 5v5 +4.2% · 🧤 GSAx +0.22 |
-| ANA @ COL | 8:00 PM CT | 🪙 **COL** | **53.9%** (`+3.9%`) | Dostal [S] .857 @ Blackwood [S] .904 | 📊 5v5 +4.6% · 🧤 GSAx +0.38 · ⚠️ Pick B2B |
-| L.A @ TOR | 6:00 PM CT | 🪙 **L.A** 🐶 ✈️ | **53.4%** (`+3.4%`) | Kuemper [S] .884 @ Stolarz 🚨 [BU] .905 | 🎯 Opp Backup in Net · 🐶 #29 vs #27 |
-| EDM @ T.B | 6:30 PM CT | 🪙 **T.B** 🐶 | **53.4%** (`+3.4%`) | Levi [S] .906 @ Vasilevskiy [S] .891 | 🐶 #4 vs #1 · 📊 5v5 +2.2% · 🧤 GSAx +0.41 |
-| NYI @ WPG | 6:00 PM CT | 🪙 **NYI** ✈️ | **51.3%** (`+1.3%`) | Sorokin [S] .919 @ Skinner [S] .883 | 🧤 GSAx +0.38 |
-| DAL @ VGK | 9:00 PM CT | 🪙 **VGK** 🐶 | **51.2%** (`+1.2%`) | Oettinger [S] .901 @ Hart [S] .888 | 🐶 #8 vs #10 |
-| STL @ PIT | 6:00 PM CT | 🪙 **STL** ✈️ | **50.2%** (`+0.2%`) | Hofer [S] .921 @ Silovs [S] .873 | 🧤 GSAx +0.24 |
+| MIN @ CGY | 7:00 PM CT | 🔥 **MIN** ✈️ | **66.4%** (`+16.4%`) | Wallstedt [S] .924 ✅ @ Wolf [S] .878 ✅ | 📊 5v5 +6.4% |
+| PHI @ OTT | 6:00 PM CT | 🟡 **OTT** | **59.2%** (`+9.2%`) | Woll 🚨 [BU] .899 ✅ @ Ersson 🚨 [BU] .885 ✅ | 🚨 Pick Backup in Net · 📊 5v5 +6.3% |
+| BUF @ WSH | 6:00 PM CT | 🟡 **BUF** 🐶 ✈️ | **56.2%** (`+6.2%`) | Luukkonen [S] .867 ✅ @ Thompson [S] .885 ✅ | 🐶 #23 vs #22 |
+| VAN @ SEA | 8:40 PM CT | 🪙 **SEA** | **54.8%** (`+4.8%`) | Merilainen 🚨 [BU] .887 ⏳ @ Grubauer [S] .894 ⏳ | 🎯 Opp Backup in Net · 📊 5v5 +4.2% · 🧤 GSAx +0.22 |
+| ANA @ COL | 8:00 PM CT | 🪙 **COL** | **53.9%** (`+3.9%`) | Dostal [S] .857 ✅ @ Wedgewood 🚨 [BU] .863 | 🚨 Pick Backup in Net · 📊 5v5 +4.6% · 🧤 GSAx +0.38 · ⚠️ Pick B2B |
+| L.A @ TOR | 6:00 PM CT | 🪙 **L.A** 🐶 ✈️ | **53.4%** (`+3.4%`) | Kuemper [S] .884 ✅ @ Stolarz 🚨 [BU] .905 ✅ | 🎯 Opp Backup in Net · 🐶 #29 vs #27 |
+| EDM @ T.B | 6:30 PM CT | 🪙 **T.B** 🐶 | **53.4%** (`+3.4%`) | Levi [S] .906 ✅ @ Vasilevskiy [S] .891 | 🐶 #4 vs #1 · 📊 5v5 +2.2% · 🧤 GSAx +0.41 |
+| NYI @ WPG | 6:00 PM CT | 🪙 **NYI** ✈️ | **51.3%** (`+1.3%`) | Varlamov 🚨 [BU] .898 ⏳ @ Daws 🚨 [BU] .892 ⏳ | 🚨 Pick Backup in Net · 🧤 GSAx +0.38 |
+| DAL @ VGK | 9:00 PM CT | 🪙 **VGK** 🐶 | **51.2%** (`+1.2%`) | Oettinger [S] .901 ✅ @ Hill 🚨 [BU] .901 ✅ | 🚨 Pick Backup in Net · 🐶 #8 vs #10 |
+| STL @ PIT | 6:00 PM CT | 🪙 **STL** ✈️ | **50.2%** (`+0.2%`) | Hofer [S] .921 ✅ @ Silovs [S] .873 ✅ | 🧤 GSAx +0.24 |
 
 *Legend: `🔥 65%+` · `🟢 60-65%` · `🟡 55-60%` · `🪙 50-55%` · `[S]` Primary Starter · `🚨 [BU]` Backup Goalie · `✅` Confirmed · `⏳` Projected · `🐶 Worse NHL Pts%` · `✈️ Road Pick` · `Edge = Win% above 50/50`.*
 
