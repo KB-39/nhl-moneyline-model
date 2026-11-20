@@ -1,0 +1,18 @@
+V2 FIX 1 — NHL API TARGET RECONCILIATION AUDIT (2015-2026)
+==========================================================
+Total MoneyPuck Games (2015-2026): 14866
+Reconciled with NHL API          : 14866 (100.00%)
+
+SHOOTOUT / TARGET BUG AUDIT:
+  MoneyPuck Tie Rows (goalsFor == goalsAgainst): 1050 (7.06%)
+    -> Home Shootout Wins Mislabeled as 0 (FIXED): 542
+    -> Away Shootout Wins (Confirmed 0)          : 508
+  Non-Tie Target Discrepancies                   : 0
+  TOTAL CORRUPTED TARGET LABELS FIXED            : 542
+
+HOME ICE ADVANTAGE REALITY CHECK:
+  2016-2022 True Home Win %   : 53.91%
+  2023-2026 Old Buggy HFA     : 50.40%
+  2023-2026 True Official HFA : 53.91%
+
+ARTIFACT SAVED: data/historical/nhl_targets_2015_2026.csv.gz
