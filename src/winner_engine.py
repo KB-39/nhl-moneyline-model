@@ -10,8 +10,8 @@ import pandas as pd
 from datetime import datetime, timedelta
 import pytz
 
-# ASSUMPTION: Window=60 and Platt=True locked from Option A Step 1 chronological validation.
-# LIMITATION: Uses Team-level GSAx for model math; Daily Faceoff & MoneyPuck starter/backup roles displayed for QOL.
+# V2 MODEL: HL=35, OffKeep=0.35, C=2.0, Platt=False (12 features, trained on 2016-2025 NHL-API reconciled targets).
+# LIMITATION: Uses Team-level GSAx in model math; Daily Faceoff & MoneyPuck starter/backup roles displayed for QOL.
 
 NHL_TO_MP = {
     "ANA": "ANA", "BOS": "BOS", "BUF": "BUF", "CAR": "CAR", "CBJ": "CBJ", "CGY": "CGY",
@@ -39,8 +39,8 @@ BROWSER_HEADERS = {
 PREDS_PATH = "data/winner_predictions.csv"
 SETTLE_PATH = "data/winner_settlements.csv"
 POWER_HIST_PATH = "data/power_ranks_history.json"
-MODEL_PATH = "data/historical/winner_model.pkl"
-CONFIG_PATH = "data/historical/winner_model_config.json"
+MODEL_PATH = "data/historical/v2_winner_model.pkl"
+CONFIG_PATH = "data/historical/v2_winner_config.json"
 
 def get_tier(prob):
     if prob >= 0.65: return "65%+"
@@ -227,6 +227,8 @@ def build_drivers(p):
     opp_xg = p['away_xg_ratio'] if pick_is_home else p['home_xg_ratio']
     pick_gs = p['home_gsax'] if pick_is_home else p['away_gsax']
     opp_gs = p['away_gsax'] if pick_is_home else p['home_gsax']
+    pick_fin = p.get('home_fin', 0.0) if pick_is_home else p.get('away_fin', 0.0)
+    opp_fin = p.get('away_fin', 0.0) if pick_is_home else p.get('home_fin', 0.0)
     pick_b2b = p['home_b2b'] if pick_is_home else p['away_b2b']
     opp_b2b = p['away_b2b'] if pick_is_home else p['home_b2b']
 
@@ -250,6 +252,8 @@ def build_drivers(p):
         tags.append(f"📊 5v5 +{(pick_xg - opp_xg):.1%}")
     if (pick_gs - opp_gs) >= 0.15:
         tags.append(f"🧤 GSAx +{(pick_gs - opp_gs):.2f}")
+    if (pick_fin - opp_fin) >= 0.20:
+        tags.append(f"🎯 Finish +{(pick_fin - opp_fin):.2f}")
     if opp_b2b == 1 and pick_b2b == 0:
         tags.append("🔋 Rest Edge")
     elif pick_b2b == 1 and opp_b2b == 1:
@@ -336,56 +340,104 @@ def settle_past_games(today_str):
         return len(new_rows)
     return 0
 
-def get_rolling_features(today_date_obj, window, shrink_xg, b2b_teams, b2b_api_ok):
-    print("Downloading MoneyPuck team data...")
-    url = "https://moneypuck.com/moneypuck/playerData/careers/gameByGame/all_teams.csv"
-    df = pd.read_csv(url)
+def get_v2_features(today_date_obj, cfg, b2b_teams, b2b_api_ok):
+    print("Downloading MoneyPuck team data for v2 decayed state...")
+    r = requests.get(
+        "https://moneypuck.com/moneypuck/playerData/careers/gameByGame/all_teams.csv",
+        headers=BROWSER_HEADERS, timeout=60
+    )
+    r.raise_for_status()
+    df = pd.read_csv(io.StringIO(r.text))
 
     today_int = int(today_date_obj.strftime("%Y%m%d"))
-    df = df[df['gameDate'] < today_int].copy()
-    df.sort_values(by=['team', 'gameDate', 'gameId'], inplace=True)
+    df = df[(df['season'] >= 2015) & (df['gameDate'] < today_int)].copy()
 
-    df_5v5 = df[df['situation'] == '5on5']
-    df_all = df[df['situation'] == 'all'].copy()
-    df_all['GSAx_raw'] = df_all['xGoalsAgainst'] - df_all['goalsAgainst']
-    df_5v4 = df[df['situation'] == '5on4']
+    df_5v5 = df[df['situation'] == '5on5'][[
+        'gameId', 'team', 'xGoalsFor',
+        'flurryScoreVenueAdjustedxGoalsFor', 'flurryScoreVenueAdjustedxGoalsAgainst', 'goalsFor'
+    ]].rename(columns={
+        'xGoalsFor': 'xgf_raw',
+        'flurryScoreVenueAdjustedxGoalsFor': 'xgf_adj',
+        'flurryScoreVenueAdjustedxGoalsAgainst': 'xga_adj',
+        'goalsFor': 'gf_5v5'
+    })
+
+    df_all = df[df['situation'] == 'all'][[
+        'gameId', 'season', 'gameDate', 'team', 'xGoalsAgainst', 'goalsAgainst'
+    ]].copy()
+    df_all['gsax_raw'] = df_all['xGoalsAgainst'] - df_all['goalsAgainst']
+
+    df_5v4 = df[df['situation'] == '5on4'][['gameId', 'team', 'xGoalsFor']].rename(columns={'xGoalsFor': 'pp_xgf'})
+    df_4v5 = df[df['situation'] == '4on5'][['gameId', 'team', 'xGoalsAgainst']].rename(columns={'xGoalsAgainst': 'pk_xga'})
+
+    tg = df_all.merge(df_5v5, on=['gameId', 'team'], how='inner')
+    tg = tg.merge(df_5v4, on=['gameId', 'team'], how='left')
+    tg = tg.merge(df_4v5, on=['gameId', 'team'], how='left')
+    tg['pp_xgf'] = tg['pp_xgf'].fillna(0.0)
+    tg['pk_xga'] = tg['pk_xga'].fillna(0.0)
+    tg.sort_values(['team', 'gameDate', 'gameId'], inplace=True)
+
+    halflife = cfg['halflife']
+    offseason_keep = cfg['offseason_keep']
+    shrink_xg = cfg['shrink_xg']
+    shrink_gp = cfg['shrink_gp']
+    shrink_fin = cfg['shrink_fin']
+    decay = 0.5 ** (1.0 / halflife)
+    current_nhl_season = today_date_obj.year if today_date_obj.month >= 9 else today_date_obj.year - 1
 
     features = {}
-    for team in df['team'].unique():
-        t_5v5 = df_5v5[df_5v5['team'] == team]
-        t_all = df_all[df_all['team'] == team]
-        t_5v4 = df_5v4[df_5v4['team'] == team]
+    for team, grp in tg.groupby('team'):
+        cur_season = None
+        d_xgf_a = d_xga_a = d_gsax = d_pp = d_pk = d_fin = d_gp = 0.0
+        last_gdate = None
 
-        if window is not None:
-            t_5v5 = t_5v5.tail(window)
-            t_all = t_all.tail(window)
-            t_5v4 = t_5v4.tail(window)
+        for _, row in grp.iterrows():
+            ssn = int(row['season'])
+            if cur_season is None:
+                cur_season = ssn
+            elif ssn != cur_season:
+                cur_season = ssn
+                d_xgf_a *= offseason_keep
+                d_xga_a *= offseason_keep
+                d_gsax *= offseason_keep
+                d_pp *= offseason_keep
+                d_pk *= offseason_keep
+                d_fin *= offseason_keep
+                d_gp *= offseason_keep
 
-        xgf = t_5v5['xGoalsFor'].sum()
-        xga = t_5v5['xGoalsAgainst'].sum()
-        xgf_ratio = (xgf + shrink_xg) / (xgf + xga + 2.0 * shrink_xg)
+            d_xgf_a = decay * d_xgf_a + float(row['xgf_adj'])
+            d_xga_a = decay * d_xga_a + float(row['xga_adj'])
+            d_gsax = decay * d_gsax + float(row['gsax_raw'])
+            d_pp = decay * d_pp + float(row['pp_xgf'])
+            d_pk = decay * d_pk + float(row['pk_xga'])
+            d_fin = decay * d_fin + (float(row['gf_5v5']) - float(row['xgf_raw']))
+            d_gp = decay * d_gp + 1.0
+            last_gdate = int(row['gameDate'])
 
-        gsax = t_all['GSAx_raw'].sum()
-        gp_all = len(t_all)
-        gsax_pg = gsax / (gp_all + 10.0)
-
-        pp_xgf = t_5v4['xGoalsFor'].sum()
-        gp_pp = len(t_5v4)
-        pp_pg = (pp_xgf + 5.0) / (gp_pp + 10.0)
+        if cur_season is not None and current_nhl_season != cur_season:
+            d_xgf_a *= offseason_keep
+            d_xga_a *= offseason_keep
+            d_gsax *= offseason_keep
+            d_pp *= offseason_keep
+            d_pk *= offseason_keep
+            d_fin *= offseason_keep
+            d_gp *= offseason_keep
 
         if b2b_api_ok:
             is_b2b = 1 if team in b2b_teams else 0
         else:
             is_b2b = 0
-            if gp_all > 0:
-                last_dt = datetime.strptime(str(int(t_all['gameDate'].iloc[-1])), "%Y%m%d").date()
+            if last_gdate is not None:
+                last_dt = datetime.strptime(str(last_gdate), "%Y%m%d").date()
                 if (today_date_obj - last_dt).days == 1:
                     is_b2b = 1
 
         features[team] = {
-            'xGF_ratio': float(xgf_ratio),
-            'GSAx': float(gsax_pg),
-            'PP_xGF': float(pp_pg),
+            'xgf_adj': float((d_xgf_a + shrink_xg) / (d_xgf_a + d_xga_a + 2.0 * shrink_xg)),
+            'gsax': float(d_gsax / (d_gp + shrink_gp)),
+            'pp': float((d_pp + 0.5 * shrink_gp) / (d_gp + shrink_gp)),
+            'pk': float((d_pk + 0.5 * shrink_gp) / (d_gp + shrink_gp)),
+            'fin': float(d_fin / (d_gp + shrink_fin)),
             'b2b': int(is_b2b)
         }
     return features
@@ -398,16 +450,20 @@ def compute_power_rankings(today_str, model, feature_cols, feat_dict, standings)
         if not tf:
             continue
         X_home = pd.DataFrame([{
-            'home_xGF_ratio': tf['xGF_ratio'], 'away_xGF_ratio': 0.5,
-            'home_GSAx': tf['GSAx'], 'away_GSAx': 0.0,
-            'home_PP_xGF': tf['PP_xGF'], 'away_PP_xGF': 0.5,
-            'home_b2b': 0, 'away_b2b': 0
+            'home_xgf_adj': tf['xgf_adj'], 'away_xgf_adj': 0.5,
+            'home_gsax': tf['gsax'], 'away_gsax': 0.0,
+            'home_pp': tf['pp'], 'away_pp': 0.5,
+            'home_b2b': 0, 'away_b2b': 0,
+            'home_pk': tf['pk'], 'away_pk': 0.5,
+            'home_fin': tf['fin'], 'away_fin': 0.0
         }])[feature_cols]
         X_away = pd.DataFrame([{
-            'home_xGF_ratio': 0.5, 'away_xGF_ratio': tf['xGF_ratio'],
-            'home_GSAx': 0.0, 'away_GSAx': tf['GSAx'],
-            'home_PP_xGF': 0.5, 'away_PP_xGF': tf['PP_xGF'],
-            'home_b2b': 0, 'away_b2b': 0
+            'home_xgf_adj': 0.5, 'away_xgf_adj': tf['xgf_adj'],
+            'home_gsax': 0.0, 'away_gsax': tf['gsax'],
+            'home_pp': 0.5, 'away_pp': tf['pp'],
+            'home_b2b': 0, 'away_b2b': 0,
+            'home_pk': 0.5, 'away_pk': tf['pk'],
+            'home_fin': 0.0, 'away_fin': tf['fin']
         }])[feature_cols]
 
         p_h = float(model.predict_proba(X_home)[0][1])
@@ -420,8 +476,8 @@ def compute_power_rankings(today_str, model, feature_cols, feat_dict, standings)
         rows.append({
             "team": team,
             "power_pct": power_pct,
-            "xgf_pct": tf['xGF_ratio'],
-            "gsax": tf['GSAx'],
+            "xgf_pct": tf['xgf_adj'],
+            "gsax": tf['gsax'],
             "nhl_rank_num": nhl_rank_num,
             "nhl_rank": nhl_rank
         })
@@ -464,18 +520,15 @@ def compute_power_rankings(today_str, model, feature_cols, feat_dict, standings)
 
 def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, b2b_api_ok):
     if not os.path.exists(MODEL_PATH) or not os.path.exists(CONFIG_PATH):
-        print("CRITICAL FAILURE: winner_model.pkl or config missing.")
+        print("CRITICAL FAILURE: v2_winner_model.pkl or v2_winner_config.json missing.")
         exit(1)
 
     model = joblib.load(MODEL_PATH)
     with open(CONFIG_PATH, "r") as f:
         cfg = json.load(f)
 
-    window = cfg['window']
-    shrink_xg = cfg['shrink_xg']
     feature_cols = cfg['features']
-
-    feat_dict = get_rolling_features(today_date_obj, window, shrink_xg, b2b_teams, b2b_api_ok)
+    feat_dict = get_v2_features(today_date_obj, cfg, b2b_teams, b2b_api_ok)
     power_rows = compute_power_rankings(today_str, model, feature_cols, feat_dict, standings)
 
     sched_url = f"https://api-web.nhle.com/v1/schedule/{today_str}"
@@ -494,7 +547,7 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         print(f"No NHL games scheduled for {today_str}.")
         return [], power_rows
 
-    default_stats = {'xGF_ratio': 0.5, 'GSAx': 0.0, 'PP_xGF': 0.5, 'b2b': 0}
+    default_stats = {'xgf_adj': 0.5, 'gsax': 0.0, 'pp': 0.5, 'pk': 0.5, 'fin': 0.0, 'b2b': 0}
     new_preds = []
 
     for g in todays_games:
@@ -512,14 +565,12 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
             af['b2b'] = 1 if away_mp in b2b_teams else 0
 
         X = pd.DataFrame([{
-            'home_xGF_ratio': hf['xGF_ratio'],
-            'away_xGF_ratio': af['xGF_ratio'],
-            'home_GSAx': hf['GSAx'],
-            'away_GSAx': af['GSAx'],
-            'home_PP_xGF': hf['PP_xGF'],
-            'away_PP_xGF': af['PP_xGF'],
-            'home_b2b': hf['b2b'],
-            'away_b2b': af['b2b']
+            'home_xgf_adj': hf['xgf_adj'], 'away_xgf_adj': af['xgf_adj'],
+            'home_gsax': hf['gsax'], 'away_gsax': af['gsax'],
+            'home_pp': hf['pp'], 'away_pp': af['pp'],
+            'home_b2b': hf['b2b'], 'away_b2b': af['b2b'],
+            'home_pk': hf['pk'], 'away_pk': af['pk'],
+            'home_fin': hf['fin'], 'away_fin': af['fin']
         }])[feature_cols]
 
         home_prob = float(model.predict_proba(X)[0][1])
@@ -548,10 +599,12 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
             "start_ct": start_ct,
             "away": away_mp,
             "home": home_mp,
-            "away_xg_ratio": round(af['xGF_ratio'], 4),
-            "home_xg_ratio": round(hf['xGF_ratio'], 4),
-            "away_gsax": round(af['GSAx'], 4),
-            "home_gsax": round(hf['GSAx'], 4),
+            "away_xg_ratio": round(af['xgf_adj'], 4),
+            "home_xg_ratio": round(hf['xgf_adj'], 4),
+            "away_gsax": round(af['gsax'], 4),
+            "home_gsax": round(hf['gsax'], 4),
+            "away_fin": round(af['fin'], 4),
+            "home_fin": round(hf['fin'], 4),
             "away_b2b": af['b2b'],
             "home_b2b": hf['b2b'],
             "home_win_prob": round(home_prob, 4),
@@ -566,7 +619,8 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
             "away_goalie": away_g_display,
             "home_goalie": home_g_display,
             "away_is_backup": away_is_bu,
-            "home_is_backup": home_is_bu
+            "home_is_backup": home_is_bu,
+            "model_version": "v2"
         })
 
     df_new = pd.DataFrame(new_preds)
@@ -581,14 +635,14 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         df_final = df_new
 
     df_final.to_csv(PREDS_PATH, index=False)
-    print(f"-> Saved {len(new_preds)} predictions for {today_str}.")
+    print(f"-> Saved {len(new_preds)} v2 predictions for {today_str}.")
     return new_preds, power_rows
 
 def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_rows):
     lines = [
-        "# 🏒 NHL Game Winner Predictor",
+        "# 🏒 NHL Game Winner Predictor (v2)",
         "",
-        f"**Last Updated:** {now_ct_str} | **Model:** 60-Game Rolling 5v5 xGF% + Team GSAx + PP xGF + B2B (Platt-Scaled)",
+        f"**Last Updated:** {now_ct_str} | **Model:** v2 Decayed (HL=35, OffKeep=0.35) · Adj 5v5 xGF% + Team GSAx + PP/PK + Finishing + B2B",
         "",
         f"## 🎯 Today's Slate ({today_str})",
         ""
@@ -772,7 +826,7 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
 
     if power_rows:
         lines.extend(["", "## 🏆 Model Power Index (Top 5 & Bottom 5)", ""])
-        lines.append("| Model | Team | Power % | 5v5 xGF% | NHL Rank |")
+        lines.append("| Model | Team | Power % | Adj 5v5 xGF% | NHL Rank |")
         lines.append("| :---: | :---: | :---: | :---: | :---: |")
         for r in power_rows[:5]:
             rc = f"#{r['model_rank']} {r['move_str']}" if r['move_str'] != "-" else f"#{r['model_rank']}"
@@ -800,7 +854,7 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
             "<details>",
             "<summary>🔽 View All 32 Teams (Full Power Index)</summary>",
             "",
-            "| Model | Team | Power % | 5v5 xGF% | GSAx/G | NHL |",
+            "| Model | Team | Power % | Adj 5v5 xGF% | GSAx/G | NHL |",
             "| :---: | :---: | :---: | :---: | :---: | :---: |"
         ])
         for r in power_rows:
@@ -811,7 +865,7 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
     lines.extend([
         "",
         "---",
-        "*Pre-Launch Holdout Benchmark (Seasons 2023–2026, n=4,517): 57.18% Acc, 0.24111 Brier | Season 2026 Pre-Launch (n=325): 60.31% Acc, 0.23262 Brier.*"
+        "*v2 Holdout Benchmark (Seasons 2023–2026, n=4,550, Official NHL Targets): 58.24% Acc, 0.23850 Brier, 0.61416 AUC | Season 2026 (n=358): 59.50% Acc, 0.23412 Brier.*"
     ])
 
     with open("README.md", "w", encoding="utf-8") as f:
@@ -829,7 +883,7 @@ def run():
     today_str = now_et.strftime("%Y-%m-%d")
     now_ct_str = now_ct.strftime("%Y-%m-%d ") + now_ct.strftime("%I:%M %p").lstrip("0") + " CT"
 
-    print(f"--- RUNNING GITHUB-ONLY WINNER ENGINE FOR {today_str} ---")
+    print(f"--- RUNNING V2 GITHUB-ONLY WINNER ENGINE FOR {today_str} ---")
     settled_cnt = settle_past_games(today_str)
     standings = fetch_standings(today_str)
     b2b_teams, b2b_api_ok = fetch_yesterday_b2b_teams(now_et.date())
@@ -840,11 +894,11 @@ def run():
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: Option A - Step 2 (Live + Team Accuracy Filter Fix)\n"
+            f"# STATE\nPhase: v2 Live (Decayed 12-Feature Model)\n"
             f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
-    print("--- WINNER ENGINE COMPLETE ---")
+    print("--- V2 WINNER ENGINE COMPLETE ---")
 
 if __name__ == "__main__":
     try:
