@@ -1,3 +1,3 @@
 # STATE
-Phase: v2 Fix 1 - Target Reconciliation Complete
-Status: Reconciled 14866/14866 games (100.00%); fixed 542 mislabeled shootout winners.
+Phase: v2 Fix 2 & 3 Complete
+Status: v2 model trained (HL=35, OffKeep=0.35, C=2.0, Holdout Acc=58.24%, Brier=0.23850).

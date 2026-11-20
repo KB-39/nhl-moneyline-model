@@ -1,0 +1,24 @@
+{
+  "halflife": 35,
+  "offseason_keep": 0.35,
+  "shrink_xg": 12.0,
+  "shrink_gp": 10.0,
+  "shrink_fin": 15.0,
+  "C": 2.0,
+  "use_platt": false,
+  "features": [
+    "home_xgf_adj",
+    "away_xgf_adj",
+    "home_gsax",
+    "away_gsax",
+    "home_pp",
+    "away_pp",
+    "home_b2b",
+    "away_b2b",
+    "home_pk",
+    "away_pk",
+    "home_fin",
+    "away_fin"
+  ],
+  "trained_seasons": "2016-2025"
+}

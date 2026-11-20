@@ -1,0 +1,44 @@
+V2 FIX 2 & 3 — DECAYED MODEL REBUILD & HOLDOUT REPORT
+=====================================================
+STAGE 1 — DECAY & OFFSEASON REGRESSION SEARCH (Val 2021-2022):
+  HL=12 | OffKeep=0.00 -> Brier=0.23308 | LogLoss=0.65844 | Acc=61.34%
+  HL=12 | OffKeep=0.35 -> Brier=0.23205 | LogLoss=0.65626 | Acc=61.62%
+  HL=12 | OffKeep=0.60 -> Brier=0.23185 | LogLoss=0.65582 | Acc=61.12%
+  HL=18 | OffKeep=0.00 -> Brier=0.23252 | LogLoss=0.65726 | Acc=61.48%
+  HL=18 | OffKeep=0.35 -> Brier=0.23124 | LogLoss=0.65454 | Acc=61.62%
+  HL=18 | OffKeep=0.60 -> Brier=0.23109 | LogLoss=0.65420 | Acc=61.37%
+  HL=25 | OffKeep=0.00 -> Brier=0.23228 | LogLoss=0.65675 | Acc=61.30%
+  HL=25 | OffKeep=0.35 -> Brier=0.23083 | LogLoss=0.65367 | Acc=61.84%
+  HL=25 | OffKeep=0.60 -> Brier=0.23076 | LogLoss=0.65349 | Acc=61.59%
+  HL=35 | OffKeep=0.00 -> Brier=0.23215 | LogLoss=0.65647 | Acc=61.87%
+  HL=35 | OffKeep=0.35 -> Brier=0.23059 | LogLoss=0.65315 | Acc=61.66%
+  HL=35 | OffKeep=0.60 -> Brier=0.23062 | LogLoss=0.65320 | Acc=61.19%
+SELECTED DECAY: Halflife=35, OffseasonKeep=0.35
+
+STAGE 2 — FEATURE & REGULARIZATION ABLATION (Val 2021-2022):
+  Raw Base (8 feats)        -> Brier=0.23059
+  Flurry/Score/Venue Adj 5v5 -> Brier=0.23042 -> KEEP
+  + 4on5 Penalty Kill xGA    -> Brier=0.23040 -> KEEP
+  + 5v5 Finishing (GF-xGF)   -> Brier=0.23030 -> KEEP
+  + Rest Differential        -> Brier=0.23030 -> DROP
+SELECTED REG & CALIB: C=2.0, Platt=False (Val Brier=0.23029)
+SELECTED FEATURES (12): home_xgf_adj, away_xgf_adj, home_gsax, away_gsax, home_pp, away_pp, home_b2b, away_b2b, home_pk, away_pk, home_fin, away_fin
+
+STAGE 3 — UNTOUCHED HOLDOUT (2023-2026, n=4550, Official NHL API Targets):
+  Baseline HFA  : Brier=0.24849 | Acc=53.91%
+  v1 Flat-60g   : Brier=0.24076 | LogLoss=0.67442 | AUC=0.60247 | Acc=57.34%
+  v2 Decayed    : Brier=0.23850 | LogLoss=0.66942 | AUC=0.61416 | Acc=58.24%
+  Bootstrap vs HFA (Base - v2): 0.01020 | 95% CI [0.00734, 0.01309] | Pass=True
+  Bootstrap vs v1  (v1   - v2): 0.00227 | 95% CI [0.00110, 0.00344] | Beats v1=True
+
+V2 HOLDOUT CALIBRATION BY CONFIDENCE TIER:
+  50-55%: 735-685 (51.76%) | ModelAvg=52.48% | Diff=-0.72% | n=1420
+  55-60%: 664-550 (54.70%) | ModelAvg=57.45% | Diff=-2.76% | n=1214
+  60-65%: 514-335 (60.54%) | ModelAvg=62.45% | Diff=-1.91% | n=849
+  65%+  : 737-330 (69.07%) | ModelAvg=70.56% | Diff=-1.49% | n=1067
+
+V2 HOLDOUT BY SEASON:
+  Season 2023: Games=1400 | Acc=59.71% | Brier=0.23633
+  Season 2024: Games=1398 | Acc=59.73% | Brier=0.23532
+  Season 2025: Games=1394 | Acc=54.95% | Brier=0.24498
+  Season 2026: Games=358 | Acc=59.50% | Brier=0.23412
