@@ -48,6 +48,13 @@ def get_tier(prob):
     if prob >= 0.55: return "55-60%"
     return "50-55%"
 
+def prob_to_fair_odds(prob):
+    if prob <= 0.0: return "+9999"
+    if prob >= 1.0: return "-9999"
+    if prob >= 0.50:
+        return f"{int(round(-100.0 * prob / (1.0 - prob)))}"
+    return f"+{int(round(100.0 * (1.0 - prob) / prob))}"
+
 def normalize_name(name):
     if not name:
         return ""
@@ -71,7 +78,8 @@ def format_start_ct(raw_utc):
     try:
         dt_utc = datetime.strptime(raw_utc, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=pytz.utc)
         dt_ct = dt_utc.astimezone(pytz.timezone("US/Central"))
-        return dt_ct.strftime("%I:%M %p").lstrip("0") + " CT"
+        s = dt_ct.strftime("%I:%M%p").lstrip("0").lower()
+        return s.replace("am", "a").replace("pm", "p")
     except Exception:
         return "-"
 
@@ -145,22 +153,17 @@ def format_goalie_badge(name, status, sv_raw, team_abbr, team_starters):
         st_icon = ""
 
     is_backup = False
-    role_tag = "[S]"
     t_info = team_starters.get(team_abbr)
     if t_info and t_info.get("ranks"):
         ranks = t_info["ranks"]
         rank = ranks.get(clean_full, ranks.get(clean_last, 99))
         if rank > 1:
             is_backup = True
-            role_tag = "🚨 [BU]"
 
     sv_str = format_sv_pct(sv_raw)
-    pieces = [last_name, role_tag]
-    if sv_str:
-        pieces.append(sv_str)
-    if st_icon:
-        pieces.append(st_icon)
-    return " ".join(pieces), is_backup
+    bu_tag = "🚨" if is_backup else ""
+    stat_part = f"{bu_tag}{sv_str}{st_icon}"
+    return (f"{last_name} {stat_part}" if stat_part else last_name), is_backup
 
 def fetch_dailyfaceoff_goalies(team_starters):
     goalie_map = {}
@@ -314,6 +317,7 @@ def settle_past_games(today_str):
             correct = 1 if row['predicted_winner'] == actual_winner else 0
             brier = (float(row['home_win_prob']) - home_win) ** 2
             is_dog = int(row['is_underdog']) if ('is_underdog' in row and pd.notna(row['is_underdog'])) else np.nan
+            m_ver = str(row['model_version']) if ('model_version' in row and pd.notna(row['model_version'])) else "v1"
 
             new_rows.append({
                 "date": date_str,
@@ -329,7 +333,8 @@ def settle_past_games(today_str):
                 "confidence_tier": row['confidence_tier'],
                 "is_underdog": is_dog,
                 "correct": correct,
-                "brier": round(brier, 5)
+                "brier": round(brier, 5),
+                "model_version": m_ver
             })
 
     if new_rows:
@@ -642,7 +647,7 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
     lines = [
         "# 🏒 NHL Game Winner Predictor (v2)",
         "",
-        f"**Last Updated:** {now_ct_str} | **Model:** v2 Decayed (HL=35, OffKeep=0.35) · Adj 5v5 xGF% + Team GSAx + PP/PK + Finishing + B2B",
+        f"**Updated:** {now_ct_str} | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B",
         "",
         f"## 🎯 Today's Slate ({today_str})",
         ""
@@ -652,49 +657,74 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         sorted_preds = sorted(todays_preds, key=lambda x: x['winner_prob'], reverse=True)
         top_pick = sorted_preds[0]
         top_opp = top_pick['away'] if top_pick['predicted_winner'] == top_pick['home'] else top_pick['home']
-        top_g = top_pick.get('in_net', '')
-        top_g_str = f" · 🥅 `{top_g}`" if top_g and top_g != "TBD @ TBD" else ""
-        lines.append(f"⭐ **Top Pick:** **{top_pick['predicted_winner']}** ({top_pick['winner_prob']:.1%}) over {top_opp}{top_g_str} — {build_drivers(top_pick)}")
+        top_fair = prob_to_fair_odds(top_pick['winner_prob'])
 
-        dogs_today = [p for p in sorted_preds if p.get('is_underdog') == 1]
-        if dogs_today:
-            top_dog = dogs_today[0]
-            dog_opp = top_dog['away'] if top_dog['predicted_winner'] == top_dog['home'] else top_dog['home']
-            dog_g = top_dog.get('in_net', '')
-            dog_g_str = f" · 🥅 `{dog_g}`" if dog_g and dog_g != "TBD @ TBD" else ""
-            lines.append(f"🐶 **Top Underdog Watch:** **{top_dog['predicted_winner']}** ({top_dog['winner_prob']:.1%}) over {dog_opp}{dog_g_str} — {build_drivers(top_dog)}")
+        if top_pick.get('is_underdog') == 1:
+            lines.append(f"⭐🐶 **Top Pick & Underdog:** **{top_pick['predicted_winner']}** ({top_pick['winner_prob']:.1%}, `{top_fair}`) over {top_opp} — {build_drivers(top_pick)}")
+            other_dogs = [p for p in sorted_preds if p.get('is_underdog') == 1 and p['game_id'] != top_pick['game_id']]
+            if other_dogs:
+                td = other_dogs[0]
+                td_opp = td['away'] if td['predicted_winner'] == td['home'] else td['home']
+                lines.append(f"🐶 **Next Underdog:** **{td['predicted_winner']}** ({td['winner_prob']:.1%}, `{prob_to_fair_odds(td['winner_prob'])}`) over {td_opp} — {build_drivers(td)}")
+        else:
+            lines.append(f"⭐ **Top Pick:** **{top_pick['predicted_winner']}** ({top_pick['winner_prob']:.1%}, `{top_fair}`) over {top_opp} — {build_drivers(top_pick)}")
+            dogs_today = [p for p in sorted_preds if p.get('is_underdog') == 1]
+            if dogs_today:
+                td = dogs_today[0]
+                td_opp = td['away'] if td['predicted_winner'] == td['home'] else td['home']
+                lines.append(f"🐶 **Top Underdog:** **{td['predicted_winner']}** ({td['winner_prob']:.1%}, `{prob_to_fair_odds(td['winner_prob'])}`) over {td_opp} — {build_drivers(td)}")
 
         lines.append("")
-        lines.append("| Matchup | Time | Pick | Win % (Edge) | In Net (Away @ Home) | Drivers |")
-        lines.append("| :--- | :---: | :---: | :---: | :---: | :--- |")
+        lines.append("| Game (CT) | Pick | Prob (Fair) | Goalies |")
+        lines.append("| :--- | :---: | :---: | :--- |")
         for p in sorted_preds:
             badge_icon = TIER_BADGES.get(p['confidence_tier'], "🪙").split()[0]
             road_tag = " ✈️" if p['predicted_winner'] == p['away'] else ""
             dog_tag = " 🐶" if p.get('is_underdog') == 1 else ""
-            edge_over_50 = p['winner_prob'] - 0.50
-            drivers = build_drivers(p)
+            fair_line = prob_to_fair_odds(p['winner_prob'])
             in_net = p.get('in_net', 'TBD @ TBD')
             lines.append(
-                f"| {p['away']} @ {p['home']} | {p.get('start_ct', '-')} | {badge_icon} **{p['predicted_winner']}**{dog_tag}{road_tag} | **{p['winner_prob']:.1%}** (`+{edge_over_50:.1%}`) | {in_net} | {drivers} |"
+                f"| {p['away']}@{p['home']} ({p.get('start_ct', '-')}) | {badge_icon} **{p['predicted_winner']}**{dog_tag}{road_tag} | **{p['winner_prob']:.1%}** (`{fair_line}`) | {in_net} |"
             )
-        lines.extend(["", "*Legend: `🔥 65%+` · `🟢 60-65%` · `🟡 55-60%` · `🪙 50-55%` · `[S]` Primary Starter · `🚨 [BU]` Backup Goalie · `✅` Confirmed · `⏳` Projected · `🐶 Worse NHL Pts%` · `✈️ Road Pick` · `Edge = Win% above 50/50`.*"])
+
+        lines.extend(["", "*Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road*"])
+
+        # Concise driver & backup alert bullets below the table for mobile clarity
+        note_bullets = []
+        for p in sorted_preds:
+            has_bu = (p.get('away_is_backup', 0) == 1 or p.get('home_is_backup', 0) == 1)
+            if p['winner_prob'] >= 0.55 or p.get('is_underdog') == 1 or has_bu:
+                note_bullets.append(f"- **{p['predicted_winner']}** ({p['away']}@{p['home']}): {build_drivers(p)}")
+        if note_bullets:
+            lines.extend(["", "### 🔍 Key Drivers & Alerts", *note_bullets])
     else:
         lines.append(f"*No NHL games scheduled for {today_str}.*")
 
-    lines.extend(["", "## 📊 Live Forward Record", ""])
-
+    # Separate v2 live forward records from v1 legacy archive
     df_s = pd.read_csv(SETTLE_PATH) if os.path.exists(SETTLE_PATH) else pd.DataFrame()
-
     if not df_s.empty:
+        if 'model_version' not in df_s.columns:
+            df_s['model_version'] = "v1"
+        else:
+            df_s['model_version'] = df_s['model_version'].fillna("v1")
         df_s = df_s.sort_values(['date', 'game_id']).reset_index(drop=True)
-        total_g = len(df_s)
-        wins = int(df_s['correct'].sum())
+        df_v2 = df_s[df_s['model_version'] == "v2"].copy()
+        df_v1 = df_s[df_s['model_version'] != "v2"].copy()
+    else:
+        df_v2 = pd.DataFrame()
+        df_v1 = pd.DataFrame()
+
+    # SECTION 2: v2 LIVE FORWARD RECORD
+    lines.extend(["", "## 📊 v2 Live Forward Record", ""])
+    if not df_v2.empty:
+        total_g = len(df_v2)
+        wins = int(df_v2['correct'].sum())
         losses = total_g - wins
         acc = wins / total_g
-        brier = float(df_s['brier'].mean())
+        brier = float(df_v2['brier'].mean())
         brier_skill = (0.25 - brier) / 0.25
 
-        results_seq = df_s['correct'].tolist()
+        results_seq = df_v2['correct'].tolist()
         last_val = results_seq[-1]
         streak_cnt = 0
         for val in reversed(results_seq):
@@ -702,54 +732,45 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
                 streak_cnt += 1
             else:
                 break
-        streak_icon = "🔥" if last_val == 1 else "❄️"
-        streak_str = f"{streak_icon} {'W' if last_val == 1 else 'L'}{streak_cnt}"
+        streak_str = f"{'🔥' if last_val == 1 else '❄️'} {'W' if last_val == 1 else 'L'}{streak_cnt}"
 
         yesterday_str = (today_date_obj - timedelta(days=1)).strftime("%Y-%m-%d")
-        last_slate_date = str(df_s['date'].iloc[-1])
-        sub_last = df_s[df_s['date'].astype(str) == last_slate_date]
+        last_slate_date = str(df_v2['date'].iloc[-1])
+        sub_last = df_v2[df_v2['date'].astype(str) == last_slate_date]
         lw = int(sub_last['correct'].sum())
         ll_cnt = len(sub_last) - lw
         slate_label = "Yesterday" if last_slate_date == yesterday_str else f"Last Slate ({last_slate_date})"
 
         cutoff_7d = (today_date_obj - timedelta(days=7)).strftime("%Y-%m-%d")
-        sub_7d = df_s[df_s['date'] >= cutoff_7d]
+        sub_7d = df_v2[df_v2['date'] >= cutoff_7d]
         w7 = int(sub_7d['correct'].sum()) if not sub_7d.empty else 0
         l7 = len(sub_7d) - w7
-        acc7 = f" ({w7/len(sub_7d):.1%})" if not sub_7d.empty else ""
 
-        hi = df_s[df_s['winner_prob'] >= 0.60]
+        hi = df_v2[df_v2['winner_prob'] >= 0.60]
         hi_w = int(hi['correct'].sum()) if not hi.empty else 0
         hi_l = len(hi) - hi_w
         hi_pct = f" ({hi_w/len(hi):.1%})" if not hi.empty else ""
 
-        home_picks = df_s[df_s['predicted_winner'] == df_s['home']]
-        away_picks = df_s[df_s['predicted_winner'] == df_s['away']]
+        home_picks = df_v2[df_v2['predicted_winner'] == df_v2['home']]
+        away_picks = df_v2[df_v2['predicted_winner'] == df_v2['away']]
         hw = int(home_picks['correct'].sum()) if not home_picks.empty else 0
         hl = len(home_picks) - hw
         aw = int(away_picks['correct'].sum()) if not away_picks.empty else 0
         al = len(away_picks) - aw
 
-        fav_str = "0-0"
-        dog_str = "0-0"
-        if 'is_underdog' in df_s.columns:
-            dogs = df_s[df_s['is_underdog'] == 1]
-            if not dogs.empty:
-                dw = int(dogs['correct'].sum())
-                dog_str = f"{dw}-{len(dogs)-dw} ({dw/len(dogs):.1%})"
-            favs = df_s[df_s['is_underdog'] == 0]
-            if not favs.empty:
-                fw = int(favs['correct'].sum())
-                fav_str = f"{fw}-{len(favs)-fw} ({fw/len(favs):.1%})"
+        dogs = df_v2[df_v2['is_underdog'] == 1] if 'is_underdog' in df_v2.columns else pd.DataFrame()
+        favs = df_v2[df_v2['is_underdog'] == 0] if 'is_underdog' in df_v2.columns else pd.DataFrame()
+        dog_str = f"{int(dogs['correct'].sum())}-{len(dogs)-int(dogs['correct'].sum())} ({dogs['correct'].mean():.1%})" if not dogs.empty else "0-0"
+        fav_str = f"{int(favs['correct'].sum())}-{len(favs)-int(favs['correct'].sum())} ({favs['correct'].mean():.1%})" if not favs.empty else "0-0"
 
-        lines.append(f"**Overall:** `{wins}-{losses}` (**{acc:.2%}**) | **60%+ Picks:** `{hi_w}-{hi_l}`{hi_pct} | **{slate_label}:** `{lw}-{ll_cnt}` | **7-Day:** `{w7}-{l7}`{acc7} | **Streak:** {streak_str}")
+        lines.append(f"**Overall:** `{wins}-{losses}` (**{acc:.2%}**) | **60%+:** `{hi_w}-{hi_l}`{hi_pct} | **{slate_label}:** `{lw}-{ll_cnt}` | **7-Day:** `{w7}-{l7}` | **Streak:** {streak_str}")
         lines.append(f"**Brier:** `{brier:.5f}` (`{brier_skill:+.1%}` vs 50/50) | **🏠 Home:** `{hw}-{hl}` | **✈️ Road:** `{aw}-{al}` | **👑 Favs:** `{fav_str}` | **🐶 Dogs:** `{dog_str}`")
         lines.append("")
-        lines.append("| Confidence Tier | Record | Actual % | Model Avg % | Calib Diff |")
+        lines.append("| Tier | Record | Actual % | Model Avg % | Calib |")
         lines.append("| :--- | :---: | :---: | :---: | :---: |")
         for tier in ["50-55%", "55-60%", "60-65%", "65%+"]:
             label = TIER_BADGES[tier]
-            sub = df_s[df_s['confidence_tier'] == tier]
+            sub = df_v2[df_v2['confidence_tier'] == tier]
             if len(sub) > 0:
                 tw = int(sub['correct'].sum())
                 tl = len(sub) - tw
@@ -759,74 +780,13 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
                 lines.append(f"| {label} | {tw}-{tl} | {actual:.1%} | {exp_avg:.1%} | `{diff:+.1%}` |")
             else:
                 lines.append(f"| {label} | 0-0 | - | - | - |")
-
-        df_s['month'] = df_s['date'].astype(str).str[:7]
-        lines.extend(["", "### 📅 Monthly Splits", ""])
-        lines.append("| Month | Record | Win % | Brier |")
-        lines.append("| :--- | :---: | :---: | :---: |")
-        for m, grp in df_s.groupby('month'):
-            mw = int(grp['correct'].sum())
-            ml = len(grp) - mw
-            mb = float(grp['brier'].mean())
-            lines.append(f"| {m} | {mw}-{ml} | {mw/len(grp):.1%} | `{mb:.5f}` |")
-
-        team_stats = []
-        for tm, grp in df_s.groupby('predicted_winner'):
-            if len(grp) >= 3:
-                tw = int(grp['correct'].sum())
-                tl = len(grp) - tw
-                team_stats.append((tm, tw, tl, tw / len(grp), len(grp)))
-        lines.extend(["", "### 🎯 Team Accuracy (Min 3 Picks)", ""])
-        if team_stats:
-            team_stats.sort(key=lambda x: (-x[3], -x[1], x[2]))
-            best_t = [t for t in team_stats if t[3] >= 0.50][:3]
-            best_names = {t[0] for t in best_t}
-            worst_t = [t for t in sorted(team_stats, key=lambda x: (x[3], -x[2], x[1])) if t[0] not in best_names and t[3] < 0.50][:3]
-            if best_t or worst_t:
-                lines.append("| Group | Team | Record | Win % |")
-                lines.append("| :--- | :---: | :---: | :---: |")
-                for tm, tw, tl, pct, _ in best_t:
-                    lines.append(f"| 🟢 Best | **{tm}** | {tw}-{tl} | {pct:.1%} |")
-                for tm, tw, tl, pct, _ in worst_t:
-                    lines.append(f"| 🔴 Cold | {tm} | {tw}-{tl} | {pct:.1%} |")
-            else:
-                lines.append("*Activates automatically once any team reaches 3+ graded picks.*")
-        else:
-            lines.append("*Activates automatically once any team reaches 3+ graded picks.*")
-
-        lines.extend(["", "## 📝 Recent Graded Results (Last 15)", ""])
-        lines.append("| Date | Final | Pick | Result |")
-        lines.append("| :--- | :--- | :---: | :---: |")
-        recent = df_s.tail(15).iloc[::-1]
-        for _, r in recent.iterrows():
-            res_tag = "✅ WIN" if int(r['correct']) == 1 else "❌ LOSS"
-            dog_badge = " 🐶" if ('is_underdog' in r and pd.notna(r['is_underdog']) and int(r['is_underdog']) == 1) else ""
-            lines.append(
-                f"| {r['date']} | {r['away']} {int(r['away_score'])} - {r['home']} {int(r['home_score'])} | {r['predicted_winner']}{dog_badge} ({float(r['winner_prob']):.1%}) | {res_tag} |"
-            )
-
-        if total_g > 15:
-            lines.extend([
-                "",
-                "<details>",
-                f"<summary>📜 View Full Season Log ({total_g} Games)</summary>",
-                "",
-                "| Date | Final | Pick | Result |",
-                "| :--- | :--- | :---: | :---: |"
-            ])
-            for _, r in df_s.iloc[::-1].iterrows():
-                res_tag = "✅ WIN" if int(r['correct']) == 1 else "❌ LOSS"
-                dog_badge = " 🐶" if ('is_underdog' in r and pd.notna(r['is_underdog']) and int(r['is_underdog']) == 1) else ""
-                lines.append(
-                    f"| {r['date']} | {r['away']} {int(r['away_score'])} - {r['home']} {int(r['home_score'])} | {r['predicted_winner']}{dog_badge} ({float(r['winner_prob']):.1%}) | {res_tag} |"
-                )
-            lines.extend(["", "</details>"])
     else:
-        lines.append("*0-0 (Pending completion of today's slate; settles automatically next morning).*")
+        lines.append("*0-0 (v2 tracking starts cleanly with the next NHL slate; pre-upgrade v1 games are archived at the bottom).*")
 
+    # SECTION 3: MODEL POWER INDEX & WATCHLIST (High priority for pre-game scouting)
     if power_rows:
-        lines.extend(["", "## 🏆 Model Power Index (Top 5 & Bottom 5)", ""])
-        lines.append("| Model | Team | Power % | Adj 5v5 xGF% | NHL Rank |")
+        lines.extend(["", "## 🏆 Model Power Index (v2)", ""])
+        lines.append("| Model | Team | Power % | Adj 5v5 | NHL |")
         lines.append("| :---: | :---: | :---: | :---: | :---: |")
         for r in power_rows[:5]:
             rc = f"#{r['model_rank']} {r['move_str']}" if r['move_str'] != "-" else f"#{r['model_rank']}"
@@ -854,12 +814,95 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
             "<details>",
             "<summary>🔽 View All 32 Teams (Full Power Index)</summary>",
             "",
-            "| Model | Team | Power % | Adj 5v5 xGF% | GSAx/G | NHL |",
+            "| Model | Team | Power % | Adj 5v5 | GSAx/G | NHL |",
             "| :---: | :---: | :---: | :---: | :---: | :---: |"
         ])
         for r in power_rows:
             rc = f"#{r['model_rank']} {r['move_str']}" if r['move_str'] != "-" else f"#{r['model_rank']}"
             lines.append(f"| {rc} | **{r['team']}** | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['gsax']:+.2f} | {r['nhl_rank']} |")
+        lines.extend(["", "</details>"])
+
+    # SECTION 4: RECENT RESULTS & COLLAPSIBLE SPLITS / ARCHIVES
+    if not df_v2.empty:
+        lines.extend(["", "## 📝 Recent Graded Results (Last 8)", ""])
+        lines.append("| Date | Final | Pick | Result |")
+        lines.append("| :--- | :--- | :---: | :---: |")
+        for _, r in df_v2.tail(8).iloc[::-1].iterrows():
+            res_tag = "✅ WIN" if int(r['correct']) == 1 else "❌ LOSS"
+            dog_badge = " 🐶" if ('is_underdog' in r and pd.notna(r['is_underdog']) and int(r['is_underdog']) == 1) else ""
+            lines.append(
+                f"| {r['date']} | {r['away']} {int(r['away_score'])}-{r['home']} {int(r['home_score'])} | {r['predicted_winner']}{dog_badge} ({float(r['winner_prob']):.1%}) | {res_tag} |"
+            )
+
+        # Collapsible Monthly & Team Splits for v2
+        df_v2['month'] = df_v2['date'].astype(str).str[:7]
+        team_stats = []
+        for tm, grp in df_v2.groupby('predicted_winner'):
+            if len(grp) >= 3:
+                tw = int(grp['correct'].sum())
+                team_stats.append((tm, tw, len(grp) - tw, tw / len(grp)))
+
+        lines.extend([
+            "",
+            "<details>",
+            "<summary>📅 View v2 Monthly & Team Splits</summary>",
+            "",
+            "| Month | Record | Win % | Brier |",
+            "| :--- | :---: | :---: | :---: |"
+        ])
+        for m, grp in df_v2.groupby('month'):
+            mw = int(grp['correct'].sum())
+            lines.append(f"| {m} | {mw}-{len(grp)-mw} | {mw/len(grp):.1%} | `{float(grp['brier'].mean()):.5f}` |")
+
+        if team_stats:
+            team_stats.sort(key=lambda x: (-x[3], -x[1], x[2]))
+            best_t = [t for t in team_stats if t[3] >= 0.50][:3]
+            best_names = {t[0] for t in best_t}
+            worst_t = [t for t in sorted(team_stats, key=lambda x: (x[3], -x[2], x[1])) if t[0] not in best_names and t[3] < 0.50][:3]
+            if best_t or worst_t:
+                lines.extend(["", "| Group | Team | Record | Win % |", "| :--- | :---: | :---: | :---: |"])
+                for tm, tw, tl, pct in best_t:
+                    lines.append(f"| 🟢 Best | **{tm}** | {tw}-{tl} | {pct:.1%} |")
+                for tm, tw, tl, pct in worst_t:
+                    lines.append(f"| 🔴 Cold | {tm} | {tw}-{tl} | {pct:.1%} |")
+        lines.extend(["", "</details>"])
+
+        if len(df_v2) > 8:
+            lines.extend([
+                "",
+                "<details>",
+                f"<summary>📜 View Full v2 Season Log ({len(df_v2)} Games)</summary>",
+                "",
+                "| Date | Final | Pick | Result |",
+                "| :--- | :--- | :---: | :---: |"
+            ])
+            for _, r in df_v2.iloc[::-1].iterrows():
+                res_tag = "✅ WIN" if int(r['correct']) == 1 else "❌ LOSS"
+                dog_badge = " 🐶" if ('is_underdog' in r and pd.notna(r['is_underdog']) and int(r['is_underdog']) == 1) else ""
+                lines.append(
+                    f"| {r['date']} | {r['away']} {int(r['away_score'])}-{r['home']} {int(r['home_score'])} | {r['predicted_winner']}{dog_badge} ({float(r['winner_prob']):.1%}) | {res_tag} |"
+                )
+            lines.extend(["", "</details>"])
+
+    if not df_v1.empty:
+        v1_w = int(df_v1['correct'].sum())
+        v1_l = len(df_v1) - v1_w
+        v1_acc = v1_w / len(df_v1)
+        v1_brier = float(df_v1['brier'].mean())
+        lines.extend([
+            "",
+            "<details>",
+            f"<summary>📦 v1 Legacy Archive ({v1_w}-{v1_l}, {v1_acc:.1%}, Brier {v1_brier:.5f} · {len(df_v1)} Games)</summary>",
+            "",
+            "| Date | Final | Pick | Result |",
+            "| :--- | :--- | :---: | :---: |"
+        ])
+        for _, r in df_v1.iloc[::-1].iterrows():
+            res_tag = "✅ WIN" if int(r['correct']) == 1 else "❌ LOSS"
+            dog_badge = " 🐶" if ('is_underdog' in r and pd.notna(r['is_underdog']) and int(r['is_underdog']) == 1) else ""
+            lines.append(
+                f"| {r['date']} | {r['away']} {int(r['away_score'])}-{r['home']} {int(r['home_score'])} | {r['predicted_winner']}{dog_badge} ({float(r['winner_prob']):.1%}) | {res_tag} |"
+            )
         lines.extend(["", "</details>"])
 
     lines.extend([
@@ -894,7 +937,7 @@ def run():
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: v2 Live (Decayed 12-Feature Model)\n"
+            f"# STATE\nPhase: v2 Live (Optimized Mobile README + Fair Odds)\n"
             f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
