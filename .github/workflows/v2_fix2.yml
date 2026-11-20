@@ -1,0 +1,29 @@
+name: v2 Fix 2 & 3 Model Rebuild
+on:
+  workflow_dispatch:
+jobs:
+  train_v2:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+      - name: Run v2 Model Rebuild
+        run: python src/v2_fix2_train.py
+      - name: Commit and Push
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add data/historical/v2_winner_model.pkl || true
+          git add data/historical/v2_winner_config.json || true
+          git add data/historical/v2_fix2_report.txt || true
+          git add docs/STATE.md || true
+          git commit -m "v2 Fix 2 & 3: Exponential decay model trained & validated" || echo "No changes to commit"
+          git push
