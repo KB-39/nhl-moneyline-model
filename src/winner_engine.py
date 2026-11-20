@@ -725,14 +725,18 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         lines.extend(["", "### 🎯 Team Accuracy (Min 3 Picks)", ""])
         if team_stats:
             team_stats.sort(key=lambda x: (-x[3], -x[1], x[2]))
-            best_t = team_stats[:3]
-            worst_t = sorted(team_stats, key=lambda x: (x[3], -x[2], x[1]))[:3]
-            lines.append("| Group | Team | Record | Win % |")
-            lines.append("| :--- | :---: | :---: | :---: |")
-            for tm, tw, tl, pct, _ in best_t:
-                lines.append(f"| 🟢 Best | **{tm}** | {tw}-{tl} | {pct:.1%} |")
-            for tm, tw, tl, pct, _ in worst_t:
-                lines.append(f"| 🔴 Cold | {tm} | {tw}-{tl} | {pct:.1%} |")
+            best_t = [t for t in team_stats if t[3] >= 0.50][:3]
+            best_names = {t[0] for t in best_t}
+            worst_t = [t for t in sorted(team_stats, key=lambda x: (x[3], -x[2], x[1])) if t[0] not in best_names and t[3] < 0.50][:3]
+            if best_t or worst_t:
+                lines.append("| Group | Team | Record | Win % |")
+                lines.append("| :--- | :---: | :---: | :---: |")
+                for tm, tw, tl, pct, _ in best_t:
+                    lines.append(f"| 🟢 Best | **{tm}** | {tw}-{tl} | {pct:.1%} |")
+                for tm, tw, tl, pct, _ in worst_t:
+                    lines.append(f"| 🔴 Cold | {tm} | {tw}-{tl} | {pct:.1%} |")
+            else:
+                lines.append("*Activates automatically once any team reaches 3+ graded picks.*")
         else:
             lines.append("*Activates automatically once any team reaches 3+ graded picks.*")
 
@@ -836,7 +840,7 @@ def run():
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: Option A - Step 2 (Audit Patched + Live Goalie SV%)\n"
+            f"# STATE\nPhase: Option A - Step 2 (Live + Team Accuracy Filter Fix)\n"
             f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
