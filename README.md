@@ -1,99 +1,18 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Last Updated:** 2026-11-20 11:48 AM CT | **Model:** v2 Decayed (HL=35, OffKeep=0.35) · Adj 5v5 xGF% + Team GSAx + PP/PK + Finishing + B2B
+**Updated:** 2026-11-20 12:00 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-11-20)
 
 *No NHL games scheduled for 2026-11-20.*
 
-## 📊 Live Forward Record
+## 📊 v2 Live Forward Record
 
-**Overall:** `17-16` (**51.52%**) | **60%+ Picks:** `4-4` (50.0%) | **Yesterday:** `8-4` | **7-Day:** `17-16` (51.5%) | **Streak:** ❄️ L1
-**Brier:** `0.26575` (`-6.3%` vs 50/50) | **🏠 Home:** `7-8` | **✈️ Road:** `10-8` | **👑 Favs:** `12-11 (52.2%)` | **🐶 Dogs:** `2-3 (40.0%)`
+*0-0 (v2 tracking starts cleanly with the next NHL slate; pre-upgrade v1 games are archived at the bottom).*
 
-| Confidence Tier | Record | Actual % | Model Avg % | Calib Diff |
-| :--- | :---: | :---: | :---: | :---: |
-| 🪙 50-55% | 10-7 | 58.8% | 52.6% | `+6.2%` |
-| 🟡 55-60% | 3-5 | 37.5% | 57.6% | `-20.1%` |
-| 🟢 60-65% | 2-1 | 66.7% | 62.0% | `+4.7%` |
-| 🔥 65%+ | 2-3 | 40.0% | 70.1% | `-30.1%` |
+## 🏆 Model Power Index (v2)
 
-### 📅 Monthly Splits
-
-| Month | Record | Win % | Brier |
-| :--- | :---: | :---: | :---: |
-| 2026-11 | 17-16 | 51.5% | `0.26575` |
-
-### 🎯 Team Accuracy (Min 3 Picks)
-
-| Group | Team | Record | Win % |
-| :--- | :---: | :---: | :---: |
-| 🔴 Cold | VGK | 0-3 | 0.0% |
-
-## 📝 Recent Graded Results (Last 15)
-
-| Date | Final | Pick | Result |
-| :--- | :--- | :---: | :---: |
-| 2026-11-19 | DAL 4 - VGK 3 | VGK 🐶 (51.2%) | ❌ LOSS |
-| 2026-11-19 | VAN 1 - SEA 5 | SEA (54.8%) | ✅ WIN |
-| 2026-11-19 | ANA 0 - COL 4 | COL (53.9%) | ✅ WIN |
-| 2026-11-19 | MIN 4 - CGY 1 | MIN (66.4%) | ✅ WIN |
-| 2026-11-19 | NYI 3 - WPG 4 | NYI (51.3%) | ❌ LOSS |
-| 2026-11-19 | CBJ 4 - CHI 2 | CBJ (68.4%) | ✅ WIN |
-| 2026-11-19 | MTL 2 - CAR 1 | CAR (66.6%) | ❌ LOSS |
-| 2026-11-19 | BUF 6 - WSH 3 | BUF (56.2%) | ✅ WIN |
-| 2026-11-19 | STL 5 - PIT 2 | STL (50.2%) | ✅ WIN |
-| 2026-11-19 | EDM 1 - T.B 3 | T.B 🐶 (53.4%) | ✅ WIN |
-| 2026-11-19 | PHI 6 - OTT 5 | OTT (59.2%) | ❌ LOSS |
-| 2026-11-19 | L.A 4 - TOR 3 | L.A (53.4%) | ✅ WIN |
-| 2026-11-18 | COL 1 - UTA 4 | COL (55.7%) | ❌ LOSS |
-| 2026-11-18 | MTL 3 - N.J 2 | MTL (64.4%) | ✅ WIN |
-| 2026-11-18 | BOS 4 - DET 1 | DET 🐶 (54.1%) | ❌ LOSS |
-
-<details>
-<summary>📜 View Full Season Log (33 Games)</summary>
-
-| Date | Final | Pick | Result |
-| :--- | :--- | :---: | :---: |
-| 2026-11-19 | DAL 4 - VGK 3 | VGK 🐶 (51.2%) | ❌ LOSS |
-| 2026-11-19 | VAN 1 - SEA 5 | SEA (54.8%) | ✅ WIN |
-| 2026-11-19 | ANA 0 - COL 4 | COL (53.9%) | ✅ WIN |
-| 2026-11-19 | MIN 4 - CGY 1 | MIN (66.4%) | ✅ WIN |
-| 2026-11-19 | NYI 3 - WPG 4 | NYI (51.3%) | ❌ LOSS |
-| 2026-11-19 | CBJ 4 - CHI 2 | CBJ (68.4%) | ✅ WIN |
-| 2026-11-19 | MTL 2 - CAR 1 | CAR (66.6%) | ❌ LOSS |
-| 2026-11-19 | BUF 6 - WSH 3 | BUF (56.2%) | ✅ WIN |
-| 2026-11-19 | STL 5 - PIT 2 | STL (50.2%) | ✅ WIN |
-| 2026-11-19 | EDM 1 - T.B 3 | T.B 🐶 (53.4%) | ✅ WIN |
-| 2026-11-19 | PHI 6 - OTT 5 | OTT (59.2%) | ❌ LOSS |
-| 2026-11-19 | L.A 4 - TOR 3 | L.A (53.4%) | ✅ WIN |
-| 2026-11-18 | COL 1 - UTA 4 | COL (55.7%) | ❌ LOSS |
-| 2026-11-18 | MTL 3 - N.J 2 | MTL (64.4%) | ✅ WIN |
-| 2026-11-18 | BOS 4 - DET 1 | DET 🐶 (54.1%) | ❌ LOSS |
-| 2026-11-17 | CGY 5 - S.J 2 | CGY 🐶 (51.1%) | ✅ WIN |
-| 2026-11-17 | DAL 4 - VGK 3 | VGK (52.5%) | ❌ LOSS |
-| 2026-11-17 | OTT 2 - WPG 1 | OTT (58.2%) | ✅ WIN |
-| 2026-11-17 | NSH 3 - MIN 7 | MIN (57.4%) | ✅ WIN |
-| 2026-11-17 | ANA 6 - STL 8 | ANA (52.4%) | ❌ LOSS |
-| 2026-11-17 | TOR 3 - CHI 6 | TOR (58.0%) | ❌ LOSS |
-| 2026-11-17 | BUF 3 - PHI 4 | BUF (56.2%) | ❌ LOSS |
-| 2026-11-17 | CBJ 1 - NYI 5 | CBJ 🐶 (51.5%) | ❌ LOSS |
-| 2026-11-17 | EDM 5 - FLA 2 | EDM (50.4%) | ✅ WIN |
-| 2026-11-17 | WSH 2 - T.B 5 | T.B (54.8%) | ✅ WIN |
-| 2026-11-17 | L.A 3 - BOS 0 | BOS (61.2%) | ❌ LOSS |
-| 2026-11-16 | VAN 3 - UTA 2 | UTA (74.4%) | ❌ LOSS |
-| 2026-11-16 | MTL 1 - NYR 3 | MTL (52.0%) | ❌ LOSS |
-| 2026-11-15 | NSH 2 - S.J 4 | NSH (59.8%) | ❌ LOSS |
-| 2026-11-15 | VAN 6 - VGK 3 | VGK (75.0%) | ❌ LOSS |
-| 2026-11-15 | CGY 1 - ANA 6 | ANA (60.3%) | ✅ WIN |
-| 2026-11-15 | FLA 1 - DAL 2 | DAL (54.2%) | ✅ WIN |
-| 2026-11-15 | EDM 5 - PHI 2 | EDM (53.6%) | ✅ WIN |
-
-</details>
-
-## 🏆 Model Power Index (Top 5 & Bottom 5)
-
-| Model | Team | Power % | Adj 5v5 xGF% | NHL Rank |
+| Model | Team | Power % | Adj 5v5 | NHL |
 | :---: | :---: | :---: | :---: | :---: |
 | #1 • | **CAR** | 71.5% | 58.1% | #3 |
 | #2 • | **COL** | 64.0% | 53.7% | #11 |
@@ -121,7 +40,7 @@
 <details>
 <summary>🔽 View All 32 Teams (Full Power Index)</summary>
 
-| Model | Team | Power % | Adj 5v5 xGF% | GSAx/G | NHL |
+| Model | Team | Power % | Adj 5v5 | GSAx/G | NHL |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | #1 • | **CAR** | 71.5% | 58.1% | +0.23 | #3 |
 | #2 • | **COL** | 64.0% | 53.7% | +0.07 | #11 |
@@ -155,6 +74,47 @@
 | #30 ▼-3 | **CGY** | 38.1% | 46.8% | +0.01 | #24 |
 | #31 • | **CHI** | 33.0% | 42.8% | -0.23 | #31 |
 | #32 • | **VAN** | 31.8% | 41.7% | -0.26 | #32 |
+
+</details>
+
+<details>
+<summary>📦 v1 Legacy Archive (17-16, 51.5%, Brier 0.26575 · 33 Games)</summary>
+
+| Date | Final | Pick | Result |
+| :--- | :--- | :---: | :---: |
+| 2026-11-19 | DAL 4-VGK 3 | VGK 🐶 (51.2%) | ❌ LOSS |
+| 2026-11-19 | VAN 1-SEA 5 | SEA (54.8%) | ✅ WIN |
+| 2026-11-19 | ANA 0-COL 4 | COL (53.9%) | ✅ WIN |
+| 2026-11-19 | MIN 4-CGY 1 | MIN (66.4%) | ✅ WIN |
+| 2026-11-19 | NYI 3-WPG 4 | NYI (51.3%) | ❌ LOSS |
+| 2026-11-19 | CBJ 4-CHI 2 | CBJ (68.4%) | ✅ WIN |
+| 2026-11-19 | MTL 2-CAR 1 | CAR (66.6%) | ❌ LOSS |
+| 2026-11-19 | BUF 6-WSH 3 | BUF (56.2%) | ✅ WIN |
+| 2026-11-19 | STL 5-PIT 2 | STL (50.2%) | ✅ WIN |
+| 2026-11-19 | EDM 1-T.B 3 | T.B 🐶 (53.4%) | ✅ WIN |
+| 2026-11-19 | PHI 6-OTT 5 | OTT (59.2%) | ❌ LOSS |
+| 2026-11-19 | L.A 4-TOR 3 | L.A (53.4%) | ✅ WIN |
+| 2026-11-18 | COL 1-UTA 4 | COL (55.7%) | ❌ LOSS |
+| 2026-11-18 | MTL 3-N.J 2 | MTL (64.4%) | ✅ WIN |
+| 2026-11-18 | BOS 4-DET 1 | DET 🐶 (54.1%) | ❌ LOSS |
+| 2026-11-17 | CGY 5-S.J 2 | CGY 🐶 (51.1%) | ✅ WIN |
+| 2026-11-17 | DAL 4-VGK 3 | VGK (52.5%) | ❌ LOSS |
+| 2026-11-17 | OTT 2-WPG 1 | OTT (58.2%) | ✅ WIN |
+| 2026-11-17 | NSH 3-MIN 7 | MIN (57.4%) | ✅ WIN |
+| 2026-11-17 | ANA 6-STL 8 | ANA (52.4%) | ❌ LOSS |
+| 2026-11-17 | TOR 3-CHI 6 | TOR (58.0%) | ❌ LOSS |
+| 2026-11-17 | BUF 3-PHI 4 | BUF (56.2%) | ❌ LOSS |
+| 2026-11-17 | CBJ 1-NYI 5 | CBJ 🐶 (51.5%) | ❌ LOSS |
+| 2026-11-17 | EDM 5-FLA 2 | EDM (50.4%) | ✅ WIN |
+| 2026-11-17 | WSH 2-T.B 5 | T.B (54.8%) | ✅ WIN |
+| 2026-11-17 | L.A 3-BOS 0 | BOS (61.2%) | ❌ LOSS |
+| 2026-11-16 | VAN 3-UTA 2 | UTA (74.4%) | ❌ LOSS |
+| 2026-11-16 | MTL 1-NYR 3 | MTL (52.0%) | ❌ LOSS |
+| 2026-11-15 | NSH 2-S.J 4 | NSH (59.8%) | ❌ LOSS |
+| 2026-11-15 | VAN 6-VGK 3 | VGK (75.0%) | ❌ LOSS |
+| 2026-11-15 | CGY 1-ANA 6 | ANA (60.3%) | ✅ WIN |
+| 2026-11-15 | FLA 1-DAL 2 | DAL (54.2%) | ✅ WIN |
+| 2026-11-15 | EDM 5-PHI 2 | EDM (53.6%) | ✅ WIN |
 
 </details>
 
