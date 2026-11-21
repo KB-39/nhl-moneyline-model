@@ -1,6 +1,6 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-11-20 6:08 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-11-20 9:19 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-11-20)
 
