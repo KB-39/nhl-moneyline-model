@@ -1,25 +1,25 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-11-21 5:32 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-11-21 5:39 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-11-21)
 
 ⭐ **Top Pick:** **MIN** (76.6%, `-327`) over VAN — 🎯 Opp Backup in Net · 📊 5v5 +10.9% · 🧤 GSAx +0.64 · 🎯 Finish +0.21
-🐶 **Top Underdog:** **STL** (64.0%, `-178`) over N.J — 🐶 #18 vs #8 · 📊 5v5 +2.2% · 🧤 GSAx +0.37
+🐶 **Top Underdog:** **STL** (64.0%, `-178`) over N.J — 🚨 Pick Backup in Net · 🐶 #18 vs #8 · 📊 5v5 +2.2% · 🧤 GSAx +0.37
 
 | Game (CT) | Pick | Prob (Fair) | Goalies |
 | :--- | :---: | :---: | :--- |
 | MIN@VAN (9:00p) | 🔥 **MIN** ✈️ | **76.6%** (`-327`) | Wallstedt .926✅ @ Merilainen 🚨.889⏳ |
-| L.A@OTT (6:00p) | 🔥 **OTT** | **71.8%** (`-255`) | Forsberg .908⏳ @ Ullmark .940✅ |
+| L.A@OTT (6:00p) | 🔥 **OTT** | **71.8%** (`-255`) | Forsberg .908✅ @ Ullmark .940✅ |
 | EDM@CAR (12:00p) | 🔥 **CAR** | **68.9%** (`-222`) | Levi .892✅ @ Kochetkov .911✅ |
 | ANA@UTA (8:00p) | 🔥 **UTA** | **67.2%** (`-205`) | Husso 🚨.856✅ @ Cossa 🚨.879⏳ |
-| N.J@STL (6:00p) | 🟢 **STL** 🐶 | **64.0%** (`-178`) | Hellebuyck .912⏳ @ Hofer .923 |
+| N.J@STL (6:00p) | 🟢 **STL** 🐶 | **64.0%** (`-178`) | Hellebuyck .912✅ @ Binnington 🚨.843✅ |
 | PHI@MTL (6:00p) | 🟢 **MTL** | **63.2%** (`-172`) | Vladar 🚨.874✅ @ Fowler .923✅ |
 | CHI@CGY (2:30p) | 🟢 **CGY** | **60.3%** (`-152`) | Knight .888✅ @ Wolf .877✅ |
 | VGK@WPG (6:00p) | 🟡 **VGK** ✈️ | **57.7%** (`-136`) | Hart 🚨.888 @ Skinner .883✅ |
 | WSH@BOS (6:00p) | 🟡 **BOS** | **57.5%** (`-135`) | Lindgren 🚨.865✅ @ Swayman .908✅ |
 | BUF@FLA (5:00p) | 🟡 **FLA** | **56.7%** (`-131`) | Lyon 🚨.899✅ @ Markstrom .898✅ |
-| NYI@DET (6:00p) | 🪙 **DET** 🐶 | **54.0%** (`-117`) | Sorokin .919⏳ @ Gibson .862✅ |
+| NYI@DET (6:00p) | 🪙 **DET** 🐶 | **54.0%** (`-117`) | Sorokin .919✅ @ Gibson .862✅ |
 | SEA@S.J (9:00p) | 🪙 **S.J** 🐶 | **53.3%** (`-114`) | Grubauer .897 @ Nedeljkovic .902✅ |
 | PIT@NSH (5:00p) | 🪙 **NSH** | **52.9%** (`-113`) | Murashov 🚨.893✅ @ Saros .919✅ |
 | CBJ@TOR (6:00p) | 🪙 **TOR** 🐶 | **51.4%** (`-106`) | Talbot .909✅ @ Stolarz 🚨.904✅ |
@@ -31,7 +31,7 @@
 - **OTT** (L.A@OTT): 📊 5v5 +8.0%
 - **CAR** (EDM@CAR): 📊 5v5 +8.8%
 - **UTA** (ANA@UTA): 🚨 Pick Backup in Net · 📊 5v5 +6.3%
-- **STL** (N.J@STL): 🐶 #18 vs #8 · 📊 5v5 +2.2% · 🧤 GSAx +0.37
+- **STL** (N.J@STL): 🚨 Pick Backup in Net · 🐶 #18 vs #8 · 📊 5v5 +2.2% · 🧤 GSAx +0.37
 - **MTL** (PHI@MTL): 🎯 Opp Backup in Net · 📊 5v5 +3.0% · 🧤 GSAx +0.49
 - **CGY** (CHI@CGY): 📊 5v5 +4.0% · 🧤 GSAx +0.23
 - **VGK** (VGK@WPG): 🚨 Pick Backup in Net · 📊 5v5 +4.6%
