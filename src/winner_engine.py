@@ -239,7 +239,9 @@ def build_drivers(p):
     opp_is_bu = p.get('away_is_backup', 0) if pick_is_home else p.get('home_is_backup', 0)
 
     tags = []
-    if pick_is_bu == 1:
+    if pick_is_bu == 1 and opp_is_bu == 1:
+        tags.append("🥅 Both Backups")
+    elif pick_is_bu == 1:
         tags.append("🚨 Pick Backup in Net")
     elif opp_is_bu == 1:
         tags.append("🎯 Opp Backup in Net")
@@ -689,7 +691,6 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
 
         lines.extend(["", "*Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road*"])
 
-        # Concise driver & backup alert bullets below the table for mobile clarity
         note_bullets = []
         for p in sorted_preds:
             has_bu = (p.get('away_is_backup', 0) == 1 or p.get('home_is_backup', 0) == 1)
@@ -700,7 +701,6 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
     else:
         lines.append(f"*No NHL games scheduled for {today_str}.*")
 
-    # Separate v2 live forward records from v1 legacy archive
     df_s = pd.read_csv(SETTLE_PATH) if os.path.exists(SETTLE_PATH) else pd.DataFrame()
     if not df_s.empty:
         if 'model_version' not in df_s.columns:
@@ -783,7 +783,7 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
     else:
         lines.append("*0-0 (v2 tracking starts cleanly with the next NHL slate; pre-upgrade v1 games are archived at the bottom).*")
 
-    # SECTION 3: MODEL POWER INDEX & WATCHLIST (High priority for pre-game scouting)
+    # SECTION 3: MODEL POWER INDEX & WATCHLIST
     if power_rows:
         lines.extend(["", "## 🏆 Model Power Index (v2)", ""])
         lines.append("| Model | Team | Power % | Adj 5v5 | NHL |")
@@ -822,19 +822,18 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
             lines.append(f"| {rc} | **{r['team']}** | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['gsax']:+.2f} | {r['nhl_rank']} |")
         lines.extend(["", "</details>"])
 
-    # SECTION 4: RECENT RESULTS & COLLAPSIBLE SPLITS / ARCHIVES
+    # SECTION 4: COMPLETE LAST SLATE RESULTS + COLLAPSIBLE LOGS
     if not df_v2.empty:
-        lines.extend(["", "## 📝 Recent Graded Results (Last 8)", ""])
-        lines.append("| Date | Final | Pick | Result |")
-        lines.append("| :--- | :--- | :---: | :---: |")
-        for _, r in df_v2.tail(8).iloc[::-1].iterrows():
+        lines.extend(["", f"## 📝 {slate_label} Results ({last_slate_date} · {lw}-{ll_cnt})", ""])
+        lines.append("| Final | Pick | Prob | Result |")
+        lines.append("| :--- | :---: | :---: | :---: |")
+        for _, r in sub_last.iloc[::-1].iterrows():
             res_tag = "✅ WIN" if int(r['correct']) == 1 else "❌ LOSS"
             dog_badge = " 🐶" if ('is_underdog' in r and pd.notna(r['is_underdog']) and int(r['is_underdog']) == 1) else ""
             lines.append(
-                f"| {r['date']} | {r['away']} {int(r['away_score'])}-{r['home']} {int(r['home_score'])} | {r['predicted_winner']}{dog_badge} ({float(r['winner_prob']):.1%}) | {res_tag} |"
+                f"| {r['away']} {int(r['away_score'])}-{r['home']} {int(r['home_score'])} | **{r['predicted_winner']}**{dog_badge} | {float(r['winner_prob']):.1%} | {res_tag} |"
             )
 
-        # Collapsible Monthly & Team Splits for v2
         df_v2['month'] = df_v2['date'].astype(str).str[:7]
         team_stats = []
         for tm, grp in df_v2.groupby('predicted_winner'):
@@ -865,9 +864,11 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
                     lines.append(f"| 🟢 Best | **{tm}** | {tw}-{tl} | {pct:.1%} |")
                 for tm, tw, tl, pct in worst_t:
                     lines.append(f"| 🔴 Cold | {tm} | {tw}-{tl} | {pct:.1%} |")
+        else:
+            lines.extend(["", "*Team accuracy activates once any team hits 3+ v2 picks.*"])
         lines.extend(["", "</details>"])
 
-        if len(df_v2) > 8:
+        if len(df_v2) > len(sub_last):
             lines.extend([
                 "",
                 "<details>",
@@ -937,7 +938,7 @@ def run():
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: v2 Live (Optimized Mobile README + Fair Odds)\n"
+            f"# STATE\nPhase: v2 Live (Full Slate Results + Mobile Optimization)\n"
             f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
