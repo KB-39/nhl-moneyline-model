@@ -1,6 +1,6 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-11-21 5:39 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-11-21 8:27 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-11-21)
 
@@ -10,19 +10,19 @@
 | Game (CT) | Pick | Prob (Fair) | Goalies |
 | :--- | :---: | :---: | :--- |
 | MIN@VAN (9:00p) | 🔥 **MIN** ✈️ | **76.6%** (`-327`) | Wallstedt .926✅ @ Merilainen 🚨.889⏳ |
-| L.A@OTT (6:00p) | 🔥 **OTT** | **71.8%** (`-255`) | Forsberg .908✅ @ Ullmark .940✅ |
+| L.A@OTT (6:00p) | 🔥 **OTT** | **71.8%** (`-255`) | Forsberg .913✅ @ Ullmark .937✅ |
 | EDM@CAR (12:00p) | 🔥 **CAR** | **68.9%** (`-222`) | Levi .892✅ @ Kochetkov .911✅ |
-| ANA@UTA (8:00p) | 🔥 **UTA** | **67.2%** (`-205`) | Husso 🚨.856✅ @ Cossa 🚨.879⏳ |
-| N.J@STL (6:00p) | 🟢 **STL** 🐶 | **64.0%** (`-178`) | Hellebuyck .912✅ @ Binnington 🚨.843✅ |
-| PHI@MTL (6:00p) | 🟢 **MTL** | **63.2%** (`-172`) | Vladar 🚨.874✅ @ Fowler .923✅ |
+| ANA@UTA (8:00p) | 🔥 **UTA** | **67.2%** (`-205`) | Husso 🚨.856✅ @ Cossa 🚨.879✅ |
+| N.J@STL (6:00p) | 🟢 **STL** 🐶 | **64.0%** (`-178`) | Hellebuyck .897✅ @ Binnington 🚨.840✅ |
+| PHI@MTL (6:00p) | 🟢 **MTL** | **63.2%** (`-172`) | Vladar 🚨.874✅ @ Fowler .922✅ |
 | CHI@CGY (2:30p) | 🟢 **CGY** | **60.3%** (`-152`) | Knight .888✅ @ Wolf .877✅ |
-| VGK@WPG (6:00p) | 🟡 **VGK** ✈️ | **57.7%** (`-136`) | Hart 🚨.888 @ Skinner .883✅ |
-| WSH@BOS (6:00p) | 🟡 **BOS** | **57.5%** (`-135`) | Lindgren 🚨.865✅ @ Swayman .908✅ |
-| BUF@FLA (5:00p) | 🟡 **FLA** | **56.7%** (`-131`) | Lyon 🚨.899✅ @ Markstrom .898✅ |
-| NYI@DET (6:00p) | 🪙 **DET** 🐶 | **54.0%** (`-117`) | Sorokin .919✅ @ Gibson .862✅ |
+| VGK@WPG (6:00p) | 🟡 **VGK** ✈️ | **57.7%** (`-136`) | Hart 🚨.884✅ @ Skinner .883✅ |
+| WSH@BOS (6:00p) | 🟡 **BOS** | **57.5%** (`-135`) | Lindgren 🚨.863✅ @ Swayman .905✅ |
+| BUF@FLA (5:00p) | 🟡 **FLA** | **56.7%** (`-131`) | Lyon 🚨.893✅ @ Markstrom .897✅ |
+| NYI@DET (6:00p) | 🪙 **DET** 🐶 | **54.0%** (`-117`) | Sorokin .918✅ @ Gibson .866✅ |
 | SEA@S.J (9:00p) | 🪙 **S.J** 🐶 | **53.3%** (`-114`) | Grubauer .897 @ Nedeljkovic .902✅ |
-| PIT@NSH (5:00p) | 🪙 **NSH** | **52.9%** (`-113`) | Murashov 🚨.893✅ @ Saros .919✅ |
-| CBJ@TOR (6:00p) | 🪙 **TOR** 🐶 | **51.4%** (`-106`) | Talbot .909✅ @ Stolarz 🚨.904✅ |
+| PIT@NSH (5:00p) | 🪙 **NSH** | **52.9%** (`-113`) | Murashov 🚨.889✅ @ Saros .915✅ |
+| CBJ@TOR (6:00p) | 🪙 **TOR** 🐶 | **51.4%** (`-106`) | Talbot .906✅ @ Stolarz 🚨.906✅ |
 
 *Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road*
 
@@ -71,7 +71,7 @@
 | 📈 Underrated | **WSH** | #15 vs #25 | `+10` |
 | 📉 Overrated | N.J | #28 vs #8 | `-20` |
 | 📉 Overrated | EDM | #12 vs #3 | `-9` |
-| 📉 Overrated | CGY | #30 vs #21 | `-9` |
+| 📉 Overrated | NSH | #21 vs #12 | `-9` |
 
 <details>
 <summary>🔽 View All 32 Teams (Full Power Index)</summary>
@@ -84,9 +84,9 @@
 | #4 • | **UTA** | 60.7% | 54.2% | -0.20 | #16 |
 | #5 • | **OTT** | 59.9% | 54.5% | -0.06 | #6 |
 | #6 • | **VGK** | 58.7% | 52.6% | -0.02 | #7 |
-| #7 • | **FLA** | 58.2% | 49.8% | +0.03 | #14 |
+| #7 • | **FLA** | 58.2% | 49.8% | +0.03 | #13 |
 | #8 • | **T.B** | 57.5% | 52.3% | +0.28 | #4 |
-| #9 • | **NYR** | 57.1% | 51.3% | +0.21 | #12 |
+| #9 • | **NYR** | 57.1% | 51.3% | +0.21 | #14 |
 | #10 • | **BOS** | 56.5% | 51.2% | +0.35 | #10 |
 | #11 • | **DAL** | 55.5% | 50.3% | +0.20 | #9 |
 | #12 • | **EDM** | 55.0% | 49.3% | +0.14 | #3 |
@@ -98,7 +98,7 @@
 | #18 • | **DET** | 50.2% | 49.1% | +0.06 | #26 |
 | #19 • | **PIT** | 50.2% | 51.4% | -0.03 | #30 |
 | #20 • | **WPG** | 48.5% | 48.1% | -0.01 | #17 |
-| #21 • | **NSH** | 47.8% | 48.3% | +0.24 | #13 |
+| #21 • | **NSH** | 47.8% | 48.3% | +0.24 | #12 |
 | #22 • | **ANA** | 46.0% | 47.9% | -0.29 | #19 |
 | #23 • | **CBJ** | 45.2% | 49.1% | +0.07 | #29 |
 | #24 • | **PHI** | 44.3% | 46.6% | -0.03 | #23 |
