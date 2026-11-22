@@ -1,11 +1,11 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-11-22 11:36 AM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-11-22 11:49 AM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-11-22)
 
 ⭐ **Top Pick:** **DAL** (66.4%, `-198`) over PIT — 🧤 GSAx +0.25 · 🔋 Rest Edge
-🐶 **Top Underdog:** **VAN** (51.1%, `-104`) over CHI — 🚨 Pick Backup in Net · 🐶 #32 vs #31 · 😴 Both B2B
+🐶 **Top Underdog:** **VAN** (51.1%, `-104`) over CHI — 🥅 Both Backups · 🐶 #32 vs #31 · 😴 Both B2B
 
 | Game (CT) | Pick | Prob (Fair) | Goalies |
 | :--- | :---: | :---: | :--- |
@@ -21,7 +21,7 @@
 - **DAL** (PIT@DAL): 🧤 GSAx +0.25 · 🔋 Rest Edge
 - **T.B** (BUF@T.B): 📊 5v5 +2.4% · 🧤 GSAx +0.27 · 🔋 Rest Edge
 - **CAR** (CAR@NYR): 🚨 Pick Backup in Net · 📊 5v5 +7.2% · ⚠️ Pick B2B
-- **VAN** (CHI@VAN): 🚨 Pick Backup in Net · 🐶 #32 vs #31 · 😴 Both B2B
+- **VAN** (CHI@VAN): 🥅 Both Backups · 🐶 #32 vs #31 · 😴 Both B2B
 - **STL** (EDM@STL): 🎯 Opp Backup in Net · 🐶 #17 vs #3 · 📊 5v5 +1.7% · 😴 Both B2B
 
 ## 📊 v2 Live Forward Record
@@ -103,18 +103,24 @@
 
 </details>
 
-## 📝 Recent Graded Results (Last 8)
+## 📝 Yesterday Results (2026-11-21 · 9-5)
 
-| Date | Final | Pick | Result |
-| :--- | :--- | :---: | :---: |
-| 2026-11-21 | SEA 3-S.J 4 | S.J 🐶 (53.3%) | ✅ WIN |
-| 2026-11-21 | MIN 3-VAN 4 | MIN (76.6%) | ❌ LOSS |
-| 2026-11-21 | ANA 2-UTA 3 | UTA (67.2%) | ✅ WIN |
-| 2026-11-21 | VGK 5-WPG 4 | VGK (57.7%) | ✅ WIN |
-| 2026-11-21 | N.J 6-STL 9 | STL 🐶 (64.0%) | ✅ WIN |
-| 2026-11-21 | NYI 3-DET 2 | DET 🐶 (54.0%) | ❌ LOSS |
-| 2026-11-21 | L.A 2-OTT 4 | OTT (71.8%) | ✅ WIN |
-| 2026-11-21 | PHI 4-MTL 3 | MTL (63.2%) | ❌ LOSS |
+| Final | Pick | Prob | Result |
+| :--- | :---: | :---: | :---: |
+| SEA 3-S.J 4 | **S.J** 🐶 | 53.3% | ✅ WIN |
+| MIN 3-VAN 4 | **MIN** | 76.6% | ❌ LOSS |
+| ANA 2-UTA 3 | **UTA** | 67.2% | ✅ WIN |
+| VGK 5-WPG 4 | **VGK** | 57.7% | ✅ WIN |
+| N.J 6-STL 9 | **STL** 🐶 | 64.0% | ✅ WIN |
+| NYI 3-DET 2 | **DET** 🐶 | 54.0% | ❌ LOSS |
+| L.A 2-OTT 4 | **OTT** | 71.8% | ✅ WIN |
+| PHI 4-MTL 3 | **MTL** | 63.2% | ❌ LOSS |
+| CBJ 4-TOR 3 | **TOR** 🐶 | 51.4% | ❌ LOSS |
+| WSH 5-BOS 7 | **BOS** | 57.5% | ✅ WIN |
+| PIT 3-NSH 4 | **NSH** | 52.9% | ✅ WIN |
+| BUF 3-FLA 4 | **FLA** | 56.7% | ✅ WIN |
+| CHI 4-CGY 3 | **CGY** | 60.3% | ❌ LOSS |
+| EDM 4-CAR 7 | **CAR** | 68.9% | ✅ WIN |
 
 <details>
 <summary>📅 View v2 Monthly & Team Splits</summary>
@@ -123,27 +129,7 @@
 | :--- | :---: | :---: | :---: |
 | 2026-11 | 9-5 | 64.3% | `0.23613` |
 
-</details>
-
-<details>
-<summary>📜 View Full v2 Season Log (14 Games)</summary>
-
-| Date | Final | Pick | Result |
-| :--- | :--- | :---: | :---: |
-| 2026-11-21 | SEA 3-S.J 4 | S.J 🐶 (53.3%) | ✅ WIN |
-| 2026-11-21 | MIN 3-VAN 4 | MIN (76.6%) | ❌ LOSS |
-| 2026-11-21 | ANA 2-UTA 3 | UTA (67.2%) | ✅ WIN |
-| 2026-11-21 | VGK 5-WPG 4 | VGK (57.7%) | ✅ WIN |
-| 2026-11-21 | N.J 6-STL 9 | STL 🐶 (64.0%) | ✅ WIN |
-| 2026-11-21 | NYI 3-DET 2 | DET 🐶 (54.0%) | ❌ LOSS |
-| 2026-11-21 | L.A 2-OTT 4 | OTT (71.8%) | ✅ WIN |
-| 2026-11-21 | PHI 4-MTL 3 | MTL (63.2%) | ❌ LOSS |
-| 2026-11-21 | CBJ 4-TOR 3 | TOR 🐶 (51.4%) | ❌ LOSS |
-| 2026-11-21 | WSH 5-BOS 7 | BOS (57.5%) | ✅ WIN |
-| 2026-11-21 | PIT 3-NSH 4 | NSH (52.9%) | ✅ WIN |
-| 2026-11-21 | BUF 3-FLA 4 | FLA (56.7%) | ✅ WIN |
-| 2026-11-21 | CHI 4-CGY 3 | CGY (60.3%) | ❌ LOSS |
-| 2026-11-21 | EDM 4-CAR 7 | CAR (68.9%) | ✅ WIN |
+*Team accuracy activates once any team hits 3+ v2 picks.*
 
 </details>
 
