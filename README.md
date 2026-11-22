@@ -1,28 +1,28 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-11-22 2:30 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-11-22 5:45 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-11-22)
 
 ⭐ **Top Pick:** **DAL** (66.4%, `-198`) over PIT — 🧤 GSAx +0.25 · 🔋 Rest Edge
-🐶 **Top Underdog:** **VAN** (51.1%, `-104`) over CHI — 🐶 #32 vs #31 · 😴 Both B2B
+🐶 **Top Underdog:** **VAN** (51.1%, `-104`) over CHI — 🥅 Both Backups · 🐶 #32 vs #31 · 😴 Both B2B
 
 | Game (CT) | Pick | Prob (Fair) | Goalies |
 | :--- | :---: | :---: | :--- |
-| PIT@DAL (6:00p) | 🔥 **DAL** | **66.4%** (`-198`) | TBD @ TBD |
-| BUF@T.B (4:00p) | 🟢 **T.B** | **64.3%** (`-180`) | TBD @ TBD |
-| CAR@NYR (11:30a) | 🟡 **CAR** ✈️ | **56.2%** (`-128`) | TBD @ TBD |
-| CHI@VAN (7:00p) | 🪙 **VAN** 🐶 | **51.1%** (`-104`) | TBD @ TBD |
-| EDM@STL (6:00p) | 🪙 **STL** 🐶 | **50.2%** (`-101`) | TBD @ TBD |
+| PIT@DAL (6:00p) | 🔥 **DAL** | **66.4%** (`-198`) | Silovs .873✅ @ Oettinger .901✅ |
+| BUF@T.B (4:00p) | 🟢 **T.B** | **64.3%** (`-180`) | Luukkonen .875✅ @ Hildeby .892✅ |
+| CAR@NYR (11:30a) | 🟡 **CAR** ✈️ | **56.2%** (`-128`) | Bussi 🚨.879✅ @ Garand .909✅ |
+| CHI@VAN (7:00p) | 🪙 **VAN** 🐶 | **51.1%** (`-104`) | Commesso 🚨⏳ @ Tolopilo 🚨.946⏳ |
+| EDM@STL (6:00p) | 🪙 **STL** 🐶 | **50.2%** (`-101`) | Jarry 🚨.909✅ @ Hofer .923✅ |
 
 *Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road*
 
 ### 🔍 Key Drivers & Alerts
 - **DAL** (PIT@DAL): 🧤 GSAx +0.25 · 🔋 Rest Edge
 - **T.B** (BUF@T.B): 📊 5v5 +2.4% · 🧤 GSAx +0.27 · 🔋 Rest Edge
-- **CAR** (CAR@NYR): 📊 5v5 +7.2% · ⚠️ Pick B2B
-- **VAN** (CHI@VAN): 🐶 #32 vs #31 · 😴 Both B2B
-- **STL** (EDM@STL): 🐶 #17 vs #3 · 📊 5v5 +1.7% · 😴 Both B2B
+- **CAR** (CAR@NYR): 🚨 Pick Backup in Net · 📊 5v5 +7.2% · ⚠️ Pick B2B
+- **VAN** (CHI@VAN): 🥅 Both Backups · 🐶 #32 vs #31 · 😴 Both B2B
+- **STL** (EDM@STL): 🎯 Opp Backup in Net · 🐶 #17 vs #3 · 📊 5v5 +1.7% · 😴 Both B2B
 
 ## 📊 v2 Live Forward Record
 
