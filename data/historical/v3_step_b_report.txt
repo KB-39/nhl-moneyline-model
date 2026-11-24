@@ -1,0 +1,13 @@
+V3 STEP B — GOALIE MATH INTEGRATION REPORT
+==========================================
+STAGE 1 — VALIDATION COMPARISON (Val 2021-2022):
+  v2 Live Champion (Team GSAx)               -> Brier=0.23029 | Acc=61.98%
+  v3 Candidate 1 (+Raw Starter GSAx/60)       -> Brier=0.23044 | Acc=62.08%
+  v3 Candidate 2 (+Goalie Delta vs Team GSAx) -> Brier=0.23045 | Acc=62.08%
+VALIDATION WINNER: Raw Starter GSAx (Brier=0.23044 vs v2=0.23029)
+
+STAGE 2 — UNTOUCHED HOLDOUT (2023-2026, n=4550):
+  v2 Live Champion : Brier=0.23850 | LogLoss=0.66942 | AUC=0.61416 | Acc=58.24%
+  v3 (raw    ) : Brier=0.23806 | LogLoss=0.66852 | AUC=0.61689 | Acc=58.09%
+  Bootstrap Improvement (v2 - v3): 0.00043 | 95% CI [-0.00026, 0.00103]
+  STATISTICALLY BEATS V2 CHAMPION : False
