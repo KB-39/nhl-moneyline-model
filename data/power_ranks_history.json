@@ -1,5 +1,5 @@
 {
-  "current_date": "2026-11-23",
+  "current_date": "2026-11-24",
   "current": {
     "CAR": 1,
     "COL": 2,
@@ -43,12 +43,12 @@
     "VGK": 6,
     "FLA": 7,
     "T.B": 8,
-    "NYR": 9,
-    "BOS": 10,
+    "BOS": 9,
+    "NYR": 10,
     "DAL": 11,
-    "MTL": 12,
+    "EDM": 12,
     "BUF": 13,
-    "EDM": 14,
+    "MTL": 14,
     "WSH": 15,
     "NYI": 16,
     "STL": 17,
