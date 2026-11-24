@@ -1,0 +1,27 @@
+name: Test v3 Step A Ablation
+on:
+  workflow_dispatch:
+jobs:
+  ablate_v3:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+      - name: Run v3 Step A Ablation
+        run: python src/v3_step_a_test.py
+      - name: Commit and Push
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add data/historical/v3_step_a_report.txt || true
+          git add docs/STATE.md || true
+          git commit -m "Test v3 Step A: Elo, Dual-Speed Decay, Corsi & Ensemble ablation" || echo "No changes to commit"
+          git push
