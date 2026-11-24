@@ -1,0 +1,26 @@
+V3 STEP A — ARCHITECTURAL ABLATION REPORT
+=========================================
+STAGE 1 — VALIDATION COMPARISON (Val 2021-2022):
+  v2 Baseline (12 feats, C=2.0)               -> Brier=0.23046 | Acc=61.94%
+  v3 Linear (+DualDecay +Corsi +Elo, C=1.0)   -> Brier=0.22988 | Acc=61.84%
+  v3 Calibrated Tree (HistGradientBoosting)   -> Brier=0.23930 | Acc=60.37%
+  v3 Ensemble (50% Linear + 50% Tree)         -> Brier=0.23234 | Acc=61.16%
+VALIDATION WINNER: Linear LogReg (+DualDecay +Corsi +Elo) (Brier=0.22988 vs v2=0.23046)
+
+STAGE 2 — UNTOUCHED HOLDOUT (2023-2026, n=4550):
+  v2 Live Champion : Brier=0.23800 | LogLoss=0.66836 | AUC=0.61638 | Acc=58.51%
+  v3 Winner (v3_linear): Brier=0.23795 | LogLoss=0.66819 | AUC=0.61719 | Acc=58.73%
+  Bootstrap Improvement (v2 - v3): 0.00012 | 95% CI [-0.00079, 0.00103]
+  STATISTICALLY BEATS V2 CHAMPION : False
+
+LINEAR LOGREG (+DUALDECAY +CORSI +ELO) CALIBRATION (2023-2026):
+  50-55%: 709-621 (53.31%) | ModelAvg=52.55% | Diff=+0.76% | n=1330
+  55-60%: 604-520 (53.74%) | ModelAvg=57.38% | Diff=-3.65% | n=1124
+  60-65%: 537-356 (60.13%) | ModelAvg=62.37% | Diff=-2.24% | n=893
+  65%+  : 822-381 (68.33%) | ModelAvg=70.87% | Diff=-2.54% | n=1203
+
+V3 CANDIDATE ACCURACY BY SEASON:
+  Season 2023: Games=1400 | Acc=60.57% | Brier=0.23492
+  Season 2024: Games=1398 | Acc=58.94% | Brier=0.23512
+  Season 2025: Games=1394 | Acc=56.24% | Brier=0.24497
+  Season 2026: Games=358 | Acc=60.34% | Brier=0.23357
