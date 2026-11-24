@@ -1,19 +1,19 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-11-24 11:04 AM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-11-24 5:19 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-11-24)
 
-⭐🐶 **Top Pick & Underdog:** **VGK** (54.1%, `-118`) over EDM — 🚨 Pick Backup in Net · 🐶 #5 vs #3 · 📊 5v5 +3.3%
+⭐🐶 **Top Pick & Underdog:** **VGK** (54.1%, `-118`) over EDM — 🐶 #5 vs #3 · 📊 5v5 +3.3%
 
 | Game (CT) | Pick | Prob (Fair) | Goalies |
 | :--- | :---: | :---: | :--- |
-| VGK@EDM (7:00p) | 🪙 **VGK** 🐶 ✈️ | **54.1%** (`-118`) | Hill 🚨.898 @ Levi .892✅ |
+| VGK@EDM (7:00p) | 🪙 **VGK** 🐶 ✈️ | **54.1%** (`-118`) | Hart .886⏳ @ Levi .892✅ |
 
 *Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road*
 
 ### 🔍 Key Drivers & Alerts
-- **VGK** (VGK@EDM): 🚨 Pick Backup in Net · 🐶 #5 vs #3 · 📊 5v5 +3.3%
+- **VGK** (VGK@EDM): 🐶 #5 vs #3 · 📊 5v5 +3.3%
 
 ## 📊 v2 Live Forward Record
 
