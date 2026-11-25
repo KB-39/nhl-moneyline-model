@@ -1,6 +1,6 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-11-24 8:44 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-11-24 10:58 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-11-24)
 
@@ -8,7 +8,7 @@
 
 | Game (CT) | Pick | Prob (Fair) | Goalies |
 | :--- | :---: | :---: | :--- |
-| VGK@EDM (7:00p) | 🪙 **VGK** 🐶 ✈️ | **54.1%** (`-118`) | Hart .887✅ @ Levi .889✅ |
+| VGK@EDM (7:00p) | 🪙 **VGK** 🐶 ✈️ | **54.1%** (`-118`) | Hart .885✅ @ Levi .889✅ |
 
 *Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road*
 
