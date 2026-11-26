@@ -1,6 +1,6 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-11-25 4:52 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-11-25 7:55 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-11-25)
 
@@ -9,20 +9,20 @@
 
 | Game (CT) | Pick | Prob (Fair) | Goalies |
 | :--- | :---: | :---: | :--- |
-| VAN@DET (6:30p) | 🔥 **DET** | **71.2%** (`-248`) | Merilainen 🚨.889⏳ @ Tarasov 🚨.927✅ |
-| CGY@PIT (6:00p) | 🔥 **PIT** 🐶 | **67.1%** (`-204`) | Wolf .877✅ @ Silovs .878✅ |
-| CAR@T.B (6:00p) | 🟢 **CAR** ✈️ | **62.5%** (`-167`) | Bussi 🚨.879⏳ @ Vasilevskiy .895 |
+| VAN@DET (6:30p) | 🔥 **DET** | **71.2%** (`-248`) | Merilainen 🚨.887✅ @ Tarasov 🚨.929✅ |
+| CGY@PIT (6:00p) | 🔥 **PIT** 🐶 | **67.1%** (`-204`) | Wolf .878✅ @ Silovs .879✅ |
+| CAR@T.B (6:00p) | 🟢 **CAR** ✈️ | **62.5%** (`-167`) | Bussi 🚨.879✅ @ Vasilevskiy .897✅ |
 | MTL@COL (8:30p) | 🟢 **COL** 🐶 | **62.4%** (`-166`) | Fowler .918✅ @ Blackwood .904✅ |
 | CHI@SEA (8:40p) | 🟢 **SEA** | **61.2%** (`-158`) | Knight .888 @ Daccord 🚨.877⏳ |
-| NSH@DAL (7:00p) | 🟢 **DAL** | **60.7%** (`-154`) | Saros .917 @ Oettinger .909✅ |
-| WPG@BOS (6:00p) | 🟢 **BOS** | **60.1%** (`-151`) | Daws 🚨.891✅ @ Swayman .905✅ |
-| PHI@WSH (6:00p) | 🟡 **WSH** | **59.9%** (`-149`) | Woll 🚨.892✅ @ Thompson .879✅ |
-| N.J@CBJ (6:00p) | 🟡 **CBJ** 🐶 | **58.9%** (`-143`) | Hellebuyck .898⏳ @ Talbot .906✅ |
-| UTA@MIN (7:00p) | 🟡 **MIN** | **56.0%** (`-127`) | Vejmelka .870 @ Wallstedt .924✅ |
+| NSH@DAL (7:00p) | 🟢 **DAL** | **60.7%** (`-154`) | Saros .917✅ @ Oettinger .909✅ |
+| WPG@BOS (6:00p) | 🟢 **BOS** | **60.1%** (`-151`) | Daws 🚨.891✅ @ Swayman .902✅ |
+| PHI@WSH (6:00p) | 🟡 **WSH** | **59.9%** (`-149`) | Woll 🚨.892✅ @ Thompson .878✅ |
+| N.J@CBJ (6:00p) | 🟡 **CBJ** 🐶 | **58.9%** (`-143`) | Hellebuyck .902✅ @ Talbot .906✅ |
+| UTA@MIN (7:00p) | 🟡 **MIN** | **56.0%** (`-127`) | Vejmelka .870✅ @ Wallstedt .924✅ |
 | S.J@ANA (9:00p) | 🟡 **ANA** 🐶 | **55.6%** (`-125`) | Nedeljkovic .902✅ @ Brossoit 🚨.867✅ |
-| STL@NYI (6:00p) | 🪙 **NYI** | **54.6%** (`-120`) | Hofer .920 @ Sorokin .917✅ |
-| OTT@FLA (6:00p) | 🪙 **OTT** ✈️ | **51.8%** (`-107`) | Ullmark .941✅ @ Markstrom .894✅ |
-| NYR@BUF (6:00p) | 🪙 **BUF** 🐶 | **50.8%** (`-103`) | Korpisalo 🚨.940✅ @ Luukkonen .878⏳ |
+| STL@NYI (6:00p) | 🪙 **NYI** | **54.6%** (`-120`) | Hofer .921✅ @ Sorokin .918✅ |
+| OTT@FLA (6:00p) | 🪙 **OTT** ✈️ | **51.8%** (`-107`) | Ullmark .939✅ @ Markstrom .891✅ |
+| NYR@BUF (6:00p) | 🪙 **BUF** 🐶 | **50.8%** (`-103`) | Korpisalo 🚨.928✅ @ Luukkonen .880✅ |
 
 *Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road*
 
