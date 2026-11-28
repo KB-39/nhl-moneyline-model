@@ -1,6 +1,6 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-11-28 3:28 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-11-28 5:54 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-11-28)
 
@@ -9,19 +9,19 @@
 
 | Game (CT) | Pick | Prob (Fair) | Goalies |
 | :--- | :---: | :---: | :--- |
-| S.J@COL (8:00p) | 🔥 **COL** | **71.9%** (`-256`) | Nedeljkovic .889 @ Wedgewood 🚨.883⏳ |
-| CGY@NYR (6:00p) | 🔥 **NYR** | **69.7%** (`-230`) | Wolf .878 @ Korpisalo 🚨.912⏳ |
-| OTT@CAR (6:00p) | 🔥 **CAR** | **69.3%** (`-226`) | Ersson 🚨.869 @ Kochetkov .911✅ |
+| S.J@COL (8:00p) | 🔥 **COL** | **71.9%** (`-256`) | Nedeljkovic .889✅ @ Wedgewood 🚨.883✅ |
+| CGY@NYR (6:00p) | 🔥 **NYR** | **69.7%** (`-230`) | Wolf .878✅ @ Korpisalo 🚨.912✅ |
+| OTT@CAR (6:00p) | 🔥 **CAR** | **69.3%** (`-226`) | Ersson 🚨.869✅ @ Kochetkov .911✅ |
 | EDM@SEA (9:00p) | 🟡 **EDM** ✈️ | **59.4%** (`-146`) | Levi .889 @ Daccord 🚨.881 |
-| TOR@PIT (6:00p) | 🟡 **PIT** 🐶 | **58.3%** (`-140`) | Bobrovsky .874✅ @ Silovs .874 |
+| TOR@PIT (6:00p) | 🟡 **PIT** 🐶 | **58.3%** (`-140`) | Bobrovsky .874✅ @ Silovs .874✅ |
 | WPG@N.J (6:00p) | 🟡 **WPG** 🐶 ✈️ | **56.1%** (`-128`) | Daws 🚨.893✅ @ Hellebuyck .899✅ |
-| NSH@DET (6:00p) | 🟡 **DET** 🐶 | **56.1%** (`-128`) | Annunen 🚨.864 @ Tarasov 🚨.930 |
+| NSH@DET (6:00p) | 🟡 **DET** 🐶 | **56.1%** (`-128`) | Annunen 🚨.864✅ @ Gibson .869✅ |
 | ANA@L.A (8:00p) | 🪙 **ANA** ✈️ | **54.0%** (`-117`) | Dostal .857✅ @ Forsberg .901✅ |
 | UTA@DAL (7:00p) | 🪙 **UTA** 🐶 ✈️ | **53.3%** (`-114`) | Cossa 🚨.880⏳ @ Oettinger .912✅ |
-| MTL@VGK (3:00p) | 🪙 **VGK** | **52.6%** (`-111`) | Dobes 🚨.868✅ @ Hill 🚨.898✅ |
-| T.B@FLA (5:00p) | 🪙 **FLA** 🐶 | **52.3%** (`-110`) | Vasilevskiy .897 @ Schmid 🚨.885✅ |
+| MTL@VGK (3:00p) | 🪙 **VGK** | **52.6%** (`-111`) | Dobes 🚨.862✅ @ Hill 🚨.898✅ |
+| T.B@FLA (5:00p) | 🪙 **FLA** 🐶 | **52.3%** (`-110`) | Vasilevskiy .897✅ @ Schmid 🚨.885✅ |
 | NYI@PHI (6:30p) | 🪙 **NYI** ✈️ | **50.5%** (`-102`) | Sorokin .917✅ @ Woll 🚨.887✅ |
-| WSH@STL (6:00p) | 🪙 **STL** | **50.3%** (`-101`) | Lindgren 🚨.849 @ Binnington 🚨.847✅ |
+| WSH@STL (6:00p) | 🪙 **STL** | **50.3%** (`-101`) | Stevenson 🚨.870✅ @ Binnington 🚨.847✅ |
 
 *Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road*
 
@@ -32,7 +32,7 @@
 - **EDM** (EDM@SEA): 🎯 Opp Backup in Net · 📊 5v5 +2.5% · 😴 Both B2B
 - **PIT** (TOR@PIT): 🐶 #31 vs #26 · 📊 5v5 +4.5% · 😴 Both B2B
 - **WPG** (WPG@N.J): 🚨 Pick Backup in Net · 🐶 #13 vs #5 · 🧤 GSAx +0.34 · 😴 Both B2B
-- **DET** (NSH@DET): 🥅 Both Backups · 🐶 #25 vs #10 · 😴 Both B2B
+- **DET** (NSH@DET): 🎯 Opp Backup in Net · 🐶 #25 vs #10 · 😴 Both B2B
 - **UTA** (UTA@DAL): 🚨 Pick Backup in Net · 🐶 #16 vs #11 · 📊 5v5 +4.9% · 😴 Both B2B
 - **VGK** (MTL@VGK): 🥅 Both Backups · 📊 5v5 +2.6% · ⚠️ Pick B2B
 - **FLA** (T.B@FLA): 🚨 Pick Backup in Net · 🐶 #8 vs #9 · 😴 Both B2B
