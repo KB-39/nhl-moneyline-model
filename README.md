@@ -1,42 +1,44 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-11-30 10:19 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-12-01 2:41 AM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
-## 🎯 Today's Slate (2026-11-30)
+## 🎯 Today's Slate (2026-12-01)
 
-⭐ **Top Pick:** **WPG** (74.7%, `-296`) over CHI — 🎯 Opp Backup in Net · 📊 5v5 +5.5% · 🔋 Rest Edge
-🐶 **Top Underdog:** **UTA** (61.6%, `-160`) over MTL — 🐶 #17 vs #13 · 📊 5v5 +5.3%
+⭐ **Top Pick:** **WSH** (74.1%, `-286`) over VAN — 🎯 Opp Backup in Net · 📊 5v5 +10.2% · 🧤 GSAx +0.22
 
 | Game (CT) | Pick | Prob (Fair) | Goalies |
 | :--- | :---: | :---: | :--- |
-| CHI@WPG (6:30p) | 🔥 **WPG** | **74.7%** (`-296`) | Commesso 🚨.900✅ @ Skinner .889✅ |
-| CAR@NYR (6:00p) | 🟢 **CAR** ✈️ | **64.2%** (`-180`) | Bussi 🚨.903✅ @ Korpisalo 🚨.916✅ |
-| MTL@UTA (8:30p) | 🟢 **UTA** 🐶 | **61.6%** (`-160`) | Fowler .912✅ @ Vejmelka .867✅ |
-| CBJ@PIT (6:00p) | 🟢 **PIT** 🐶 | **60.4%** (`-152`) | Talbot .906✅ @ Murashov 🚨.886✅ |
-| OTT@NSH (12:00p) | 🟢 **OTT** ✈️ | **60.1%** (`-151`) | Ullmark .932✅ @ Saros .913✅ |
-| PHI@TOR (6:30p) | 🪙 **TOR** | **50.3%** (`-101`) | Vladar 🚨.878✅ @ Stolarz 🚨.907✅ |
+| VAN@WSH (6:00p) | 🔥 **WSH** | **74.1%** (`-286`) | Merilainen 🚨.884 @ Thompson .879 |
+| CGY@DET (6:00p) | 🔥 **DET** | **65.3%** (`-188`) | Wolf .884 @ Tarasov 🚨.930✅ |
+| VGK@L.A (9:00p) | 🔥 **VGK** ✈️ | **65.0%** (`-186`) | Hill 🚨.900 @ Kuemper .891 |
+| MIN@ANA (9:00p) | 🟢 **MIN** ✈️ | **64.5%** (`-181`) | Wallstedt .919 @ Dostal .856 |
+| COL@BOS (7:00p) | 🟡 **COL** ✈️ | **58.7%** (`-142`) | Wedgewood 🚨.885 @ Swayman .899 |
+| DAL@SEA (8:40p) | 🟡 **DAL** ✈️ | **57.9%** (`-137`) | Oettinger .910 @ Daccord 🚨.882 |
+| FLA@NYI (6:00p) | 🪙 **FLA** ✈️ | **53.1%** (`-113`) | Markstrom .896 @ Sorokin .918 |
+| S.J@N.J (6:30p) | 🪙 **N.J** | **51.9%** (`-108`) | Askarov .893 @ Hellebuyck .906 |
+| BUF@EDM (7:00p) | 🪙 **EDM** | **50.5%** (`-102`) | Luukkonen .878 @ Levi .890✅ |
 
 *Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road*
 
 ### 🔍 Key Drivers & Alerts
-- **WPG** (CHI@WPG): 🎯 Opp Backup in Net · 📊 5v5 +5.5% · 🔋 Rest Edge
-- **CAR** (CAR@NYR): 🥅 Both Backups · 📊 5v5 +6.9% · 🎯 Finish +0.27
-- **UTA** (MTL@UTA): 🐶 #17 vs #13 · 📊 5v5 +5.3%
-- **PIT** (CBJ@PIT): 🚨 Pick Backup in Net · 🐶 #31 vs #30 · 📊 5v5 +2.0%
-- **OTT** (OTT@NSH): 📊 5v5 +6.6%
-- **TOR** (PHI@TOR): 🥅 Both Backups
+- **WSH** (VAN@WSH): 🎯 Opp Backup in Net · 📊 5v5 +10.2% · 🧤 GSAx +0.22
+- **DET** (CGY@DET): 🚨 Pick Backup in Net · 📊 5v5 +2.3%
+- **VGK** (VGK@L.A): 🚨 Pick Backup in Net · 📊 5v5 +5.5%
+- **MIN** (MIN@ANA): 📊 5v5 +4.5% · 🧤 GSAx +0.52
+- **COL** (COL@BOS): 🚨 Pick Backup in Net · 📊 5v5 +2.6% · 🎯 Finish +0.21
+- **DAL** (DAL@SEA): 🎯 Opp Backup in Net · 📊 5v5 +3.1% · 🧤 GSAx +0.23
 
 ## 📊 v2 Live Forward Record
 
-**Overall:** `37-34` (**52.11%**) | **60%+:** `15-15` (50.0%) | **Yesterday:** `1-1` | **7-Day:** `25-27` | **Streak:** 🔥 W1
-**Brier:** `0.25330` (`-1.3%` vs 50/50) | **🏠 Home:** `26-23` | **✈️ Road:** `11-11` | **👑 Favs:** `27-21 (56.2%)` | **🐶 Dogs:** `10-13 (43.5%)`
+**Overall:** `41-36` (**53.25%**) | **60%+:** `18-17` (51.4%) | **Yesterday:** `4-2` | **7-Day:** `26-25` | **Streak:** 🔥 W1
+**Brier:** `0.25439` (`-1.8%` vs 50/50) | **🏠 Home:** `28-25` | **✈️ Road:** `13-11` | **👑 Favs:** `30-22 (57.7%)` | **🐶 Dogs:** `11-14 (44.0%)`
 
 | Tier | Record | Actual % | Model Avg % | Calib |
 | :--- | :---: | :---: | :---: | :---: |
-| 🪙 50-55% | 12-11 | 52.2% | 52.0% | `+0.2%` |
+| 🪙 50-55% | 13-11 | 54.2% | 51.9% | `+2.2%` |
 | 🟡 55-60% | 10-8 | 55.6% | 57.4% | `-1.9%` |
-| 🟢 60-65% | 3-10 | 23.1% | 62.2% | `-39.2%` |
-| 🔥 65%+ | 12-5 | 70.6% | 69.9% | `+0.7%` |
+| 🟢 60-65% | 6-11 | 35.3% | 62.1% | `-26.8%` |
+| 🔥 65%+ | 12-6 | 66.7% | 70.2% | `-3.5%` |
 
 ## 🏆 Model Power Index (v2)
 
@@ -46,7 +48,7 @@
 | #2 • | **COL** | 65.0% | 53.7% | #7 |
 | #3 • | **MIN** | 62.1% | 52.7% | #2 |
 | #4 • | **OTT** | 61.5% | 54.8% | #4 |
-| #5 • | **UTA** | 59.7% | 54.7% | #17 |
+| #5 • | **UTA** | 59.7% | 54.7% | #14 |
 | ... | ... | ... | ... | ... |
 | #28 • | N.J | 41.7% | 48.5% | #5 |
 | #29 • | L.A | 40.5% | 46.5% | #29 |
@@ -59,8 +61,8 @@
 | Signal | Team | Model vs NHL | Gap |
 | :--- | :---: | :---: | :---: |
 | 📈 Underrated | **PIT** | #17 vs #31 | `+14` |
-| 📈 Underrated | **UTA** | #5 vs #17 | `+12` |
 | 📈 Underrated | **WSH** | #14 vs #26 | `+12` |
+| 📈 Underrated | **UTA** | #5 vs #14 | `+9` |
 | 📉 Overrated | N.J | #28 vs #5 | `-23` |
 | 📉 Overrated | NSH | #21 vs #10 | `-11` |
 | 📉 Overrated | CHI | #31 vs #21 | `-10` |
@@ -74,7 +76,7 @@
 | #2 • | **COL** | 65.0% | 53.7% | +0.11 | #7 |
 | #3 • | **MIN** | 62.1% | 52.7% | +0.24 | #2 |
 | #4 • | **OTT** | 61.5% | 54.8% | +0.04 | #4 |
-| #5 • | **UTA** | 59.7% | 54.7% | -0.36 | #17 |
+| #5 • | **UTA** | 59.7% | 54.7% | -0.36 | #14 |
 | #6 • | **VGK** | 58.6% | 52.0% | -0.04 | #6 |
 | #7 • | **T.B** | 57.5% | 52.3% | +0.28 | #8 |
 | #8 • | **FLA** | 56.5% | 49.2% | +0.10 | #12 |
@@ -85,11 +87,11 @@
 | #13 • | **DAL** | 53.8% | 49.4% | +0.23 | #9 |
 | #14 • | **WSH** | 53.8% | 51.8% | -0.14 | #26 |
 | #15 • | **MTL** | 51.3% | 49.3% | +0.23 | #13 |
-| #16 • | **WPG** | 50.5% | 49.1% | +0.06 | #14 |
+| #16 • | **WPG** | 50.5% | 49.1% | +0.06 | #15 |
 | #17 • | **PIT** | 50.1% | 51.4% | -0.06 | #31 |
-| #18 • | **NYI** | 49.8% | 49.7% | +0.43 | #15 |
+| #18 • | **NYI** | 49.8% | 49.7% | +0.43 | #16 |
 | #19 • | **DET** | 49.2% | 48.7% | +0.19 | #28 |
-| #20 • | **STL** | 48.6% | 49.1% | +0.06 | #16 |
+| #20 • | **STL** | 48.6% | 49.1% | +0.06 | #17 |
 | #21 • | **NSH** | 47.7% | 48.1% | +0.25 | #10 |
 | #22 • | **ANA** | 46.3% | 48.1% | -0.28 | #25 |
 | #23 • | **CBJ** | 45.9% | 49.4% | +0.06 | #30 |
@@ -105,25 +107,29 @@
 
 </details>
 
-## 📝 Yesterday Results (2026-11-29 · 1-1)
+## 📝 Yesterday Results (2026-11-30 · 4-2)
 
 | Final | Pick | Prob | Result |
 | :--- | :---: | :---: | :---: |
-| VAN 3-BOS 4 | **BOS** | 75.2% | ✅ WIN |
-| MIN 2-CHI 3 | **MIN** | 74.1% | ❌ LOSS |
+| MTL 0-UTA 1 | **UTA** 🐶 | 61.6% | ✅ WIN |
+| CHI 3-WPG 2 | **WPG** | 74.7% | ❌ LOSS |
+| PHI 2-TOR 3 | **TOR** | 50.3% | ✅ WIN |
+| CBJ 5-PIT 3 | **PIT** 🐶 | 60.4% | ❌ LOSS |
+| CAR 5-NYR 0 | **CAR** | 64.2% | ✅ WIN |
+| OTT 3-NSH 2 | **OTT** | 60.1% | ✅ WIN |
 
 <details>
 <summary>📅 View v2 Monthly & Team Splits</summary>
 
 | Month | Record | Win % | Brier |
 | :--- | :---: | :---: | :---: |
-| 2026-11 | 37-34 | 52.1% | `0.25330` |
+| 2026-11 | 41-36 | 53.2% | `0.25439` |
 
 | Group | Team | Record | Win % |
 | :--- | :---: | :---: | :---: |
-| 🟢 Best | **CAR** | 4-0 | 100.0% |
+| 🟢 Best | **CAR** | 5-0 | 100.0% |
 | 🟢 Best | **COL** | 3-0 | 100.0% |
-| 🟢 Best | **OTT** | 3-1 | 75.0% |
+| 🟢 Best | **OTT** | 4-1 | 80.0% |
 | 🔴 Cold | ANA | 1-3 | 25.0% |
 | 🔴 Cold | MIN | 1-3 | 25.0% |
 | 🔴 Cold | DAL | 1-2 | 33.3% |
@@ -131,10 +137,16 @@
 </details>
 
 <details>
-<summary>📜 View Full v2 Season Log (71 Games)</summary>
+<summary>📜 View Full v2 Season Log (77 Games)</summary>
 
 | Date | Final | Pick | Result |
 | :--- | :--- | :---: | :---: |
+| 2026-11-30 | MTL 0-UTA 1 | UTA 🐶 (61.6%) | ✅ WIN |
+| 2026-11-30 | CHI 3-WPG 2 | WPG (74.7%) | ❌ LOSS |
+| 2026-11-30 | PHI 2-TOR 3 | TOR (50.3%) | ✅ WIN |
+| 2026-11-30 | CBJ 5-PIT 3 | PIT 🐶 (60.4%) | ❌ LOSS |
+| 2026-11-30 | CAR 5-NYR 0 | CAR (64.2%) | ✅ WIN |
+| 2026-11-30 | OTT 3-NSH 2 | OTT (60.1%) | ✅ WIN |
 | 2026-11-29 | VAN 3-BOS 4 | BOS (75.2%) | ✅ WIN |
 | 2026-11-29 | MIN 2-CHI 3 | MIN (74.1%) | ❌ LOSS |
 | 2026-11-28 | EDM 3-SEA 2 | EDM (59.4%) | ✅ WIN |
