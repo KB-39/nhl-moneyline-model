@@ -1,6 +1,6 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-12-02 9:16 AM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-12-02 11:41 AM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-12-02)
 
@@ -9,8 +9,8 @@
 | Game (CT) | Pick | Prob (Fair) | Goalies |
 | :--- | :---: | :---: | :--- |
 | WPG@UTA (8:30p) | 🟢 **UTA** | **61.4%** (`-159`) | Daws 🚨.898 @ Vejmelka .874 |
-| PIT@STL (7:00p) | 🪙 **STL** | **52.0%** (`-108`) | Silovs .874 @ Hofer .919 |
-| T.B@MTL (6:30p) | 🪙 **T.B** ✈️ | **51.7%** (`-107`) | Vasilevskiy .899 @ Fowler .913 |
+| PIT@STL (7:00p) | 🪙 **STL** | **52.0%** (`-108`) | Silovs .874 @ Hofer .919⏳ |
+| T.B@MTL (6:30p) | 🪙 **T.B** ✈️ | **51.7%** (`-107`) | Vasilevskiy .899 @ Fowler .913✅ |
 
 *Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road*
 
