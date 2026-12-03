@@ -1,41 +1,41 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-12-03 10:10 AM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-12-03 1:53 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-12-03)
 
-⭐ **Top Pick:** **CAR** (79.8%, `-396`) over CBJ — 📊 5v5 +9.2% · 🧤 GSAx +0.20 · 🎯 Finish +0.29
+⭐ **Top Pick:** **CAR** (79.8%, `-396`) over CBJ — 🎯 Opp Backup in Net · 📊 5v5 +9.2% · 🧤 GSAx +0.20 · 🎯 Finish +0.29
 🐶 **Top Underdog:** **OTT** (72.5%, `-263`) over N.J — 🐶 #5 vs #4 · 📊 5v5 +6.4% · 🧤 GSAx +0.32
 
 | Game (CT) | Pick | Prob (Fair) | Goalies |
 | :--- | :---: | :---: | :--- |
-| CBJ@CAR (6:00p) | 🔥 **CAR** | **79.8%** (`-396`) | Talbot .906 @ Kochetkov .911⏳ |
-| N.J@OTT (6:00p) | 🔥 **OTT** 🐶 | **72.5%** (`-263`) | Hellebuyck .907 @ Ullmark .932 |
-| MIN@L.A (9:00p) | 🔥 **MIN** ✈️ | **69.2%** (`-225`) | Wallstedt .916 @ Kuemper .891 |
-| CHI@NSH (7:00p) | 🔥 **NSH** | **66.8%** (`-201`) | Knight .896 @ Saros .914 |
-| S.J@NYR (6:00p) | 🟢 **NYR** | **64.4%** (`-181`) | Nedeljkovic .883 @ Garand .906✅ |
-| COL@DET (6:00p) | 🟢 **COL** ✈️ | **64.0%** (`-178`) | Blackwood .906 @ Tarasov 🚨.927⏳ |
-| FLA@TOR (6:00p) | 🟢 **FLA** ✈️ | **63.2%** (`-172`) | Markstrom .895 @ Bobrovsky .879✅ |
-| BUF@CGY (7:00p) | 🟢 **BUF** ✈️ | **61.2%** (`-158`) | Lyon 🚨.897 @ Cooley 🚨.911 |
-| DAL@SEA (9:00p) | 🟢 **DAL** ✈️ | **60.6%** (`-154`) | Oettinger .909 @ Daccord 🚨.885 |
-| UTA@VGK (9:00p) | 🟡 **VGK** | **59.4%** (`-146`) | Cossa 🚨.871 @ Hill 🚨.900 |
-| WSH@EDM (7:00p) | 🪙 **EDM** | **52.3%** (`-110`) | Thompson .885 @ Levi .894 |
-| NYI@PHI (6:30p) | 🪙 **PHI** 🐶 | **51.5%** (`-106`) | Varlamov 🚨.893 @ Woll 🚨.889✅ |
+| CBJ@CAR (6:00p) | 🔥 **CAR** | **79.8%** (`-396`) | Greaves 🚨.877✅ @ Kochetkov .911⏳ |
+| N.J@OTT (6:00p) | 🔥 **OTT** 🐶 | **72.5%** (`-263`) | Hellebuyck .907⏳ @ Ullmark .932✅ |
+| MIN@L.A (9:00p) | 🔥 **MIN** ✈️ | **69.2%** (`-225`) | Wallstedt .916✅ @ Kuemper .891 |
+| CHI@NSH (7:00p) | 🔥 **NSH** | **66.8%** (`-201`) | Knight .896✅ @ Saros .914✅ |
+| S.J@NYR (6:00p) | 🟢 **NYR** | **64.4%** (`-181`) | Nedeljkovic .883✅ @ Garand .906✅ |
+| COL@DET (6:00p) | 🟢 **COL** ✈️ | **64.0%** (`-178`) | Wedgewood 🚨.885✅ @ Tarasov 🚨.927✅ |
+| FLA@TOR (6:00p) | 🟢 **FLA** ✈️ | **63.2%** (`-172`) | Markstrom .895✅ @ Bobrovsky .879✅ |
+| BUF@CGY (7:00p) | 🟢 **BUF** ✈️ | **61.2%** (`-158`) | Luukkonen .878⏳ @ Wolf .884✅ |
+| DAL@SEA (9:00p) | 🟢 **DAL** ✈️ | **60.6%** (`-154`) | Oettinger .909 @ Kokko 🚨⏳ |
+| UTA@VGK (9:00p) | 🟡 **VGK** | **59.4%** (`-146`) | Cossa 🚨.871 @ Hill 🚨.900✅ |
+| WSH@EDM (7:00p) | 🪙 **EDM** | **52.3%** (`-110`) | Thompson .885✅ @ Levi .894✅ |
+| NYI@PHI (6:30p) | 🪙 **PHI** 🐶 | **51.5%** (`-106`) | Sorokin .913✅ @ Woll 🚨.889✅ |
 
 *Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road*
 
 ### 🔍 Key Drivers & Alerts
-- **CAR** (CBJ@CAR): 📊 5v5 +9.2% · 🧤 GSAx +0.20 · 🎯 Finish +0.29
+- **CAR** (CBJ@CAR): 🎯 Opp Backup in Net · 📊 5v5 +9.2% · 🧤 GSAx +0.20 · 🎯 Finish +0.29
 - **OTT** (N.J@OTT): 🐶 #5 vs #4 · 📊 5v5 +6.4% · 🧤 GSAx +0.32
 - **MIN** (MIN@L.A): 📊 5v5 +6.4% · 🧤 GSAx +0.28 · 🎯 Finish +0.21
 - **NSH** (CHI@NSH): 📊 5v5 +4.6% · 🧤 GSAx +0.25
 - **NYR** (S.J@NYR): 📊 5v5 +1.8% · 🧤 GSAx +0.54
-- **COL** (COL@DET): 🎯 Opp Backup in Net · 📊 5v5 +5.4% · 🎯 Finish +0.44
+- **COL** (COL@DET): 🥅 Both Backups · 📊 5v5 +5.4% · 🎯 Finish +0.44
 - **FLA** (FLA@TOR): 📊 5v5 +3.4%
-- **BUF** (BUF@CGY): 🥅 Both Backups · 📊 5v5 +3.8% · 🎯 Finish +0.29
+- **BUF** (BUF@CGY): 📊 5v5 +3.8% · 🎯 Finish +0.29
 - **DAL** (DAL@SEA): 🎯 Opp Backup in Net · 📊 5v5 +4.1% · 🧤 GSAx +0.20
 - **VGK** (UTA@VGK): 🥅 Both Backups · 🧤 GSAx +0.27 · 🔋 Rest Edge
-- **PHI** (NYI@PHI): 🥅 Both Backups · 🐶 #26 vs #16
+- **PHI** (NYI@PHI): 🚨 Pick Backup in Net · 🐶 #26 vs #16
 
 ## 📊 v2 Live Forward Record
 
