@@ -1,5 +1,5 @@
 {
-  "current_date": "2026-12-03",
+  "current_date": "2026-12-04",
   "current": {
     "CAR": 1,
     "COL": 2,
@@ -53,8 +53,8 @@
     "PIT": 16,
     "WPG": 17,
     "DET": 18,
-    "STL": 19,
-    "NYI": 20,
+    "NYI": 19,
+    "STL": 20,
     "NSH": 21,
     "ANA": 22,
     "CBJ": 23,
