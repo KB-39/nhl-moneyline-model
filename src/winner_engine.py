@@ -114,9 +114,6 @@ def format_start_ct(raw_utc):
     except Exception:
         return "-"
 
-# ==========================================
-# LAYER 1: LIVE ESPN MONEYLINE ODDS
-# ==========================================
 def _parse_american_odds(val):
     if val is None or (isinstance(val, float) and pd.isna(val)): return None
     s = str(val).strip().upper()
@@ -201,9 +198,6 @@ def fetch_espn_odds(today_str):
         print(f"WARNING: ESPN Odds fetch failed ({e}). Proceeding without live market odds.")
     return odds_map
 
-# ==========================================
-# LAYER 3: STAR-ONLY SKATER INJURIES (NET xGD)
-# ==========================================
 def fetch_star_skaters(today_date_obj):
     season_year = today_date_obj.year if today_date_obj.month >= 9 else today_date_obj.year - 1
     url = f"https://moneypuck.com/moneypuck/playerData/seasonSummary/{season_year}/regular/skaters.csv"
@@ -287,9 +281,6 @@ def fetch_espn_injuries(star_skaters):
         print(f"WARNING: ESPN Injuries fetch failed ({e}). Proceeding without injury tags.")
     return team_injuries
 
-# ==========================================
-# GOALIES, REST & STANDINGS
-# ==========================================
 def fetch_yesterday_b2b_teams(today_date_obj):
     yest_str = (today_date_obj - timedelta(days=1)).strftime("%Y-%m-%d")
     url = f"https://api-web.nhle.com/v1/schedule/{yest_str}"
@@ -449,7 +440,6 @@ def build_compact_notes(p, include_goalies=True):
         if in_net != 'TBD @ TBD':
             parts.append(f"🥅 `{in_net}`")
 
-    # Grouped Star Injuries
     pick_inj_str = format_inj_names(p.get('pick_injuries', []))
     opp_inj_str = format_inj_names(p.get('opp_injuries', []))
     inj_bits = []
@@ -460,7 +450,6 @@ def build_compact_notes(p, include_goalies=True):
     if inj_bits:
         parts.append("🚑 " + " | ".join(inj_bits))
 
-    # Backup Warning
     if pick_is_bu == 1 and opp_is_bu == 1:
         parts.append("🚨 Both Backups")
     elif pick_is_bu == 1:
@@ -468,12 +457,10 @@ def build_compact_notes(p, include_goalies=True):
     elif opp_is_bu == 1:
         parts.append(f"🎯 {opp} Backup")
 
-    # Market Divergence
     edge_val = p.get('edge_vs_mkt')
     if edge_val is not None and abs(edge_val) >= 0.10:
         parts.append(f"⚠️ Mkt Gap {edge_val:+.1%}")
 
-    # Rest & Key Edge
     if opp_b2b == 1 and pick_b2b == 0:
         parts.append("🔋 Rest")
     elif pick_b2b == 1 and opp_b2b == 1:
@@ -752,7 +739,6 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         print(f"No NHL games scheduled for {today_str}.")
         return [], power_rows
 
-    # Preserve earlier pregame ESPN odds if manually re-run after puck drop
     prev_odds_map = {}
     if os.path.exists(PREDS_PATH):
         try:
@@ -874,7 +860,7 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
     lines = [
         "# 🏒 NHL Predictor (v2)",
         "",
-        f"**Updated:** {now_ct_str} · *Decayed (`HL=35`) + Goalies, Injuries & ESPN Odds*",
+        f"**Updated:** {now_ct_str} · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*",
         "",
         f"## 🎯 Today's Slate ({today_str})",
         ""
@@ -929,7 +915,7 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         df_v2 = pd.DataFrame()
         df_v1 = pd.DataFrame()
 
-    # SECTION 2: CLEAN SCORECARD TABLE
+    # SECTION 2: CLEAN 3-COLUMN VERTICAL SCORECARD
     lines.extend(["", "## 📊 v2 Live Record", ""])
     if not df_v2.empty:
         total_g = len(df_v2)
@@ -984,12 +970,16 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         fl = len(favs) - fw
         f_acc = f"{fw/len(favs):.1%}" if not favs.empty else "-"
 
-        lines.append("| Metric | Record | Win % | Split | Record | Win % |")
-        lines.append("| :--- | :---: | :---: | :--- | :---: | :---: |")
-        lines.append(f"| **Overall** | **{wins}-{losses}** | **{acc:.1%}** | **👑 Favs** | {fw}-{fl} | {f_acc} |")
-        lines.append(f"| **{slate_label}** | {lw}-{ll_cnt} | {l_acc} | **🐶 Dogs** | {dw}-{dl} | {d_acc} |")
-        lines.append(f"| **Last 7D** | {w7}-{l7} | {acc7} | **🏠 Home** | {hw}-{hl} | {h_acc} |")
-        lines.append(f"| **60%+ Conf** | {hi_w}-{hi_l} | {hi_acc} | **✈️ Road** | {aw}-{al} | {a_acc} |")
+        lines.append("| Category | Record | Win % |")
+        lines.append("| :--- | :---: | :---: |")
+        lines.append(f"| **Overall (`v2`)** | **{wins}-{losses}** | **{acc:.1%}** |")
+        lines.append(f"| {slate_label} (`{last_slate_date}`) | {lw}-{ll_cnt} | {l_acc} |")
+        lines.append(f"| Last 7 Days | {w7}-{l7} | {acc7} |")
+        lines.append(f"| High Conf (`60%+`) | {hi_w}-{hi_l} | {hi_acc} |")
+        lines.append(f"| Better Standings (`👑`) | {fw}-{fl} | {f_acc} |")
+        lines.append(f"| Worse Standings (`🐶`) | {dw}-{dl} | {d_acc} |")
+        lines.append(f"| Home Picks (`🏠`) | {hw}-{hl} | {h_acc} |")
+        lines.append(f"| Road Picks (`✈️`) | {aw}-{al} | {a_acc} |")
         lines.extend(["", f"*Streak: {streak_str} · Brier: `{brier:.5f}` (`{brier_skill:+.1%}` vs 50/50)*"])
 
         # DRAWER 1: YESTERDAY RESULTS
@@ -1105,7 +1095,6 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         v1_w = int(df_v1['correct'].sum())
         v1_l = len(df_v1) - v1_w
         v1_acc = v1_w / len(df_v1)
-        v1_brier = float(df_v1['brier'].mean())
         lines.extend([
             "",
             "<details>",
@@ -1161,7 +1150,7 @@ def run():
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: v2 Live (Clean iPhone Collapsible UI + All-32 Injury Fix)\n"
+            f"# STATE\nPhase: v2 Live (3-Col Vertical Scorecard + Clean Drawers)\n"
             f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
