@@ -1,0 +1,28 @@
+name: v4 Step 2 Sequential EB Goalies
+on:
+  workflow_dispatch:
+jobs:
+  test_eb_goalies:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+      - name: Run Sequential EB Goalie Backtest
+        run: python src/v4_step2_goalie_eb.py
+      - name: Commit and Push
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add data/historical/v4_step2_goalie_report.txt || true
+          git add data/historical/goalie_k.json || true
+          git add docs/STATE.md || true
+          git commit -m "v4 Step 2: Sequential EB Goalie GSAx/60 & C tuning report" || echo "No changes to commit"
+          git push
