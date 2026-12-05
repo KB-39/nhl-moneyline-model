@@ -1,25 +1,25 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-12-04 7:20 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-12-04 9:43 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-12-04)
 
 ⭐ **Top Pick:** **STL** (74.0%, `-285`) over CHI — 🎯 Opp Star Out: Patrick Kane · 🎯 Opp Star Out: Connor Bedard · 🎯 Opp Star Out: Bowen Byram · 🎯 Opp Backup in Net · 📊 5v5 +5.9% · 🔋 Rest Edge
-🐶 **Top Underdog:** **ANA** (61.3%, `-159` · ESPN `-205 (64.5%)`) over SEA — 🎯 Opp Backup in Net · 🐶 #22 vs #20 · 📊 5v5 +2.2% · 🔋 Rest Edge
+🐶 **Top Underdog:** **ANA** (61.3%, `-159`) over SEA — 🎯 Opp Backup in Net · 🐶 #23 vs #20 · 📊 5v5 +2.2% · 🔋 Rest Edge
 
 | Game (CT) | Pick | Model (Fair) | ESPN (Mkt %) | Edge | Goalies |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| CHI@STL (7:00p) | 🔥 **STL** | **74.0%** (`-285`) | - | `-` | Commesso 🚨.912✅ @ Hofer .918✅ |
-| BUF@VAN (8:00p) | 🔥 **BUF** ✈️ | **65.5%** (`-189`) | -198 (63.7%) | `+1.8%` | Ellis 🚨.877⏳ @ Merilainen 🚨.884⏳ |
-| SEA@ANA (9:00p) | 🟢 **ANA** 🐶 | **61.3%** (`-159`) | -205 (64.5%) | `-3.1%` | Daccord 🚨.886⏳ @ Dostal .856✅ |
-| S.J@NYI (6:00p) | 🟡 **NYI** | **59.2%** (`-145`) | - | `-` | Askarov .888✅ @ Varlamov 🚨.893✅ |
+| CHI@STL (7:00p) | 🔥 **STL** | **74.0%** (`-285`) | - | `-` | Commesso 🚨.918✅ @ Hofer .919✅ |
+| BUF@VAN (8:00p) | 🔥 **BUF** ✈️ | **65.5%** (`-189`) | - | `-` | Ellis 🚨.866✅ @ Merilainen 🚨.882✅ |
+| SEA@ANA (9:00p) | 🟢 **ANA** 🐶 | **61.3%** (`-159`) | - | `-` | Daccord 🚨.886✅ @ Dostal .856✅ |
+| S.J@NYI (6:00p) | 🟡 **NYI** | **59.2%** (`-145`) | - | `-` | Askarov .890✅ @ Varlamov 🚨.895✅ |
 
 *Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road · `🚑` Star Out*
 
 ### 🔍 Key Drivers & Alerts
 - **STL** (CHI@STL): 🎯 Opp Star Out: Patrick Kane · 🎯 Opp Star Out: Connor Bedard · 🎯 Opp Star Out: Bowen Byram · 🎯 Opp Backup in Net · 📊 5v5 +5.9% · 🔋 Rest Edge
-- **BUF** (BUF@VAN): 🚑 Star Out: Noah Ostlund · 🎯 Opp Star Out: Zeev Buium · 🎯 Opp Star Out: Filip Chytil · 🎯 Opp Star Out: Elias Pettersson · 🥅 Both Backups · 📊 5v5 +8.2% · 🧤 GSAx +0.50 · 🎯 Finish +0.27 · ⚠️ Pick B2B
-- **ANA** (SEA@ANA): 🎯 Opp Backup in Net · 🐶 #22 vs #20 · 📊 5v5 +2.2% · 🔋 Rest Edge
+- **BUF** (BUF@VAN): 🚑 Star Out: Mattias Samuelsson · 🚑 Star Out: Noah Ostlund · 🎯 Opp Star Out: Zeev Buium · 🎯 Opp Star Out: Filip Chytil · 🎯 Opp Star Out: Elias Pettersson · 🥅 Both Backups · 📊 5v5 +8.2% · 🧤 GSAx +0.50 · 🎯 Finish +0.27 · ⚠️ Pick B2B
+- **ANA** (SEA@ANA): 🎯 Opp Backup in Net · 🐶 #23 vs #20 · 📊 5v5 +2.2% · 🔋 Rest Edge
 - **NYI** (S.J@NYI): 🚨 Pick Backup in Net · 🧤 GSAx +0.79 · 😴 Both B2B
 
 ## 📊 v2 Live Forward Record
@@ -47,7 +47,7 @@
 | #28 • | N.J | 41.7% | 48.5% | #4 |
 | #29 • | L.A | 40.5% | 46.5% | #28 |
 | #30 • | CGY | 39.4% | 46.8% | #24 |
-| #31 • | CHI | 33.1% | 43.0% | #23 |
+| #31 • | CHI | 33.1% | 43.0% | #26 |
 | #32 • | VAN | 30.8% | 41.4% | #32 |
 
 ### 🔍 Standings Discrepancy Watchlist
@@ -55,8 +55,8 @@
 | Signal | Team | Model vs NHL | Gap |
 | :--- | :---: | :---: | :---: |
 | 📈 Underrated | **PIT** | #16 vs #31 | `+15` |
+| 📈 Underrated | **WSH** | #13 vs #22 | `+9` |
 | 📈 Underrated | **DET** | #21 vs #30 | `+9` |
-| 📈 Underrated | **WSH** | #13 vs #21 | `+8` |
 | 📉 Overrated | N.J | #28 vs #4 | `-24` |
 | 📉 Overrated | EDM | #11 vs #3 | `-8` |
 | 📉 Overrated | NSH | #18 vs #10 | `-8` |
@@ -75,28 +75,28 @@
 | #7 ▼-2 | **UTA** | 57.7% | 53.9% | -0.33 | #12 |
 | #8 • | **T.B** | 57.5% | 52.3% | +0.28 | #9 |
 | #9 • | **DAL** | 55.7% | 50.3% | +0.16 | #11 |
-| #10 ▲+3 | **NYR** | 55.3% | 51.1% | +0.16 | #17 |
+| #10 ▲+3 | **NYR** | 55.3% | 51.1% | +0.16 | #18 |
 | #11 ▼-1 | **EDM** | 55.3% | 49.3% | +0.03 | #3 |
 | #12 • | **BUF** | 54.7% | 49.6% | +0.16 | #19 |
-| #13 ▼-2 | **WSH** | 54.3% | 52.1% | -0.06 | #21 |
+| #13 ▼-2 | **WSH** | 54.3% | 52.1% | -0.06 | #22 |
 | #14 • | **BOS** | 53.2% | 50.1% | +0.27 | #13 |
-| #15 • | **MTL** | 51.4% | 49.5% | +0.29 | #15 |
+| #15 • | **MTL** | 51.4% | 49.5% | +0.29 | #16 |
 | #16 • | **PIT** | 51.1% | 51.8% | -0.11 | #31 |
-| #17 • | **WPG** | 50.8% | 49.3% | +0.03 | #16 |
+| #17 • | **WPG** | 50.8% | 49.3% | +0.03 | #17 |
 | #18 ▲+3 | **NSH** | 50.1% | 48.5% | +0.24 | #10 |
-| #19 • | **NYI** | 48.2% | 49.2% | +0.40 | #14 |
-| #20 • | **STL** | 47.8% | 49.0% | +0.04 | #18 |
+| #19 • | **NYI** | 48.2% | 49.2% | +0.40 | #15 |
+| #20 • | **STL** | 47.8% | 49.0% | +0.04 | #14 |
 | #21 ▼-3 | **DET** | 47.5% | 48.3% | +0.16 | #30 |
 | #22 ▲+1 | **CBJ** | 46.0% | 49.1% | +0.18 | #29 |
-| #23 ▼-1 | **ANA** | 45.6% | 47.9% | -0.32 | #22 |
-| #24 • | **PHI** | 45.5% | 47.5% | -0.12 | #26 |
-| #25 • | **S.J** | 43.6% | 49.1% | -0.39 | #27 |
+| #23 ▼-1 | **ANA** | 45.6% | 47.9% | -0.32 | #23 |
+| #24 • | **PHI** | 45.5% | 47.5% | -0.12 | #27 |
+| #25 • | **S.J** | 43.6% | 49.1% | -0.39 | #21 |
 | #26 • | **TOR** | 43.2% | 46.4% | -0.04 | #25 |
 | #27 • | **SEA** | 42.5% | 45.7% | +0.03 | #20 |
 | #28 • | **N.J** | 41.7% | 48.5% | -0.29 | #4 |
 | #29 • | **L.A** | 40.5% | 46.5% | -0.08 | #28 |
 | #30 • | **CGY** | 39.4% | 46.8% | +0.18 | #24 |
-| #31 • | **CHI** | 33.1% | 43.0% | -0.08 | #23 |
+| #31 • | **CHI** | 33.1% | 43.0% | -0.08 | #26 |
 | #32 • | **VAN** | 30.8% | 41.4% | -0.34 | #32 |
 
 </details>
