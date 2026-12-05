@@ -33,6 +33,21 @@ ESPN_TO_MP = {
     "WIN": "WPG", "CAL": "CGY", "CLB": "CBJ"
 }
 
+DISPLAY_NAME_TO_MP = {
+    "anaheim ducks": "ANA", "boston bruins": "BOS", "buffalo sabres": "BUF",
+    "carolina hurricanes": "CAR", "columbus blue jackets": "CBJ", "calgary flames": "CGY",
+    "chicago blackhawks": "CHI", "colorado avalanche": "COL", "dallas stars": "DAL",
+    "detroit red wings": "DET", "edmonton oilers": "EDM", "florida panthers": "FLA",
+    "los angeles kings": "L.A", "minnesota wild": "MIN", "montreal canadiens": "MTL",
+    "new jersey devils": "N.J", "nashville predators": "NSH", "new york islanders": "NYI",
+    "new york rangers": "NYR", "ottawa senators": "OTT", "philadelphia flyers": "PHI",
+    "pittsburgh penguins": "PIT", "san jose sharks": "S.J", "seattle kraken": "SEA",
+    "st. louis blues": "STL", "st louis blues": "STL", "tampa bay lightning": "T.B",
+    "toronto maple leafs": "TOR", "utah hockey club": "UTA", "utah mammoth": "UTA",
+    "vancouver canucks": "VAN", "vegas golden knights": "VGK", "washington capitals": "WSH",
+    "winnipeg jets": "WPG"
+}
+
 TIER_BADGES = {
     "65%+": "🔥 65%+",
     "60-65%": "🟢 60-65%",
@@ -94,6 +109,7 @@ def format_start_ct(raw_utc):
         dt_utc = datetime.strptime(raw_utc, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=pytz.utc)
         dt_ct = dt_utc.astimezone(pytz.timezone("US/Central"))
         s = dt_ct.strftime("%I:%M%p").lstrip("0").lower()
+        s = s.replace(":00", "")
         return s.replace("am", "a").replace("pm", "p")
     except Exception:
         return "-"
@@ -171,7 +187,7 @@ def fetch_espn_odds(today_str):
                     p_sum = pa_med + ph_med
                     h_fair = ph_med / p_sum if p_sum > 0 else 0.5
                     a_fair = pa_med / p_sum if p_sum > 0 else 0.5
-                    
+
                     ho_med = float(np.median(home_mls))
                     ao_med = float(np.median(away_mls))
 
@@ -198,25 +214,23 @@ def fetch_star_skaters(today_date_obj):
             df_s = pd.read_csv(io.StringIO(r.text))
             df_s = df_s[df_s['situation'] == 'all'].copy()
             df_s['mins_pg'] = (df_s['icetime'] / 60.0) / df_s['games_played'].clip(lower=1)
-            
-            # Filter strictly to stars: TOI >= 17.5 mins and GP >= 3
+
             star_df = df_s[(df_s['mins_pg'] >= 17.5) & (df_s['games_played'] >= 3)].copy()
-            
+
             for _, row in star_df.iterrows():
                 tm_raw = str(row['team'])
                 tm_mp = NHL_TO_MP.get(tm_raw, tm_raw)
                 norm_n = normalize_name(row['name'])
-                
+
                 on_hrs = float(row['icetime']) / 3600.0
                 off_hrs = max(0.1, (float(row['games_played']) * 1.0) - on_hrs)
                 on_diff = float(row['OnIce_F_xGoals']) - float(row['OnIce_A_xGoals'])
                 off_diff = float(row['OffIce_F_xGoals']) - float(row['OffIce_A_xGoals'])
-                
+
                 on_off_xgd60 = (on_diff / max(on_hrs, 0.1)) - (off_diff / off_hrs)
                 imp_game = on_off_xgd60 * (float(row['mins_pg']) / 60.0)
-                # Shrunk / dampened net goal differential per game
                 net_xgd = float(np.clip(imp_game, -0.60, 0.60))
-                
+
                 stars.setdefault(tm_mp, {})[norm_n] = {
                     "display_name": row['name'],
                     "pos": str(row['position']),
@@ -234,45 +248,36 @@ def fetch_espn_injuries(star_skaters):
         r = requests.get(url, headers={"User-Agent": BROWSER_HEADERS["User-Agent"]}, timeout=15)
         if r.status_code == 200:
             for t_item in r.json().get("injuries", []):
-                t_name = t_item.get("displayName", "")
-                inj_list = t_item.get("injuries", [])
-                
-                # Find matching MoneyPuck team
-                matched_tm = None
-                for mp_t in NHL_TO_MP.values():
-                    if mp_t.lower() in t_name.lower():
-                        matched_tm = mp_t
-                        break
+                t_norm = normalize_name(t_item.get("displayName", ""))
+                matched_tm = DISPLAY_NAME_TO_MP.get(t_norm)
                 if not matched_tm:
-                    for espn_k, mp_v in ESPN_TO_MP.items():
-                        if espn_k.lower() in t_name.lower():
+                    for full_k, mp_v in DISPLAY_NAME_TO_MP.items():
+                        if full_k in t_norm:
                             matched_tm = mp_v
                             break
-
                 if not matched_tm:
                     continue
 
                 tm_stars = star_skaters.get(matched_tm, {})
-                for inj in inj_list:
+                seen_names = set()
+                for inj in t_item.get("injuries", []):
                     st = str(inj.get("status", "")).lower()
-                    # Filter strictly to confirmed absences
                     if st in ["out", "injured reserve", "suspension"]:
                         ath = inj.get("athlete", {})
                         p_name = ath.get("displayName") or ath.get("shortName")
                         norm_p = normalize_name(p_name)
-                        
-                        # Match to star skater
+
                         matched_star = tm_stars.get(norm_p)
                         if not matched_star:
-                            # Try last name lookup
                             parts = norm_p.split()
                             if parts:
                                 for sn, sdata in tm_stars.items():
                                     if sn.endswith(parts[-1]):
                                         matched_star = sdata
                                         break
-                        
-                        if matched_star:
+
+                        if matched_star and matched_star['display_name'] not in seen_names:
+                            seen_names.add(matched_star['display_name'])
                             team_injuries.setdefault(matched_tm, []).append({
                                 "name": matched_star['display_name'],
                                 "pos": matched_star['pos'],
@@ -415,65 +420,75 @@ def fetch_standings(today_str):
         print(f"WARNING: Standings fetch failed ({e}). Continuing without underdog tags.")
     return standings
 
-def build_drivers(p):
-    pick_is_home = (p['predicted_winner'] == p['home'])
+def format_inj_names(inj_list):
+    if not inj_list:
+        return ""
+    lasts = []
+    for item in inj_list:
+        parts = str(item.get("name", "")).strip().split()
+        lasts.append(parts[-1] if parts else str(item.get("name", "")))
+    return ", ".join(lasts)
+
+def build_compact_notes(p, include_goalies=True):
+    pick = p['predicted_winner']
+    pick_is_home = (pick == p['home'])
+    opp = p['away'] if pick_is_home else p['home']
+
     pick_xg = p['home_xg_ratio'] if pick_is_home else p['away_xg_ratio']
     opp_xg = p['away_xg_ratio'] if pick_is_home else p['home_xg_ratio']
     pick_gs = p['home_gsax'] if pick_is_home else p['away_gsax']
     opp_gs = p['away_gsax'] if pick_is_home else p['home_gsax']
-    pick_fin = p.get('home_fin', 0.0) if pick_is_home else p.get('away_fin', 0.0)
-    opp_fin = p.get('away_fin', 0.0) if pick_is_home else p.get('home_fin', 0.0)
     pick_b2b = p['home_b2b'] if pick_is_home else p['away_b2b']
     opp_b2b = p['away_b2b'] if pick_is_home else p['home_b2b']
-
     pick_is_bu = p.get('home_is_backup', 0) if pick_is_home else p.get('away_is_backup', 0)
     opp_is_bu = p.get('away_is_backup', 0) if pick_is_home else p.get('home_is_backup', 0)
 
-    tags = []
-    # Star Skater Injury Alerts
-    pick_inj = p.get('pick_injuries', [])
-    opp_inj = p.get('opp_injuries', [])
-    for inj in pick_inj:
-        tags.append(f"🚑 Star Out: {inj['name']}")
-    for inj in opp_inj:
-        tags.append(f"🎯 Opp Star Out: {inj['name']}")
+    parts = []
+    if include_goalies:
+        in_net = p.get('in_net', 'TBD @ TBD')
+        if in_net != 'TBD @ TBD':
+            parts.append(f"🥅 `{in_net}`")
 
-    # Goalie Alerts
+    # Grouped Star Injuries
+    pick_inj_str = format_inj_names(p.get('pick_injuries', []))
+    opp_inj_str = format_inj_names(p.get('opp_injuries', []))
+    inj_bits = []
+    if pick_inj_str:
+        inj_bits.append(f"{pick} Out: *{pick_inj_str}*")
+    if opp_inj_str:
+        inj_bits.append(f"{opp} Out: *{opp_inj_str}*")
+    if inj_bits:
+        parts.append("🚑 " + " | ".join(inj_bits))
+
+    # Backup Warning
     if pick_is_bu == 1 and opp_is_bu == 1:
-        tags.append("🥅 Both Backups")
+        parts.append("🚨 Both Backups")
     elif pick_is_bu == 1:
-        tags.append("🚨 Pick Backup in Net")
+        parts.append(f"🚨 {pick} Backup")
     elif opp_is_bu == 1:
-        tags.append("🎯 Opp Backup in Net")
+        parts.append(f"🎯 {opp} Backup")
 
-    # Market Divergence Blind-Spot Alert (10%+ gap between Model and ESPN)
+    # Market Divergence
     edge_val = p.get('edge_vs_mkt')
     if edge_val is not None and abs(edge_val) >= 0.10:
-        tags.append(f"⚠️ Mkt Divergence ({edge_val:+.1%})")
+        parts.append(f"⚠️ Mkt Gap {edge_val:+.1%}")
 
-    # Standings & Underlying Signals
-    if p.get('is_underdog') == 1:
-        pr = int(p.get('pick_rank', 0))
-        opr = int(p.get('opp_rank', 0))
-        if pr > 0 and opr > 0:
-            tags.append(f"🐶 #{pr} vs #{opr}")
-        else:
-            tags.append("🐶 Underdog")
-    if (pick_xg - opp_xg) >= 0.015:
-        tags.append(f"📊 5v5 +{(pick_xg - opp_xg):.1%}")
-    if (pick_gs - opp_gs) >= 0.15:
-        tags.append(f"🧤 GSAx +{(pick_gs - opp_gs):.2f}")
-    if (pick_fin - opp_fin) >= 0.20:
-        tags.append(f"🎯 Finish +{(pick_fin - opp_fin):.2f}")
+    # Rest & Key Edge
     if opp_b2b == 1 and pick_b2b == 0:
-        tags.append("🔋 Rest Edge")
+        parts.append("🔋 Rest")
     elif pick_b2b == 1 and opp_b2b == 1:
-        tags.append("😴 Both B2B")
+        parts.append("😴 Both B2B")
     elif pick_b2b == 1:
-        tags.append("⚠️ Pick B2B")
-    if not tags:
-        tags.append("🏠 Home Ice" if pick_is_home else "⚖️ Even")
-    return " · ".join(tags)
+        parts.append(f"⚠️ {pick} B2B")
+
+    if (pick_xg - opp_xg) >= 0.025:
+        parts.append(f"5v5 `+{(pick_xg - opp_xg):.1%}`")
+    if (pick_gs - opp_gs) >= 0.25:
+        parts.append(f"GSAx `+{(pick_gs - opp_gs):.2f}`")
+
+    if not parts:
+        parts.append("🏠 Home Ice" if pick_is_home else "⚖️ Even")
+    return " · ".join(parts)
 
 def settle_past_games(today_str):
     if not os.path.exists(PREDS_PATH): return 0
@@ -523,21 +538,14 @@ def settle_past_games(today_str):
             m_ver = str(row['model_version']) if ('model_version' in row and pd.notna(row['model_version'])) else "v1"
 
             new_rows.append({
-                "date": date_str,
-                "game_id": gid,
-                "away": row['away'],
-                "home": row['home'],
-                "away_score": aws,
-                "home_score": hs,
-                "home_win": home_win,
+                "date": date_str, "game_id": gid, "away": row['away'], "home": row['home'],
+                "away_score": aws, "home_score": hs, "home_win": home_win,
                 "home_win_prob": float(row['home_win_prob']),
                 "predicted_winner": row['predicted_winner'],
                 "winner_prob": float(row['winner_prob']),
                 "confidence_tier": row['confidence_tier'],
-                "is_underdog": is_dog,
-                "correct": correct,
-                "brier": round(brier, 5),
-                "model_version": m_ver
+                "is_underdog": is_dog, "correct": correct,
+                "brier": round(brier, 5), "model_version": m_ver
             })
 
     if new_rows:
@@ -744,6 +752,21 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         print(f"No NHL games scheduled for {today_str}.")
         return [], power_rows
 
+    # Preserve earlier pregame ESPN odds if manually re-run after puck drop
+    prev_odds_map = {}
+    if os.path.exists(PREDS_PATH):
+        try:
+            df_prev = pd.read_csv(PREDS_PATH)
+            for _, r in df_prev[df_prev['date'] == today_str].iterrows():
+                if 'espn_cell' in r and pd.notna(r['espn_cell']) and str(r['espn_cell']) != "-":
+                    prev_odds_map[int(r['game_id'])] = {
+                        "espn_cell": str(r['espn_cell']),
+                        "edge_cell": str(r.get('edge_cell', '-')),
+                        "edge_vs_mkt": float(r['edge_vs_mkt']) if pd.notna(r.get('edge_vs_mkt')) else None
+                    }
+        except Exception:
+            pass
+
     default_stats = {'xgf_adj': 0.5, 'gsax': 0.0, 'pp': 0.5, 'pk': 0.5, 'fin': 0.0, 'b2b': 0}
     new_preds = []
 
@@ -783,7 +806,6 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         pick_rank = pick_st['rank'] if pick_st else 0
         opp_rank = opp_st['rank'] if opp_st else 0
 
-        # Goalies
         g_info = dfo_goalies.get((away_mp, home_mp), {})
         in_net_display = g_info.get("display", "TBD @ TBD")
         away_g_display = g_info.get("away_display", "TBD")
@@ -791,58 +813,41 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         away_is_bu = g_info.get("away_is_backup", 0)
         home_is_bu = g_info.get("home_is_backup", 0)
 
-        # ESPN Odds & Market Edge
         mkt_info = espn_odds.get((away_mp, home_mp), {})
         if mkt_info:
             pick_is_home = (pred_winner == home_mp)
             pick_mkt_prob = mkt_info['home_mkt_prob'] if pick_is_home else mkt_info['away_mkt_prob']
             pick_espn_ml = mkt_info['home_ml'] if pick_is_home else mkt_info['away_ml']
             edge_vs_mkt = round(winner_prob - pick_mkt_prob, 4)
-            espn_cell = f"{pick_espn_ml} ({pick_mkt_prob:.1%})"
+            espn_cell = f"{pick_espn_ml} ({pick_mkt_prob:.0%})"
             edge_cell = f"{edge_vs_mkt:+.1%}"
+        elif gid in prev_odds_map:
+            espn_cell = prev_odds_map[gid]['espn_cell']
+            edge_cell = prev_odds_map[gid]['edge_cell']
+            edge_vs_mkt = prev_odds_map[gid]['edge_vs_mkt']
         else:
-            pick_espn_ml = None
-            pick_mkt_prob = None
             edge_vs_mkt = None
             espn_cell = "-"
             edge_cell = "-"
 
-        # Skater Injuries
         pick_inj = star_injuries.get(pred_winner, [])
         opp_inj = star_injuries.get(opp_team, [])
 
         new_preds.append({
-            "date": today_str,
-            "game_id": gid,
-            "start_ct": start_ct,
-            "away": away_mp,
-            "home": home_mp,
-            "away_xg_ratio": round(af['xgf_adj'], 4),
-            "home_xg_ratio": round(hf['xgf_adj'], 4),
-            "away_gsax": round(af['gsax'], 4),
-            "home_gsax": round(hf['gsax'], 4),
-            "away_fin": round(af['fin'], 4),
-            "home_fin": round(hf['fin'], 4),
-            "away_b2b": af['b2b'],
-            "home_b2b": hf['b2b'],
-            "home_win_prob": round(home_prob, 4),
-            "away_win_prob": round(away_prob, 4),
-            "predicted_winner": pred_winner,
-            "winner_prob": round(winner_prob, 4),
-            "confidence_tier": tier,
-            "is_underdog": is_underdog,
-            "pick_rank": pick_rank,
-            "opp_rank": opp_rank,
-            "in_net": in_net_display,
-            "away_goalie": away_g_display,
-            "home_goalie": home_g_display,
-            "away_is_backup": away_is_bu,
-            "home_is_backup": home_is_bu,
-            "espn_cell": espn_cell,
-            "edge_cell": edge_cell,
-            "edge_vs_mkt": edge_vs_mkt,
-            "pick_injuries": pick_inj,
-            "opp_injuries": opp_inj,
+            "date": today_str, "game_id": gid, "start_ct": start_ct,
+            "away": away_mp, "home": home_mp,
+            "away_xg_ratio": round(af['xgf_adj'], 4), "home_xg_ratio": round(hf['xgf_adj'], 4),
+            "away_gsax": round(af['gsax'], 4), "home_gsax": round(hf['gsax'], 4),
+            "away_fin": round(af['fin'], 4), "home_fin": round(hf['fin'], 4),
+            "away_b2b": af['b2b'], "home_b2b": hf['b2b'],
+            "home_win_prob": round(home_prob, 4), "away_win_prob": round(away_prob, 4),
+            "predicted_winner": pred_winner, "winner_prob": round(winner_prob, 4),
+            "confidence_tier": tier, "is_underdog": is_underdog,
+            "pick_rank": pick_rank, "opp_rank": opp_rank,
+            "in_net": in_net_display, "away_goalie": away_g_display, "home_goalie": home_g_display,
+            "away_is_backup": away_is_bu, "home_is_backup": home_is_bu,
+            "espn_cell": espn_cell, "edge_cell": edge_cell, "edge_vs_mkt": edge_vs_mkt,
+            "pick_injuries": pick_inj, "opp_injuries": opp_inj,
             "model_version": "v2"
         })
 
@@ -857,7 +862,6 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
     else:
         df_final = df_new
 
-    # Export cleanly without list objects in CSV
     df_export = df_final.copy()
     for col in ['pick_injuries', 'opp_injuries']:
         if col in df_export.columns:
@@ -868,9 +872,9 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
 
 def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_rows):
     lines = [
-        "# 🏒 NHL Game Winner Predictor (v2)",
+        "# 🏒 NHL Predictor (v2)",
         "",
-        f"**Updated:** {now_ct_str} | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B",
+        f"**Updated:** {now_ct_str} · *Decayed (`HL=35`) + Goalies, Injuries & ESPN Odds*",
         "",
         f"## 🎯 Today's Slate ({today_str})",
         ""
@@ -879,57 +883,39 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
     if todays_preds:
         sorted_preds = sorted(todays_preds, key=lambda x: x['winner_prob'], reverse=True)
         top_pick = sorted_preds[0]
-        top_opp = top_pick['away'] if top_pick['predicted_winner'] == top_pick['home'] else top_pick['home']
         top_fair = prob_to_fair_odds(top_pick['winner_prob'])
-        top_espn = f" · ESPN `{top_pick['espn_cell']}`" if top_pick.get('espn_cell') != "-" else ""
 
         if top_pick.get('is_underdog') == 1:
-            lines.append(f"⭐🐶 **Top Pick & Underdog:** **{top_pick['predicted_winner']}** ({top_pick['winner_prob']:.1%}, `{top_fair}`{top_espn}) over {top_opp} — {build_drivers(top_pick)}")
-            other_dogs = [p for p in sorted_preds if p.get('is_underdog') == 1 and p['game_id'] != top_pick['game_id']]
-            if other_dogs:
-                td = other_dogs[0]
-                td_opp = td['away'] if td['predicted_winner'] == td['home'] else td['home']
-                td_espn = f" · ESPN `{td['espn_cell']}`" if td.get('espn_cell') != "-" else ""
-                lines.append(f"🐶 **Next Underdog:** **{td['predicted_winner']}** ({td['winner_prob']:.1%}, `{prob_to_fair_odds(td['winner_prob'])}`{td_espn}) over {td_opp} — {build_drivers(td)}")
+            lines.append(f"⭐🐶 **Top Pick & Dog:** **{top_pick['predicted_winner']}** (`{top_pick['winner_prob']:.1%}` · Fair `{top_fair}`)")
         else:
-            lines.append(f"⭐ **Top Pick:** **{top_pick['predicted_winner']}** ({top_pick['winner_prob']:.1%}, `{top_fair}`{top_espn}) over {top_opp} — {build_drivers(top_pick)}")
+            lines.append(f"⭐ **Top Pick:** **{top_pick['predicted_winner']}** (`{top_pick['winner_prob']:.1%}` · Fair `{top_fair}`)")
             dogs_today = [p for p in sorted_preds if p.get('is_underdog') == 1]
             if dogs_today:
                 td = dogs_today[0]
-                td_opp = td['away'] if td['predicted_winner'] == td['home'] else td['home']
-                td_espn = f" · ESPN `{td['espn_cell']}`" if td.get('espn_cell') != "-" else ""
-                lines.append(f"🐶 **Top Underdog:** **{td['predicted_winner']}** ({td['winner_prob']:.1%}, `{prob_to_fair_odds(td['winner_prob'])}`{td_espn}) over {td_opp} — {build_drivers(td)}")
+                lines.append(f"🐶 **Top Dog:** **{td['predicted_winner']}** (`{td['winner_prob']:.1%}` · Fair `{prob_to_fair_odds(td['winner_prob'])}`)")
 
         lines.append("")
-        lines.append("| Game (CT) | Pick | Model (Fair) | ESPN (Mkt %) | Edge | Goalies |")
-        lines.append("| :--- | :---: | :---: | :---: | :---: | :--- |")
+        lines.append("| Game | Pick | Model | ESPN | Edge |")
+        lines.append("| :--- | :---: | :---: | :---: | :---: |")
         for p in sorted_preds:
             badge_icon = TIER_BADGES.get(p['confidence_tier'], "🪙").split()[0]
             road_tag = " ✈️" if p['predicted_winner'] == p['away'] else ""
             dog_tag = " 🐶" if p.get('is_underdog') == 1 else ""
             fair_line = prob_to_fair_odds(p['winner_prob'])
-            in_net = p.get('in_net', 'TBD @ TBD')
             espn_s = p.get('espn_cell', '-')
             edge_s = p.get('edge_cell', '-')
             lines.append(
-                f"| {p['away']}@{p['home']} ({p.get('start_ct', '-')}) | {badge_icon} **{p['predicted_winner']}**{dog_tag}{road_tag} | **{p['winner_prob']:.1%}** (`{fair_line}`) | {espn_s} | `{edge_s}` | {in_net} |"
+                f"| {p['away']}@{p['home']} {p.get('start_ct', '-')} | {badge_icon} **{p['predicted_winner']}**{dog_tag}{road_tag} | {p['winner_prob']:.1%} (`{fair_line}`) | {espn_s} | `{edge_s}` |"
             )
 
-        lines.extend(["", "*Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road · `🚑` Star Out*"])
-
-        note_bullets = []
+        lines.extend(["", "### 🥅 Goalies & Alerts"])
         for p in sorted_preds:
-            has_bu = (p.get('away_is_backup', 0) == 1 or p.get('home_is_backup', 0) == 1)
-            has_inj = (len(p.get('pick_injuries', [])) > 0 or len(p.get('opp_injuries', [])) > 0)
-            has_mkt_div = (p.get('edge_vs_mkt') is not None and abs(p.get('edge_vs_mkt', 0)) >= 0.10)
-            if p['winner_prob'] >= 0.55 or p.get('is_underdog') == 1 or has_bu or has_inj or has_mkt_div:
-                note_bullets.append(f"- **{p['predicted_winner']}** ({p['away']}@{p['home']}): {build_drivers(p)}")
-        if note_bullets:
-            lines.extend(["", "### 🔍 Key Drivers & Alerts", *note_bullets])
+            lines.append(f"- **{p['predicted_winner']}** *({p['away']}@{p['home']})* — {build_compact_notes(p)}")
+
+        lines.extend(["", "*Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*"])
     else:
         lines.append(f"*No NHL games scheduled for {today_str}.*")
 
-    # Historical settlement tables
     df_s = pd.read_csv(SETTLE_PATH) if os.path.exists(SETTLE_PATH) else pd.DataFrame()
     if not df_s.empty:
         if 'model_version' not in df_s.columns:
@@ -943,7 +929,8 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         df_v2 = pd.DataFrame()
         df_v1 = pd.DataFrame()
 
-    lines.extend(["", "## 📊 v2 Live Forward Record", ""])
+    # SECTION 2: CLEAN SCORECARD TABLE
+    lines.extend(["", "## 📊 v2 Live Record", ""])
     if not df_v2.empty:
         total_g = len(df_v2)
         wins = int(df_v2['correct'].sum())
@@ -965,100 +952,64 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         sub_last = df_v2[df_v2['date'].astype(str) == last_slate_date]
         lw = int(sub_last['correct'].sum())
         ll_cnt = len(sub_last) - lw
-        slate_label = "Yesterday" if last_slate_date == yesterday_str else f"Last Slate ({last_slate_date})"
+        l_acc = f"{lw/len(sub_last):.1%}" if len(sub_last) > 0 else "-"
+        slate_label = "Yesterday" if last_slate_date == yesterday_str else "Last Slate"
 
         cutoff_7d = (today_date_obj - timedelta(days=7)).strftime("%Y-%m-%d")
         sub_7d = df_v2[df_v2['date'] >= cutoff_7d]
         w7 = int(sub_7d['correct'].sum()) if not sub_7d.empty else 0
         l7 = len(sub_7d) - w7
+        acc7 = f"{w7/len(sub_7d):.1%}" if not sub_7d.empty else "-"
 
         hi = df_v2[df_v2['winner_prob'] >= 0.60]
         hi_w = int(hi['correct'].sum()) if not hi.empty else 0
         hi_l = len(hi) - hi_w
-        hi_pct = f" ({hi_w/len(hi):.1%})" if not hi.empty else ""
+        hi_acc = f"{hi_w/len(hi):.1%}" if not hi.empty else "-"
 
         home_picks = df_v2[df_v2['predicted_winner'] == df_v2['home']]
         away_picks = df_v2[df_v2['predicted_winner'] == df_v2['away']]
         hw = int(home_picks['correct'].sum()) if not home_picks.empty else 0
         hl = len(home_picks) - hw
+        h_acc = f"{hw/len(home_picks):.1%}" if not home_picks.empty else "-"
         aw = int(away_picks['correct'].sum()) if not away_picks.empty else 0
         al = len(away_picks) - aw
+        a_acc = f"{aw/len(away_picks):.1%}" if not away_picks.empty else "-"
 
         dogs = df_v2[df_v2['is_underdog'] == 1] if 'is_underdog' in df_v2.columns else pd.DataFrame()
         favs = df_v2[df_v2['is_underdog'] == 0] if 'is_underdog' in df_v2.columns else pd.DataFrame()
-        dog_str = f"{int(dogs['correct'].sum())}-{len(dogs)-int(dogs['correct'].sum())} ({dogs['correct'].mean():.1%})" if not dogs.empty else "0-0"
-        fav_str = f"{int(favs['correct'].sum())}-{len(favs)-int(favs['correct'].sum())} ({favs['correct'].mean():.1%})" if not favs.empty else "0-0"
+        dw = int(dogs['correct'].sum()) if not dogs.empty else 0
+        dl = len(dogs) - dw
+        d_acc = f"{dw/len(dogs):.1%}" if not dogs.empty else "-"
+        fw = int(favs['correct'].sum()) if not favs.empty else 0
+        fl = len(favs) - fw
+        f_acc = f"{fw/len(favs):.1%}" if not favs.empty else "-"
 
-        lines.append(f"**Overall:** `{wins}-{losses}` (**{acc:.2%}**) | **60%+:** `{hi_w}-{hi_l}`{hi_pct} | **{slate_label}:** `{lw}-{ll_cnt}` | **7-Day:** `{w7}-{l7}` | **Streak:** {streak_str}")
-        lines.append(f"**Brier:** `{brier:.5f}` (`{brier_skill:+.1%}` vs 50/50) | **🏠 Home:** `{hw}-{hl}` | **✈️ Road:** `{aw}-{al}` | **👑 Favs:** `{fav_str}` | **🐶 Dogs:** `{dog_str}`")
-        lines.append("")
-        lines.append("| Tier | Record | Actual % | Model Avg % | Calib |")
-        lines.append("| :--- | :---: | :---: | :---: | :---: |")
-        for tier in ["50-55%", "55-60%", "60-65%", "65%+"]:
-            label = TIER_BADGES[tier]
-            sub = df_v2[df_v2['confidence_tier'] == tier]
-            if len(sub) > 0:
-                tw = int(sub['correct'].sum())
-                tl = len(sub) - tw
-                actual = tw / len(sub)
-                exp_avg = float(sub['winner_prob'].mean())
-                diff = actual - exp_avg
-                lines.append(f"| {label} | {tw}-{tl} | {actual:.1%} | {exp_avg:.1%} | `{diff:+.1%}` |")
-            else:
-                lines.append(f"| {label} | 0-0 | - | - | - |")
-    else:
-        lines.append("*0-0 (v2 tracking starts cleanly with the next NHL slate; pre-upgrade v1 games are archived at the bottom).*")
+        lines.append("| Metric | Record | Win % | Split | Record | Win % |")
+        lines.append("| :--- | :---: | :---: | :--- | :---: | :---: |")
+        lines.append(f"| **Overall** | **{wins}-{losses}** | **{acc:.1%}** | **👑 Favs** | {fw}-{fl} | {f_acc} |")
+        lines.append(f"| **{slate_label}** | {lw}-{ll_cnt} | {l_acc} | **🐶 Dogs** | {dw}-{dl} | {d_acc} |")
+        lines.append(f"| **Last 7D** | {w7}-{l7} | {acc7} | **🏠 Home** | {hw}-{hl} | {h_acc} |")
+        lines.append(f"| **60%+ Conf** | {hi_w}-{hi_l} | {hi_acc} | **✈️ Road** | {aw}-{al} | {a_acc} |")
+        lines.extend(["", f"*Streak: {streak_str} · Brier: `{brier:.5f}` (`{brier_skill:+.1%}` vs 50/50)*"])
 
-    # Power Index & Watchlist
-    if power_rows:
-        lines.extend(["", "## 🏆 Model Power Index (v2)", ""])
-        lines.append("| Model | Team | Power % | Adj 5v5 | NHL |")
-        lines.append("| :---: | :---: | :---: | :---: | :---: |")
-        for r in power_rows[:5]:
-            rc = f"#{r['model_rank']} {r['move_str']}" if r['move_str'] != "-" else f"#{r['model_rank']}"
-            lines.append(f"| {rc} | **{r['team']}** | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['nhl_rank']} |")
-        lines.append("| ... | ... | ... | ... | ... |")
-        for r in power_rows[-5:]:
-            rc = f"#{r['model_rank']} {r['move_str']}" if r['move_str'] != "-" else f"#{r['model_rank']}"
-            lines.append(f"| {rc} | {r['team']} | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['nhl_rank']} |")
-
-        ranked_with_nhl = [r for r in power_rows if r['nhl_rank_num'] > 0]
-        if ranked_with_nhl:
-            underrated = sorted([r for r in ranked_with_nhl if r['rank_diff'] > 0], key=lambda x: x['rank_diff'], reverse=True)[:3]
-            overrated = sorted([r for r in ranked_with_nhl if r['rank_diff'] < 0], key=lambda x: x['rank_diff'])[:3]
-            if underrated or overrated:
-                lines.extend(["", "### 🔍 Standings Discrepancy Watchlist", ""])
-                lines.append("| Signal | Team | Model vs NHL | Gap |")
-                lines.append("| :--- | :---: | :---: | :---: |")
-                for r in underrated:
-                    lines.append(f"| 📈 Underrated | **{r['team']}** | #{r['model_rank']} vs {r['nhl_rank']} | `+{r['rank_diff']}` |")
-                for r in overrated:
-                    lines.append(f"| 📉 Overrated | {r['team']} | #{r['model_rank']} vs {r['nhl_rank']} | `{r['rank_diff']}` |")
-
+        # DRAWER 1: YESTERDAY RESULTS
         lines.extend([
             "",
             "<details>",
-            "<summary>🔽 View All 32 Teams (Full Power Index)</summary>",
+            f"<summary>📝 {slate_label} Results ({last_slate_date} · {lw}-{ll_cnt})</summary>",
             "",
-            "| Model | Team | Power % | Adj 5v5 | GSAx/G | NHL |",
-            "| :---: | :---: | :---: | :---: | :---: | :---: |"
+            "| Final | Pick | Prob | Result |",
+            "| :--- | :---: | :---: | :---: |"
         ])
-        for r in power_rows:
-            rc = f"#{r['model_rank']} {r['move_str']}" if r['move_str'] != "-" else f"#{r['model_rank']}"
-            lines.append(f"| {rc} | **{r['team']}** | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['gsax']:+.2f} | {r['nhl_rank']} |")
-        lines.extend(["", "</details>"])
-
-    if not df_v2.empty:
-        lines.extend(["", f"## 📝 {slate_label} Results ({last_slate_date} · {lw}-{ll_cnt})", ""])
-        lines.append("| Final | Pick | Prob | Result |")
-        lines.append("| :--- | :---: | :---: | :---: |")
         for _, r in sub_last.iloc[::-1].iterrows():
             res_tag = "✅ WIN" if int(r['correct']) == 1 else "❌ LOSS"
             dog_badge = " 🐶" if ('is_underdog' in r and pd.notna(r['is_underdog']) and int(r['is_underdog']) == 1) else ""
             lines.append(
                 f"| {r['away']} {int(r['away_score'])}-{r['home']} {int(r['home_score'])} | **{r['predicted_winner']}**{dog_badge} | {float(r['winner_prob']):.1%} | {res_tag} |"
             )
+        lines.extend(["", "</details>"])
 
+        # DRAWER 2: CALIBRATION TIERS, MONTHLY & TEAM SPLITS
         df_v2['month'] = df_v2['date'].astype(str).str[:7]
         team_stats = []
         for tm, grp in df_v2.groupby('predicted_winner'):
@@ -1069,11 +1020,23 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         lines.extend([
             "",
             "<details>",
-            "<summary>📅 View v2 Monthly & Team Splits</summary>",
+            "<summary>📈 Calibration Tiers, Monthly & Team Splits</summary>",
             "",
-            "| Month | Record | Win % | Brier |",
-            "| :--- | :---: | :---: | :---: |"
+            "| Tier | Record | Actual % | Model % | Diff |",
+            "| :--- | :---: | :---: | :---: | :---: |"
         ])
+        for tier in ["50-55%", "55-60%", "60-65%", "65%+"]:
+            label = TIER_BADGES[tier]
+            sub = df_v2[df_v2['confidence_tier'] == tier]
+            if len(sub) > 0:
+                tw = int(sub['correct'].sum())
+                actual = tw / len(sub)
+                exp_avg = float(sub['winner_prob'].mean())
+                lines.append(f"| {label} | {tw}-{len(sub)-tw} | {actual:.1%} | {exp_avg:.1%} | `{actual-exp_avg:+.1%}` |")
+            else:
+                lines.append(f"| {label} | 0-0 | - | - | - |")
+
+        lines.extend(["", "| Month | Record | Win % | Brier |", "| :--- | :---: | :---: | :---: |"])
         for m, grp in df_v2.groupby('month'):
             mw = int(grp['correct'].sum())
             lines.append(f"| {m} | {mw}-{len(grp)-mw} | {mw/len(grp):.1%} | `{float(grp['brier'].mean()):.5f}` |")
@@ -1090,24 +1053,54 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
                 for tm, tw, tl, pct in worst_t:
                     lines.append(f"| 🔴 Cold | {tm} | {tw}-{tl} | {pct:.1%} |")
         lines.extend(["", "</details>"])
+    else:
+        lines.append("*0-0 (v2 tracking starts cleanly with the next NHL slate).*")
 
-        if len(df_v2) > len(sub_last):
-            lines.extend([
-                "",
-                "<details>",
-                f"<summary>📜 View Full v2 Season Log ({len(df_v2)} Games)</summary>",
-                "",
-                "| Date | Final | Pick | Result |",
-                "| :--- | :--- | :---: | :---: |"
-            ])
-            for _, r in df_v2.iloc[::-1].iterrows():
-                res_tag = "✅ WIN" if int(r['correct']) == 1 else "❌ LOSS"
-                dog_badge = " 🐶" if ('is_underdog' in r and pd.notna(r['is_underdog']) and int(r['is_underdog']) == 1) else ""
-                lines.append(
-                    f"| {r['date']} | {r['away']} {int(r['away_score'])}-{r['home']} {int(r['home_score'])} | {r['predicted_winner']}{dog_badge} ({float(r['winner_prob']):.1%}) | {res_tag} |"
-                )
-            lines.extend(["", "</details>"])
+    # DRAWER 3: POWER INDEX, WATCHLIST & ALL 32 TEAMS
+    if power_rows:
+        lines.extend([
+            "",
+            "<details>",
+            "<summary>🏆 Power Index, Watchlist & All 32 Teams</summary>",
+            "",
+            "| Model | Team | Power % | Adj 5v5 | GSAx/G | NHL |",
+            "| :---: | :---: | :---: | :---: | :---: | :---: |"
+        ])
+        for r in power_rows:
+            rc = f"#{r['model_rank']} {r['move_str']}" if r['move_str'] != "-" else f"#{r['model_rank']}"
+            lines.append(f"| {rc} | **{r['team']}** | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['gsax']:+.2f} | {r['nhl_rank']} |")
 
+        ranked_with_nhl = [r for r in power_rows if r['nhl_rank_num'] > 0]
+        if ranked_with_nhl:
+            underrated = sorted([r for r in ranked_with_nhl if r['rank_diff'] > 0], key=lambda x: x['rank_diff'], reverse=True)[:3]
+            overrated = sorted([r for r in ranked_with_nhl if r['rank_diff'] < 0], key=lambda x: x['rank_diff'])[:3]
+            if underrated or overrated:
+                lines.extend(["", "| Signal | Team | Model vs NHL | Gap |", "| :--- | :---: | :---: | :---: |"])
+                for r in underrated:
+                    lines.append(f"| 📈 Underrated | **{r['team']}** | #{r['model_rank']} vs {r['nhl_rank']} | `+{r['rank_diff']}` |")
+                for r in overrated:
+                    lines.append(f"| 📉 Overrated | {r['team']} | #{r['model_rank']} vs {r['nhl_rank']} | `{r['rank_diff']}` |")
+        lines.extend(["", "</details>"])
+
+    # DRAWER 4: FULL V2 SEASON LOG
+    if not df_v2.empty and len(df_v2) > len(sub_last):
+        lines.extend([
+            "",
+            "<details>",
+            f"<summary>📜 Full v2 Season Log ({len(df_v2)} Games)</summary>",
+            "",
+            "| Date | Final | Pick | Result |",
+            "| :--- | :--- | :---: | :---: |"
+        ])
+        for _, r in df_v2.iloc[::-1].iterrows():
+            res_tag = "✅ WIN" if int(r['correct']) == 1 else "❌ LOSS"
+            dog_badge = " 🐶" if ('is_underdog' in r and pd.notna(r['is_underdog']) and int(r['is_underdog']) == 1) else ""
+            lines.append(
+                f"| {r['date']} | {r['away']} {int(r['away_score'])}-{r['home']} {int(r['home_score'])} | {r['predicted_winner']}{dog_badge} ({float(r['winner_prob']):.1%}) | {res_tag} |"
+            )
+        lines.extend(["", "</details>"])
+
+    # DRAWER 5: V1 LEGACY ARCHIVE
     if not df_v1.empty:
         v1_w = int(df_v1['correct'].sum())
         v1_l = len(df_v1) - v1_w
@@ -1116,7 +1109,7 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         lines.extend([
             "",
             "<details>",
-            f"<summary>📦 v1 Legacy Archive ({v1_w}-{v1_l}, {v1_acc:.1%}, Brier {v1_brier:.5f} · {len(df_v1)} Games)</summary>",
+            f"<summary>📦 v1 Legacy Archive ({v1_w}-{v1_l}, {v1_acc:.1%} · {len(df_v1)} Games)</summary>",
             "",
             "| Date | Final | Pick | Result |",
             "| :--- | :--- | :---: | :---: |"
@@ -1132,7 +1125,7 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
     lines.extend([
         "",
         "---",
-        "*v2 Holdout Benchmark (Seasons 2023–2026, n=4,550, Official NHL Targets): 58.24% Acc, 0.23850 Brier, 0.61416 AUC | Season 2026 (n=358): 59.50% Acc, 0.23412 Brier.*"
+        "*v2 Holdout Benchmark (2023–2026, n=4,550): 58.24% Acc, 0.23850 Brier, 0.61416 AUC.*"
     ])
 
     with open("README.md", "w", encoding="utf-8") as f:
@@ -1159,7 +1152,7 @@ def run():
     espn_odds = fetch_espn_odds(today_str)
     star_skaters = fetch_star_skaters(now_et.date())
     star_injuries = fetch_espn_injuries(star_skaters)
-    
+
     todays_preds, power_rows = predict_today(
         today_str, now_et.date(), standings, dfo_goalies,
         b2b_teams, b2b_api_ok, espn_odds, star_injuries
@@ -1168,9 +1161,9 @@ def run():
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: v2 Live (ESPN Odds + Star Injuries Active)\n"
+            f"# STATE\nPhase: v2 Live (Clean iPhone Collapsible UI + All-32 Injury Fix)\n"
             f"Last Run: {now_ct_str}\n"
-            f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated with live market odds and star injuries.\n"
+            f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
     print("--- V2 WINNER ENGINE COMPLETE ---")
 
