@@ -1,0 +1,27 @@
+name: v4 Layer Discovery (ESPN & Skaters)
+on:
+  workflow_dispatch:
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+      - name: Run v4 Discovery
+        run: python src/v4_layer_discovery.py
+      - name: Commit and Push
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add data/historical/v4_discovery.txt || true
+          git add docs/STATE.md || true
+          git commit -m "v4 Step 1: ESPN Odds, Injuries & MoneyPuck Skaters discovery" || echo "No changes to commit"
+          git push
