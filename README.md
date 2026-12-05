@@ -1,6 +1,6 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-12-04 3:44 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-12-04 7:15 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-12-04)
 
@@ -9,7 +9,7 @@
 
 | Game (CT) | Pick | Prob (Fair) | Goalies |
 | :--- | :---: | :---: | :--- |
-| CHI@STL (7:00p) | 🔥 **STL** | **74.0%** (`-285`) | Commesso 🚨.912⏳ @ Hofer .918✅ |
+| CHI@STL (7:00p) | 🔥 **STL** | **74.0%** (`-285`) | Commesso 🚨.912✅ @ Hofer .918✅ |
 | BUF@VAN (8:00p) | 🔥 **BUF** ✈️ | **65.5%** (`-189`) | Ellis 🚨.877⏳ @ Merilainen 🚨.884⏳ |
 | SEA@ANA (9:00p) | 🟢 **ANA** 🐶 | **61.3%** (`-159`) | Daccord 🚨.886⏳ @ Dostal .856✅ |
 | S.J@NYI (6:00p) | 🟡 **NYI** | **59.2%** (`-145`) | Askarov .888✅ @ Varlamov 🚨.893✅ |

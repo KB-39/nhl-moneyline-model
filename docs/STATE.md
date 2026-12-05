@@ -1,3 +1,4 @@
 # STATE
-Phase: v4 Step 2 (Sequential EB Goalies Tested)
-Status: K=10321.8 mins | Beats v2=False | Brier=0.23850 vs v2=0.23850.
+Phase: v2 Live (Full Slate Results + Mobile Optimization)
+Last Run: 2026-12-04 7:15 PM CT
+Status: Settled 0 past games, predicted 4 games today, README.md updated.
