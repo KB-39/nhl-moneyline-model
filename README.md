@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-05 7:01 AM CT · *Decayed (`HL=35`) + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-05 7:23 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-05)
 
@@ -28,7 +28,7 @@
 - **MIN** *(PHI@MIN)* — 🥅 `Woll .888 @ Wallstedt .915` · 🚑 MIN Out: *Maatta* · 5v5 `+5.7%` · GSAx `+0.29`
 - **PIT** *(N.J@PIT)* — 🥅 `Hellebuyck .911 @ Silovs .876` · ⚠️ Mkt Gap +21.1% · 5v5 `+3.3%`
 - **UTA** *(UTA@L.A)* — 🥅 `Vejmelka .872 @ Kuemper .889` · 🚑 UTA Out: *Schmidt, Sergachev, Marino* | L.A Out: *Gustafsson* · ⚠️ Mkt Gap +14.7% · 5v5 `+7.4%`
-- **VGK** *(WPG@VGK)* — 🥅 `Skinner .888 @ Hill 🚨.903` · 🚑 VGK Out: *Stone* · 🚨 VGK Backup
+- **VGK** *(WPG@VGK)* — 🥅 `Skinner .888 @ Hill 🚨.903` · 🚑 VGK Out: *Stone* | WPG Out: *DeMelo* · 🚨 VGK Backup
 - **BOS** *(DET@BOS)* — 🥅 `Gibson .869✅ @ Swayman .899✅` · 🚑 BOS Out: *Pastrnak, Lindholm*
 - **COL** *(COL@NYR)* — 🥅 `Wedgewood 🚨.900 @ Garand .905` · 🚑 COL Out: *Necas, MacKinnon* · 🚨 COL Backup · 5v5 `+4.0%`
 - **WSH** *(WSH@CGY)* — 🥅 `Thompson .886 @ Cooley 🚨.911✅` · 🚑 WSH Out: *Chychrun* | CGY Out: *Bahl* · 🎯 CGY Backup · 5v5 `+5.4%`
@@ -40,12 +40,16 @@
 
 ## 📊 v2 Live Record
 
-| Metric | Record | Win % | Split | Record | Win % |
-| :--- | :---: | :---: | :--- | :---: | :---: |
-| **Overall** | **61-44** | **58.1%** | **👑 Favs** | 49-28 | 63.6% |
-| **Yesterday** | 3-1 | 75.0% | **🐶 Dogs** | 12-16 | 42.9% |
-| **Last 7D** | 32-17 | 65.3% | **🏠 Home** | 38-31 | 55.1% |
-| **60%+ Conf** | 30-22 | 57.7% | **✈️ Road** | 23-13 | 63.9% |
+| Category | Record | Win % |
+| :--- | :---: | :---: |
+| **Overall (`v2`)** | **61-44** | **58.1%** |
+| Yesterday (`2026-12-04`) | 3-1 | 75.0% |
+| Last 7 Days | 32-17 | 65.3% |
+| High Conf (`60%+`) | 30-22 | 57.7% |
+| Better Standings (`👑`) | 49-28 | 63.6% |
+| Worse Standings (`🐶`) | 12-16 | 42.9% |
+| Home Picks (`🏠`) | 38-31 | 55.1% |
+| Road Picks (`✈️`) | 23-13 | 63.9% |
 
 *Streak: 🔥 W3 · Brier: `0.24711` (`+1.2%` vs 50/50)*
 
