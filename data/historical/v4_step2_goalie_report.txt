@@ -1,0 +1,17 @@
+V4 STEP 2 — SEQUENTIAL EB GOALIE GSAx/60 & TAIL CALIBRATION REPORT
+==================================================================
+Derived Pre-2023 Empirical Bayes K: 10321.8 mins (172.0 hrs)
+
+STAGE 1 — VALIDATION (Train 2016-2020, Val 2021-2022):
+  v2 Champion (Team GSAx, C=2.0)       -> Brier=0.23029 | Acc=61.98%
+  v2 + EB Net Edge (home-away)     (C=2.0) -> Brier=0.23096 | Acc=61.84%
+  v2 + EB Home/Away Goalies        (C=2.0) -> Brier=0.23122 | Acc=61.37%
+  EB Goalies Replacing Team GSAx   (C=2.0) -> Brier=0.23144 | Acc=61.62%
+  v2 Best Regularization C=2.0        -> Brier=0.23029
+VALIDATION WINNER: v2 Champion (Brier=0.23029)
+
+STAGE 2 — UNTOUCHED HOLDOUT (2023-2026, n=4550):
+  v2 Live Champion : Brier=0.23850 | LogLoss=0.66942 | AUC=0.61417 | Acc=58.24% | 65%+=69.07% (Avg=70.56%, n=1067)
+  Candidate Winner : Brier=0.23850 | LogLoss=0.66942 | AUC=0.61417 | Acc=58.24% | 65%+=69.07% (Avg=70.56%, n=1067)
+  Bootstrap Improvement (v2 - Cand): 0.00000 | 95% CI [0.00000, 0.00000]
+  STATISTICALLY BEATS V2 CHAMPION  : False
