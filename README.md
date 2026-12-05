@@ -1,24 +1,24 @@
 # 🏒 NHL Game Winner Predictor (v2)
 
-**Updated:** 2026-12-04 7:15 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
+**Updated:** 2026-12-04 7:20 PM CT | **v2:** Decayed (`HL=35, Off=0.35`) · Adj 5v5 + GSAx + PP/PK + Finish + B2B
 
 ## 🎯 Today's Slate (2026-12-04)
 
-⭐ **Top Pick:** **STL** (74.0%, `-285`) over CHI — 🎯 Opp Backup in Net · 📊 5v5 +5.9% · 🔋 Rest Edge
-🐶 **Top Underdog:** **ANA** (61.3%, `-159`) over SEA — 🎯 Opp Backup in Net · 🐶 #22 vs #20 · 📊 5v5 +2.2% · 🔋 Rest Edge
+⭐ **Top Pick:** **STL** (74.0%, `-285`) over CHI — 🎯 Opp Star Out: Patrick Kane · 🎯 Opp Star Out: Connor Bedard · 🎯 Opp Star Out: Bowen Byram · 🎯 Opp Backup in Net · 📊 5v5 +5.9% · 🔋 Rest Edge
+🐶 **Top Underdog:** **ANA** (61.3%, `-159` · ESPN `-205 (64.5%)`) over SEA — 🎯 Opp Backup in Net · 🐶 #22 vs #20 · 📊 5v5 +2.2% · 🔋 Rest Edge
 
-| Game (CT) | Pick | Prob (Fair) | Goalies |
-| :--- | :---: | :---: | :--- |
-| CHI@STL (7:00p) | 🔥 **STL** | **74.0%** (`-285`) | Commesso 🚨.912✅ @ Hofer .918✅ |
-| BUF@VAN (8:00p) | 🔥 **BUF** ✈️ | **65.5%** (`-189`) | Ellis 🚨.877⏳ @ Merilainen 🚨.884⏳ |
-| SEA@ANA (9:00p) | 🟢 **ANA** 🐶 | **61.3%** (`-159`) | Daccord 🚨.886⏳ @ Dostal .856✅ |
-| S.J@NYI (6:00p) | 🟡 **NYI** | **59.2%** (`-145`) | Askarov .888✅ @ Varlamov 🚨.893✅ |
+| Game (CT) | Pick | Model (Fair) | ESPN (Mkt %) | Edge | Goalies |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| CHI@STL (7:00p) | 🔥 **STL** | **74.0%** (`-285`) | - | `-` | Commesso 🚨.912✅ @ Hofer .918✅ |
+| BUF@VAN (8:00p) | 🔥 **BUF** ✈️ | **65.5%** (`-189`) | -198 (63.7%) | `+1.8%` | Ellis 🚨.877⏳ @ Merilainen 🚨.884⏳ |
+| SEA@ANA (9:00p) | 🟢 **ANA** 🐶 | **61.3%** (`-159`) | -205 (64.5%) | `-3.1%` | Daccord 🚨.886⏳ @ Dostal .856✅ |
+| S.J@NYI (6:00p) | 🟡 **NYI** | **59.2%** (`-145`) | - | `-` | Askarov .888✅ @ Varlamov 🚨.893✅ |
 
-*Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road*
+*Legend: `🔥65%+` · `🟢60-65%` · `🟡55-60%` · `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🐶` Dog · `✈️` Road · `🚑` Star Out*
 
 ### 🔍 Key Drivers & Alerts
-- **STL** (CHI@STL): 🎯 Opp Backup in Net · 📊 5v5 +5.9% · 🔋 Rest Edge
-- **BUF** (BUF@VAN): 🥅 Both Backups · 📊 5v5 +8.2% · 🧤 GSAx +0.50 · 🎯 Finish +0.27 · ⚠️ Pick B2B
+- **STL** (CHI@STL): 🎯 Opp Star Out: Patrick Kane · 🎯 Opp Star Out: Connor Bedard · 🎯 Opp Star Out: Bowen Byram · 🎯 Opp Backup in Net · 📊 5v5 +5.9% · 🔋 Rest Edge
+- **BUF** (BUF@VAN): 🚑 Star Out: Noah Ostlund · 🎯 Opp Star Out: Zeev Buium · 🎯 Opp Star Out: Filip Chytil · 🎯 Opp Star Out: Elias Pettersson · 🥅 Both Backups · 📊 5v5 +8.2% · 🧤 GSAx +0.50 · 🎯 Finish +0.27 · ⚠️ Pick B2B
 - **ANA** (SEA@ANA): 🎯 Opp Backup in Net · 🐶 #22 vs #20 · 📊 5v5 +2.2% · 🔋 Rest Edge
 - **NYI** (S.J@NYI): 🚨 Pick Backup in Net · 🧤 GSAx +0.79 · 😴 Both B2B
 
