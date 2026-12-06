@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-05 6:28 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-05 9:22 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-05)
 
@@ -19,21 +19,21 @@
 | COL@NYR 6p | 🟡 **COL** ✈️ | 59.7% (`-148`) | -148 (57%) | `+2.5%` |
 | WSH@CGY 2:30p | 🟡 **WSH** ✈️ | 59.6% (`-148`) | -162 (59%) | `+0.3%` |
 | CBJ@NSH 1p | 🟡 **NSH** | 58.9% (`-143`) | -130 (54%) | `+4.6%` |
-| T.B@OTT 6p | 🟡 **OTT** 🐶 | 56.9% (`-132`) | -155 (58%) | `-1.4%` |
+| T.B@OTT 6p | 🟡 **OTT** | 56.9% (`-132`) | -155 (58%) | `-1.4%` |
 | FLA@MTL 12p | 🪙 **FLA** ✈️ | 54.3% (`-119`) | -108 (50%) | `+4.7%` |
 
 ### 🥅 Goalies & Alerts
-- **CAR** *(TOR@CAR)* — 🥅 `Stolarz 🚨.907✅ @ Bussi 🚨.903✅` · 🚨 Both Backups · 5v5 `+11.7%` · GSAx `+0.35`
-- **DAL** *(DAL@VAN)* — 🥅 `Oettinger .910✅ @ Lankinen 🚨.821` · 🚑 VAN Out: *Buium, Chytil, Pettersson* · 🎯 VAN Backup · 🔋 Rest · 5v5 `+8.3%` · GSAx `+0.58`
-- **MIN** *(PHI@MIN)* — 🥅 `Woll .888✅ @ Gustavsson 🚨.891✅` · 🚑 MIN Out: *Maatta* · 🚨 MIN Backup · 5v5 `+5.7%` · GSAx `+0.29`
+- **CAR** *(TOR@CAR)* — 🥅 `Stolarz 🚨.909✅ @ Bussi 🚨.901✅` · 🚨 Both Backups · 5v5 `+11.7%` · GSAx `+0.35`
+- **DAL** *(DAL@VAN)* — 🥅 `Oettinger .910✅ @ Lankinen 🚨.821✅` · 🚑 VAN Out: *Buium, Chytil, Pettersson* · 🎯 VAN Backup · 🔋 Rest · 5v5 `+8.3%` · GSAx `+0.58`
+- **MIN** *(PHI@MIN)* — 🥅 `Woll .890✅ @ Gustavsson 🚨.902✅` · 🚑 MIN Out: *Maatta* · 🚨 MIN Backup · 5v5 `+5.7%` · GSAx `+0.29`
 - **PIT** *(N.J@PIT)* — 🥅 `Allen .875✅ @ Silovs .874✅` · ⚠️ Mkt Gap +21.1% · 5v5 `+3.3%`
 - **UTA** *(UTA@L.A)* — 🥅 `Vejmelka .872✅ @ Forsberg .899✅` · 🚑 UTA Out: *Schmidt, Sergachev, Marino* | L.A Out: *Gustafsson* · ⚠️ Mkt Gap +13.6% · 5v5 `+7.4%`
-- **VGK** *(WPG@VGK)* — 🥅 `Daws 🚨.898✅ @ Hart .887✅` · 🚑 VGK Out: *Stone* · 🎯 WPG Backup
+- **VGK** *(WPG@VGK)* — 🥅 `Daws 🚨.901✅ @ Hart .886✅` · 🚑 VGK Out: *Stone* · 🎯 WPG Backup
 - **BOS** *(DET@BOS)* — 🥅 `Gibson .862✅ @ Swayman .899✅` · 🚑 BOS Out: *Lindholm*
-- **COL** *(COL@NYR)* — 🥅 `Wedgewood 🚨.900✅ @ Korpisalo 🚨.916✅` · 🚑 COL Out: *MacKinnon* | NYR Out: *Fox* · 🚨 Both Backups · 5v5 `+4.0%`
+- **COL** *(COL@NYR)* — 🥅 `Wedgewood 🚨.894✅ @ Korpisalo 🚨.916✅` · 🚑 COL Out: *MacKinnon* | NYR Out: *Fox* · 🚨 Both Backups · 5v5 `+4.0%`
 - **WSH** *(WSH@CGY)* — 🥅 `Thompson .886✅ @ Cooley 🚨.903✅` · 🚑 WSH Out: *Chychrun* | CGY Out: *Bahl* · 🎯 CGY Backup · 5v5 `+5.4%`
 - **NSH** *(CBJ@NSH)* — 🥅 `Talbot .908✅ @ Saros .915✅`
-- **OTT** *(T.B@OTT)* — 🥅 `Vasilevskiy .901✅ @ Ullmark .926✅` · 🚑 T.B Out: *Kucherov, Hagel, Cernak*
+- **OTT** *(T.B@OTT)* — 🥅 `Vasilevskiy .897✅ @ Ullmark .929✅` · 🚑 T.B Out: *Kucherov, Hagel, Cernak*
 - **FLA** *(FLA@MTL)* — 🥅 `Schmid 🚨.888✅ @ Fowler .913✅` · 🚑 MTL Out: *Guhle, Matheson* · 🚨 FLA Backup
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
@@ -96,9 +96,9 @@
 
 | Model | Team | Power % | Adj 5v5 | GSAx/G | NHL |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| #1 • | **CAR** | 72.7% | 58.1% | +0.31 | #2 |
+| #1 • | **CAR** | 72.7% | 58.1% | +0.31 | #1 |
 | #2 • | **COL** | 66.9% | 55.2% | +0.12 | #6 |
-| #3 • | **MIN** | 63.2% | 53.2% | +0.17 | #1 |
+| #3 • | **MIN** | 63.2% | 53.2% | +0.17 | #2 |
 | #4 • | **OTT** | 60.6% | 54.8% | -0.02 | #7 |
 | #5 • | **VGK** | 59.2% | 51.8% | +0.02 | #5 |
 | #6 • | **FLA** | 58.0% | 49.6% | +0.13 | #8 |
