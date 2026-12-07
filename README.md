@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-06 3:34 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-06 6:32 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-06)
 
@@ -12,17 +12,17 @@
 | EDM@CHI 6p | 🔥 **EDM** ✈️ | 69.3% (`-226`) | -218 (66%) | `+3.6%` |
 | BUF@SEA 7p | 🟢 **BUF** ✈️ | 61.0% (`-156`) | -166 (60%) | `+1.0%` |
 | NSH@STL 4p | 🟡 **STL** 🐶 | 59.1% (`-144`) | -142 (56%) | `+2.7%` |
-| WPG@ANA 7p | 🟡 **ANA** 🐶 | 55.3% (`-124`) | -148 (57%) | `-1.9%` |
+| WPG@ANA 7p | 🟡 **ANA** 🐶 | 55.3% (`-124`) | -155 (58%) | `-3.0%` |
 | OTT@MTL 6p | 🪙 **OTT** ✈️ | 54.7% (`-121`) | -102 (48%) | `+6.5%` |
 | S.J@PIT 2p | 🪙 **PIT** 🐶 | 54.1% (`-118`) | -135 (55%) | `-1.0%` |
 
 ### 🥅 Goalies & Alerts
-- **EDM** *(EDM@CHI)* — 🥅 `Levi .897✅ @ Knight .891⏳` · 🚑 CHI Out: *Kane, Bedard, Byram* · 5v5 `+6.1%`
+- **EDM** *(EDM@CHI)* — 🥅 `Levi .897✅ @ Knight .891✅` · 🚑 CHI Out: *Kane, Bedard, Byram* · 5v5 `+6.1%`
 - **BUF** *(BUF@SEA)* — 🥅 `Luukkonen .887 @ Daccord .876` · 🚑 BUF Out: *Samuelsson, Ostlund* · 5v5 `+3.6%`
-- **STL** *(NSH@STL)* — 🥅 `Annunen 🚨.878✅ @ Binnington 🚨.851✅` · 🚨 Both Backups · 🔋 Rest
-- **ANA** *(WPG@ANA)* — 🥅 `Skinner .888 @ Dostal .851` · 🔋 Rest
-- **OTT** *(OTT@MTL)* — 🥅 `Ersson 🚨.876⏳ @ Dobes 🚨.859✅` · 🚑 MTL Out: *Guhle, Matheson* · 🚨 Both Backups · 😴 Both B2B · 5v5 `+4.5%`
-- **PIT** *(S.J@PIT)* — 🥅 `Askarov .891✅ @ Murashov 🚨.888✅` · 🚨 PIT Backup · ⚠️ PIT B2B · 5v5 `+2.7%`
+- **STL** *(NSH@STL)* — 🥅 `Annunen 🚨.872✅ @ Binnington 🚨.856✅` · 🚨 Both Backups · 🔋 Rest
+- **ANA** *(WPG@ANA)* — 🥅 `Skinner .888✅ @ Dostal .851✅` · 🚑 WPG Out: *DeMelo* · 🔋 Rest
+- **OTT** *(OTT@MTL)* — 🥅 `Ersson 🚨.876✅ @ Dobes 🚨.859✅` · 🚑 MTL Out: *Guhle, Matheson* · 🚨 Both Backups · 😴 Both B2B · 5v5 `+4.5%`
+- **PIT** *(S.J@PIT)* — 🥅 `Askarov .891✅ @ Murashov 🚨.891✅` · 🚨 PIT Backup · ⚠️ PIT B2B · 5v5 `+2.7%`
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
 
@@ -101,24 +101,24 @@
 | #7 ▲+1 | **T.B** | 57.5% | 52.3% | +0.28 | #10 |
 | #8 ▼-1 | **UTA** | 56.9% | 53.6% | -0.33 | #14 |
 | #9 ▼-3 | **FLA** | 56.7% | 48.8% | +0.16 | #9 |
-| #10 ▲+2 | **WSH** | 56.2% | 52.6% | -0.06 | #20 |
+| #10 ▲+2 | **WSH** | 56.2% | 52.6% | -0.06 | #21 |
 | #11 • | **EDM** | 55.3% | 49.3% | +0.03 | #4 |
 | #12 ▼-2 | **NYR** | 54.6% | 50.7% | +0.15 | #18 |
 | #13 • | **BUF** | 53.7% | 49.2% | +0.14 | #19 |
 | #14 • | **BOS** | 53.6% | 50.0% | +0.27 | #12 |
 | #15 • | **MTL** | 52.5% | 50.3% | +0.29 | #13 |
-| #16 • | **PIT** | 51.0% | 51.8% | -0.18 | #31 |
+| #16 • | **PIT** | 51.0% | 51.8% | -0.18 | #30 |
 | #17 ▲+1 | **NSH** | 50.1% | 48.7% | +0.24 | #11 |
 | #18 ▼-1 | **WPG** | 49.7% | 48.7% | +0.05 | #17 |
 | #19 • | **STL** | 48.5% | 49.1% | +0.13 | #15 |
 | #20 • | **NYI** | 47.6% | 48.7% | +0.41 | #16 |
-| #21 • | **DET** | 47.6% | 48.4% | +0.09 | #30 |
-| #22 • | **ANA** | 46.4% | 48.1% | -0.34 | #22 |
+| #21 • | **DET** | 47.6% | 48.4% | +0.09 | #31 |
+| #22 • | **ANA** | 46.4% | 48.1% | -0.34 | #23 |
 | #23 • | **CBJ** | 46.1% | 49.0% | +0.23 | #29 |
 | #24 • | **PHI** | 45.2% | 47.4% | -0.09 | #28 |
-| #25 • | **S.J** | 43.6% | 49.1% | -0.39 | #23 |
+| #25 • | **S.J** | 43.6% | 49.1% | -0.39 | #20 |
 | #26 • | **TOR** | 42.9% | 46.4% | -0.05 | #24 |
-| #27 • | **SEA** | 42.0% | 45.7% | -0.06 | #21 |
+| #27 • | **SEA** | 42.0% | 45.7% | -0.06 | #22 |
 | #28 • | **N.J** | 41.7% | 48.5% | -0.29 | #3 |
 | #29 • | **L.A** | 40.5% | 46.5% | -0.08 | #25 |
 | #30 • | **CGY** | 38.4% | 46.3% | +0.03 | #27 |
@@ -127,9 +127,9 @@
 
 | Signal | Team | Model vs NHL | Gap |
 | :--- | :---: | :---: | :---: |
-| 📈 Underrated | **PIT** | #16 vs #31 | `+15` |
-| 📈 Underrated | **WSH** | #10 vs #20 | `+10` |
-| 📈 Underrated | **DET** | #21 vs #30 | `+9` |
+| 📈 Underrated | **PIT** | #16 vs #30 | `+14` |
+| 📈 Underrated | **WSH** | #10 vs #21 | `+11` |
+| 📈 Underrated | **DET** | #21 vs #31 | `+10` |
 | 📉 Overrated | N.J | #28 vs #3 | `-25` |
 | 📉 Overrated | EDM | #11 vs #4 | `-7` |
 | 📉 Overrated | NSH | #17 vs #11 | `-6` |
