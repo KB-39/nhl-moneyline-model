@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-08 1:47 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-08 3:47 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-08)
 
@@ -10,7 +10,7 @@
 | Game | Pick | Model | ESPN | Edge |
 | :--- | :---: | :---: | :---: | :---: |
 | NYR@CAR 6p | 🔥 **CAR** | 76.9% (`-333`) | -310 (73%) | `+4.3%` |
-| CHI@PIT 6:30p | 🔥 **PIT** 🐶 | 71.4% (`-249`) | -205 (64%) | `+6.9%` |
+| CHI@PIT 6:30p | 🔥 **PIT** 🐶 | 71.4% (`-249`) | -218 (66%) | `+5.6%` |
 | ANA@OTT 6p | 🔥 **OTT** | 66.1% (`-195`) | -192 (63%) | `+3.0%` |
 | COL@STL 7p | 🟡 **COL** ✈️ | 59.8% (`-149`) | -115 (51%) | `+8.8%` |
 | EDM@MIN 7p | 🟡 **MIN** | 58.2% (`-139`) | -162 (59%) | `-1.2%` |
