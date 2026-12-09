@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-08 4:21 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-08 6:25 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-08)
 
@@ -10,7 +10,7 @@
 | Game | Pick | Model | ESPN | Edge |
 | :--- | :---: | :---: | :---: | :---: |
 | NYR@CAR 6p | 🔥 **CAR** | 78.4% (`-364`) | -440 (78%) | `+0.2%` |
-| CHI@PIT 6:30p | 🔥 **PIT** 🐶 | 71.4% (`-249`) | -218 (66%) | `+5.6%` |
+| CHI@PIT 6:30p | 🔥 **PIT** 🐶 | 71.4% (`-249`) | -250 (69%) | `+2.8%` |
 | ANA@OTT 6p | 🔥 **OTT** | 66.1% (`-195`) | -192 (63%) | `+3.0%` |
 | COL@STL 7p | 🟡 **COL** ✈️ | 59.5% (`-147`) | -115 (51%) | `+8.4%` |
 | EDM@MIN 7p | 🟡 **MIN** | 58.2% (`-139`) | -162 (59%) | `-1.2%` |
@@ -18,15 +18,15 @@
 | NSH@CGY 7p | 🟡 **NSH** ✈️ | 56.4% (`-130`) | -148 (57%) | `-0.8%` |
 | BOS@FLA 6p | 🪙 **FLA** 🐶 | 54.7% (`-121`) | -142 (56%) | `-1.7%` |
 | VGK@MTL 6p | 🪙 **VGK** ✈️ | 53.6% (`-116`) | -112 (50%) | `+3.2%` |
-| SEA@S.J 9p | 🪙 **S.J** 🐶 | 53.5% (`-115`) | -135 (55%) | `-1.7%` |
+| SEA@S.J 9p | 🪙 **S.J** 🐶 | 53.5% (`-115`) | -142 (56%) | `-2.9%` |
 
 ### 🥅 Goalies & Alerts
 - **CAR** *(NYR@CAR)* — 🥅 `Garand .902✅ @ Kochetkov .910✅` · 🚑 NYR Out: *Zibanejad* · 🔋 Rest · 5v5 `+7.7%`
 - **PIT** *(CHI@PIT)* — 🥅 `Knight .892⏳ @ Murashov 🚨.891✅` · 🚑 CHI Out: *Byram, Kane, Bedard* · 🚨 PIT Backup · 5v5 `+8.4%`
-- **OTT** *(ANA@OTT)* — 🥅 `Dostal .853 @ Ullmark .931✅` · 🚑 OTT Out: *Zub* · 5v5 `+6.2%` · GSAx `+0.42`
+- **OTT** *(ANA@OTT)* — 🥅 `Dostal .853✅ @ Ullmark .931✅` · 🚑 OTT Out: *Zub* · 5v5 `+6.2%` · GSAx `+0.42`
 - **COL** *(COL@STL)* — 🥅 `Wedgewood 🚨.896⏳ @ Hofer .920✅` · 🚑 COL Out: *MacKinnon* · 🚨 COL Backup · ⚠️ COL B2B · 5v5 `+6.5%`
 - **MIN** *(EDM@MIN)* — 🥅 `Levi .899✅ @ Wallstedt .915✅` · 🚑 MIN Out: *Maatta* · 5v5 `+3.8%`
-- **WPG** *(PHI@WPG)* — 🥅 `Woll .889✅ @ Daws 🚨.899✅` · 🚨 WPG Backup
+- **WPG** *(PHI@WPG)* — 🥅 `Woll .889✅ @ Daws 🚨.899✅` · 🚑 WPG Out: *DeMelo* · 🚨 WPG Backup
 - **NSH** *(NSH@CGY)* — 🥅 `Saros .915⏳ @ Cooley 🚨.903✅` · 🚑 CGY Out: *Bahl* · 🎯 CGY Backup · 5v5 `+2.6%`
 - **FLA** *(BOS@FLA)* — 🥅 `Swayman .899✅ @ Markstrom .900✅` · 🚑 BOS Out: *Lindholm*
 - **VGK** *(VGK@MTL)* — 🥅 `Hill 🚨.903✅ @ Fowler .913✅` · 🚑 MTL Out: *Matheson* · 🚨 VGK Backup
