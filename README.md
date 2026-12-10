@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-10 4:35 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-10 2:54 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-10)
 
@@ -9,30 +9,30 @@
 
 | Game | Pick | Model | ESPN | Edge |
 | :--- | :---: | :---: | :---: | :---: |
-| CHI@WPG 6p | 🔥 **WPG** | 68.1% (`-213`) | -230 (67%) | `+1.2%` |
-| NSH@VAN 8p | 🔥 **NSH** ✈️ | 67.0% (`-203`) | -225 (66%) | `+0.6%` |
-| CGY@NYI 6p | 🟢 **NYI** | 64.4% (`-181`) | -175 (61%) | `+3.5%` |
-| WSH@SEA 8:30p | 🟢 **WSH** ✈️ | 62.9% (`-170`) | -180 (62%) | `+1.3%` |
-| STL@UTA 8p | 🟢 **UTA** 🐶 | 61.9% (`-163`) | -130 (54%) | `+7.7%` |
-| ANA@MTL 6p | 🟢 **MTL** | 60.9% (`-156`) | -162 (59%) | `+1.6%` |
-| MIN@CBJ 6p | 🟢 **MIN** ✈️ | 60.8% (`-155`) | -162 (59%) | `+1.5%` |
-| PIT@FLA 6p | 🟡 **FLA** | 59.4% (`-146`) | -180 (62%) | `-2.2%` |
-| BOS@T.B 6p | 🟡 **T.B** | 58.4% (`-140`) | -155 (58%) | `+0.1%` |
-| VGK@OTT 6p | 🪙 **OTT** 🐶 | 53.9% (`-117`) | -125 (53%) | `+0.6%` |
-| EDM@BUF 6p | 🪙 **EDM** ✈️ | 52.2% (`-109`) | -118 (52%) | `+0.5%` |
+| CHI@WPG 6p | 🔥 **WPG** | 68.1% (`-213`) | -225 (66%) | `+1.7%` |
+| NSH@VAN 8p | 🔥 **NSH** ✈️ | 67.0% (`-203`) | -285 (71%) | `-4.0%` |
+| CGY@NYI 6p | 🟢 **NYI** | 64.4% (`-181`) | -180 (62%) | `+2.8%` |
+| WSH@SEA 8:30p | 🟢 **WSH** ✈️ | 62.9% (`-170`) | -192 (63%) | `-0.2%` |
+| STL@UTA 8p | 🟢 **UTA** 🐶 | 61.9% (`-163`) | -148 (57%) | `+4.7%` |
+| ANA@MTL 6p | 🟢 **MTL** | 60.9% (`-156`) | -170 (60%) | `+0.5%` |
+| MIN@CBJ 6p | 🟢 **MIN** ✈️ | 60.8% (`-155`) | -142 (56%) | `+4.5%` |
+| PIT@FLA 6p | 🟡 **FLA** | 59.4% (`-146`) | -198 (64%) | `-4.3%` |
+| BOS@T.B 6p | 🟡 **T.B** | 58.4% (`-140`) | -166 (60%) | `-1.6%` |
+| VGK@OTT 6p | 🪙 **OTT** 🐶 | 53.9% (`-117`) | -130 (54%) | `-0.4%` |
+| EDM@BUF 6p | 🪙 **EDM** ✈️ | 52.2% (`-109`) | -130 (54%) | `-2.0%` |
 
 ### 🥅 Goalies & Alerts
-- **WPG** *(CHI@WPG)* — 🥅 `Knight .889 @ Skinner .886` · 🚑 WPG Out: *DeMelo* | CHI Out: *Byram, Kane, Bedard* · 5v5 `+4.5%`
-- **NSH** *(NSH@VAN)* — 🥅 `Saros .910 @ Merilainen 🚨.879` · 🚑 VAN Out: *Pettersson, Buium, Chytil* · 🎯 VAN Backup · 5v5 `+7.6%` · GSAx `+0.56`
-- **NYI** *(CGY@NYI)* — 🥅 `Wolf .873 @ Sorokin .918` · 🚑 CGY Out: *Bahl* · GSAx `+0.48`
-- **WSH** *(WSH@SEA)* — 🥅 `Thompson .886 @ Kokko 🚨.890` · 🚑 WSH Out: *Chychrun* · 🎯 SEA Backup · 5v5 `+7.6%`
-- **UTA** *(STL@UTA)* — 🥅 `Hofer .923 @ Vejmelka .874` · 🚑 UTA Out: *Marino, Sergachev* · 5v5 `+5.2%`
-- **MTL** *(ANA@MTL)* — 🥅 `Husso 🚨.857 @ Fowler .910✅` · 🚑 MTL Out: *Matheson* · 🎯 ANA Backup · GSAx `+0.64`
-- **MIN** *(MIN@CBJ)* — 🥅 `Wallstedt .911 @ Talbot .908` · 🚑 MIN Out: *Maatta* · 5v5 `+3.5%`
-- **FLA** *(PIT@FLA)* — 🥅 `Murashov 🚨.889 @ Markstrom .899` · 🎯 PIT Backup · GSAx `+0.31`
-- **T.B** *(BOS@T.B)* — 🥅 `Swayman .894 @ Vasilevskiy .899` · 🚑 T.B Out: *Kucherov, Hagel* | BOS Out: *Pastrnak, Lindholm* · 5v5 `+2.5%`
-- **OTT** *(VGK@OTT)* — 🥅 `Hart .888 @ Ullmark .932`
-- **EDM** *(EDM@BUF)* — 🥅 `Levi .900 @ Ellis 🚨.873` · 🚑 BUF Out: *Samuelsson, Ostlund* · 🎯 BUF Backup
+- **WPG** *(CHI@WPG)* — 🥅 `Commesso 🚨.920⏳ @ Daws 🚨.903✅` · 🚑 WPG Out: *DeMelo* | CHI Out: *Byram, Kane, Bedard* · 🚨 Both Backups · 5v5 `+4.5%`
+- **NSH** *(NSH@VAN)* — 🥅 `Saros .910 @ Merilainen 🚨.879⏳` · 🚑 VAN Out: *Pettersson, Buium, Chytil* · 🎯 VAN Backup · 5v5 `+7.6%` · GSAx `+0.56`
+- **NYI** *(CGY@NYI)* — 🥅 `Wolf .873✅ @ Sorokin .918✅` · 🚑 NYI Out: *Pulock* | CGY Out: *Bahl* · GSAx `+0.48`
+- **WSH** *(WSH@SEA)* — 🥅 `Thompson .886⏳ @ Daccord .876` · 🚑 WSH Out: *Chychrun* · 5v5 `+7.6%`
+- **UTA** *(STL@UTA)* — 🥅 `Hofer .923✅ @ Vejmelka .874⏳` · 🚑 UTA Out: *Marino, Sergachev* · 5v5 `+5.2%`
+- **MTL** *(ANA@MTL)* — 🥅 `Husso 🚨.857 @ Fowler .910✅` · 🎯 ANA Backup · GSAx `+0.64`
+- **MIN** *(MIN@CBJ)* — 🥅 `Gustavsson 🚨.905✅ @ Greaves 🚨.892✅` · 🚑 MIN Out: *Brodin, Maatta* · 🚨 Both Backups · 5v5 `+3.5%`
+- **FLA** *(PIT@FLA)* — 🥅 `Silovs .874✅ @ Markstrom .899✅` · GSAx `+0.31`
+- **T.B** *(BOS@T.B)* — 🥅 `DiPietro 🚨.917✅ @ Vasilevskiy .899` · 🚑 T.B Out: *Kucherov, Hagel* | BOS Out: *Borgen, Pastrnak, Lindholm* · 🎯 BOS Backup · 5v5 `+2.5%`
+- **OTT** *(VGK@OTT)* — 🥅 `Hart .888✅ @ Ullmark .932✅`
+- **EDM** *(EDM@BUF)* — 🥅 `Jarry 🚨.904✅ @ Ellis 🚨.873✅` · 🚑 BUF Out: *Samuelsson, Ostlund* · 🚨 Both Backups
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
 
@@ -98,9 +98,9 @@
 | #3 • | **OTT** | 61.8% | 54.5% | +0.11 | #5 |
 | #4 • | **MIN** | 61.6% | 52.9% | +0.16 | #3 |
 | #5 • | **VGK** | 60.4% | 52.1% | +0.09 | #6 |
-| #6 • | **DAL** | 57.7% | 51.0% | +0.14 | #8 |
-| #7 • | **FLA** | 57.7% | 49.1% | +0.16 | #9 |
-| #8 • | **T.B** | 57.5% | 52.3% | +0.28 | #10 |
+| #6 ▲+1 | **FLA** | 57.7% | 49.1% | +0.16 | #9 |
+| #7 ▲+1 | **T.B** | 57.5% | 52.3% | +0.28 | #10 |
+| #8 ▼-2 | **DAL** | 57.4% | 50.7% | +0.20 | #8 |
 | #9 • | **UTA** | 56.8% | 53.6% | -0.32 | #14 |
 | #10 • | **EDM** | 56.7% | 49.8% | +0.06 | #4 |
 | #11 • | **WSH** | 56.4% | 53.0% | -0.06 | #22 |
@@ -112,13 +112,13 @@
 | #17 • | **NSH** | 49.7% | 49.0% | +0.13 | #12 |
 | #18 • | **WPG** | 48.5% | 48.0% | +0.09 | #16 |
 | #19 • | **STL** | 48.0% | 48.4% | +0.17 | #11 |
-| #20 • | **DET** | 47.6% | 48.4% | +0.09 | #31 |
-| #21 • | **NYI** | 47.4% | 48.5% | +0.47 | #17 |
-| #22 • | **CBJ** | 46.9% | 49.4% | +0.25 | #26 |
-| #23 • | **PHI** | 46.6% | 48.3% | -0.13 | #30 |
+| #20 ▲+1 | **NYI** | 47.4% | 48.5% | +0.47 | #17 |
+| #21 ▲+1 | **CBJ** | 46.9% | 49.4% | +0.25 | #26 |
+| #22 ▲+1 | **PHI** | 46.6% | 48.3% | -0.13 | #30 |
+| #23 ▼-3 | **DET** | 46.3% | 48.4% | -0.02 | #31 |
 | #24 • | **ANA** | 45.5% | 48.2% | -0.39 | #23 |
 | #25 • | **S.J** | 43.6% | 49.1% | -0.39 | #21 |
-| #26 • | **TOR** | 42.9% | 46.5% | -0.05 | #27 |
+| #26 • | **TOR** | 42.9% | 46.8% | -0.08 | #27 |
 | #27 • | **SEA** | 41.8% | 45.4% | -0.08 | #19 |
 | #28 • | **N.J** | 41.7% | 48.5% | -0.29 | #2 |
 | #29 • | **L.A** | 40.5% | 46.5% | -0.08 | #24 |
@@ -130,7 +130,7 @@
 | :--- | :---: | :---: | :---: |
 | 📈 Underrated | **PIT** | #15 vs #28 | `+13` |
 | 📈 Underrated | **WSH** | #11 vs #22 | `+11` |
-| 📈 Underrated | **DET** | #20 vs #31 | `+11` |
+| 📈 Underrated | **BUF** | #12 vs #20 | `+8` |
 | 📉 Overrated | N.J | #28 vs #2 | `-26` |
 | 📉 Overrated | STL | #19 vs #11 | `-8` |
 | 📉 Overrated | SEA | #27 vs #19 | `-8` |
