@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-10 1:51 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-10 4:35 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-10)
 
@@ -22,7 +22,7 @@
 | EDM@BUF 6p | 🪙 **EDM** ✈️ | 52.2% (`-109`) | -118 (52%) | `+0.5%` |
 
 ### 🥅 Goalies & Alerts
-- **WPG** *(CHI@WPG)* — 🥅 `Knight .889 @ Skinner .886` · 🚑 CHI Out: *Byram, Kane, Bedard* · 5v5 `+4.5%`
+- **WPG** *(CHI@WPG)* — 🥅 `Knight .889 @ Skinner .886` · 🚑 WPG Out: *DeMelo* | CHI Out: *Byram, Kane, Bedard* · 5v5 `+4.5%`
 - **NSH** *(NSH@VAN)* — 🥅 `Saros .910 @ Merilainen 🚨.879` · 🚑 VAN Out: *Pettersson, Buium, Chytil* · 🎯 VAN Backup · 5v5 `+7.6%` · GSAx `+0.56`
 - **NYI** *(CGY@NYI)* — 🥅 `Wolf .873 @ Sorokin .918` · 🚑 CGY Out: *Bahl* · GSAx `+0.48`
 - **WSH** *(WSH@SEA)* — 🥅 `Thompson .886 @ Kokko 🚨.890` · 🚑 WSH Out: *Chychrun* · 🎯 SEA Backup · 5v5 `+7.6%`
