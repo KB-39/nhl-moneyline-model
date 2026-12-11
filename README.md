@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-11 12:52 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-11 3:23 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-11)
 
@@ -10,14 +10,14 @@
 | Game | Pick | Model | ESPN | Edge |
 | :--- | :---: | :---: | :---: | :---: |
 | NYI@CAR 6p | 🔥 **CAR** | 83.8% (`-517`) | -395 (77%) | `+7.2%` |
-| CGY@PHI 6p | 🔥 **PHI** 🐶 | 69.0% (`-222`) | -185 (62%) | `+6.7%` |
-| L.A@S.J 9p | 🟡 **S.J** 🐶 | 56.7% (`-131`) | +110 (46%) | `+11.0%` |
+| CGY@PHI 6p | 🔥 **PHI** 🐶 | 69.0% (`-222`) | -192 (63%) | `+5.9%` |
+| L.A@S.J 9p | 🟡 **S.J** 🐶 | 56.7% (`-131`) | +114 (45%) | `+11.8%` |
 | NYR@DET 6p | 🪙 **DET** 🐶 | 50.5% (`-102`) | -118 (52%) | `-1.2%` |
 
 ### 🥅 Goalies & Alerts
 - **CAR** *(NYI@CAR)* — 🥅 `Varlamov 🚨.895⏳ @ Bussi 🚨.901` · 🚑 NYI Out: *Pulock* · 🚨 Both Backups · 🔋 Rest · 5v5 `+10.1%`
 - **PHI** *(CGY@PHI)* — 🥅 `Cooley 🚨.899 @ Woll .885` · 🚑 CGY Out: *Bahl* · 🎯 CGY Backup · 🔋 Rest
-- **S.J** *(L.A@S.J)* — 🥅 `Kuemper .889 @ Nedeljkovic .873` · 🚑 L.A Out: *Gustafsson* · ⚠️ Mkt Gap +11.0% · 5v5 `+2.6%`
+- **S.J** *(L.A@S.J)* — 🥅 `Kuemper .889 @ Nedeljkovic .873` · 🚑 L.A Out: *Gustafsson* · ⚠️ Mkt Gap +11.8% · 5v5 `+2.6%`
 - **DET** *(NYR@DET)* — 🥅 `Korpisalo 🚨.894 @ Tarasov 🚨.909✅` · 🚨 Both Backups
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
