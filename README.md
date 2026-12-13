@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-12 11:26 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-13 3:43 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-13)
 
@@ -14,10 +14,10 @@
 | ANA@TOR 6p | 🪙 **ANA** ✈️ | 51.3% (`-105`) | +110 (46%) | `+5.5%` |
 
 ### 🥅 Goalies & Alerts
-- **CAR** *(BOS@CAR)* — 🚑 BOS Out: *Zadorov, Pastrnak, Lindholm* · 🔋 Rest · 5v5 `+8.7%`
-- **NYR** *(CBJ@NYR)* — 🔋 Rest
-- **T.B** *(T.B@STL)* — 🚑 T.B Out: *Kucherov, Hagel* | STL Out: *Thomas* · 😴 Both B2B · 5v5 `+3.7%`
-- **ANA** *(ANA@TOR)* — 🚑 TOR Out: *Ekman-Larsson* · 😴 Both B2B
+- **CAR** *(BOS@CAR)* — 🥅 `Swayman .890 @ Kochetkov .913` · 🚑 BOS Out: *Zadorov, Pastrnak, Lindholm* · 🔋 Rest · 5v5 `+8.7%`
+- **NYR** *(CBJ@NYR)* — 🥅 `Talbot .903 @ Korpisalo 🚨.892` · 🚨 NYR Backup · 🔋 Rest
+- **T.B** *(T.B@STL)* — 🥅 `Vasilevskiy .899 @ Hofer .916` · 🚑 T.B Out: *Kucherov, Hagel* | STL Out: *Thomas* · 😴 Both B2B · 5v5 `+3.7%`
+- **ANA** *(ANA@TOR)* — 🥅 `Husso 🚨.864 @ Stolarz 🚨.907` · 🚑 TOR Out: *Ekman-Larsson* · 🚨 Both Backups · 😴 Both B2B
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
 
@@ -25,22 +25,24 @@
 
 | Category | Record | Win % |
 | :--- | :---: | :---: |
-| **Overall (`v2`)** | **101-65** | **60.8%** |
-| Yesterday (`2026-12-12`) | 6-5 | 54.5% |
-| Last 7 Days | 32-17 | 65.3% |
+| **Overall (`v2`)** | **102-66** | **60.7%** |
+| Yesterday (`2026-12-12`) | 7-6 | 53.8% |
+| Last 7 Days | 33-18 | 64.7% |
 | High Conf (`60%+`) | 52-34 | 60.5% |
-| Better Standings (`👑`) | 81-43 | 65.3% |
+| Better Standings (`👑`) | 82-44 | 65.1% |
 | Worse Standings (`🐶`) | 20-22 | 47.6% |
-| Home Picks (`🏠`) | 64-44 | 59.3% |
-| Road Picks (`✈️`) | 37-21 | 63.8% |
+| Home Picks (`🏠`) | 64-45 | 58.7% |
+| Road Picks (`✈️`) | 38-21 | 64.4% |
 
-*Streak: ❄️ L1 · Brier: `0.23701` (`+5.2%` vs 50/50)*
+*Streak: 🔥 W1 · Brier: `0.23719` (`+5.1%` vs 50/50)*
 
 <details>
-<summary>📝 Yesterday Results (2026-12-12 · 6-5)</summary>
+<summary>📝 Yesterday Results (2026-12-12 · 7-6)</summary>
 
 | Final | Pick | Prob | Result |
 | :--- | :---: | :---: | :---: |
+| NSH 3-SEA 2 | **NSH** | 59.4% | ✅ WIN |
+| VAN 3-L.A 2 | **L.A** | 58.2% | ❌ LOSS |
 | WSH 2-COL 0 | **COL** | 61.3% | ❌ LOSS |
 | STL 4-DAL 8 | **DAL** | 61.8% | ✅ WIN |
 | UTA 7-CHI 1 | **UTA** | 67.9% | ✅ WIN |
@@ -61,14 +63,14 @@
 | Tier | Record | Actual % | Model % | Diff |
 | :--- | :---: | :---: | :---: | :---: |
 | 🪙 50-55% | 26-16 | 61.9% | 52.2% | `+9.7%` |
-| 🟡 55-60% | 24-15 | 61.5% | 57.9% | `+3.6%` |
+| 🟡 55-60% | 25-16 | 61.0% | 58.0% | `+3.0%` |
 | 🟢 60-65% | 18-22 | 45.0% | 62.3% | `-17.3%` |
 | 🔥 65%+ | 33-12 | 73.3% | 70.3% | `+3.0%` |
 
 | Month | Record | Win % | Brier |
 | :--- | :---: | :---: | :---: |
 | 2026-11 | 41-36 | 53.2% | `0.25439` |
-| 2026-12 | 60-29 | 67.4% | `0.22197` |
+| 2026-12 | 61-30 | 67.0% | `0.22263` |
 
 | Group | Team | Record | Win % |
 | :--- | :---: | :---: | :---: |
@@ -131,10 +133,12 @@
 </details>
 
 <details>
-<summary>📜 Full v2 Season Log (166 Games)</summary>
+<summary>📜 Full v2 Season Log (168 Games)</summary>
 
 | Date | Final | Pick | Result |
 | :--- | :--- | :---: | :---: |
+| 2026-12-12 | NSH 3-SEA 2 | NSH (59.4%) | ✅ WIN |
+| 2026-12-12 | VAN 3-L.A 2 | L.A (58.2%) | ❌ LOSS |
 | 2026-12-12 | WSH 2-COL 0 | COL (61.3%) | ❌ LOSS |
 | 2026-12-12 | STL 4-DAL 8 | DAL (61.8%) | ✅ WIN |
 | 2026-12-12 | UTA 7-CHI 1 | UTA (67.9%) | ✅ WIN |
