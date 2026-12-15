@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-15 8:19 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-15 10:07 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-15)
 
@@ -16,23 +16,23 @@
 | L.A@DET 6:30p | 🟡 **DET** 🐶 | 59.7% (`-148`) | -112 (50%) | `+9.3%` |
 | NYI@UTA 8p | 🟡 **UTA** | 57.6% (`-136`) | -125 (53%) | `+4.3%` |
 | NYR@N.J 6p | 🟡 **NYR** 🐶 ✈️ | 55.1% (`-123`) | +195 (32%) | `+22.6%` |
-| T.B@PIT 6p | 🪙 **T.B** ✈️ | 52.4% (`-110`) | -130 (54%) | `-1.9%` |
+| T.B@PIT 6p | 🪙 **T.B** ✈️ | 52.4% (`-110`) | -135 (55%) | `-2.8%` |
 | WPG@STL 7p | 🪙 **STL** | 51.7% (`-107`) | -130 (54%) | `-2.5%` |
 | WSH@DAL 8:30p | 🪙 **DAL** | 51.4% (`-106`) | -120 (52%) | `-0.8%` |
-| FLA@BOS 6p | 🪙 **BOS** 🐶 | 51.1% (`-105`) | -110 (50%) | `+1.1%` |
+| FLA@BOS 6p | 🪙 **BOS** 🐶 | 51.1% (`-105`) | -105 (49%) | `+2.2%` |
 
 ### 🥅 Goalies & Alerts
-- **CAR** *(CAR@CBJ)* — 🥅 `Bussi 🚨.905 @ Talbot .903` · 🚨 CAR Backup · 5v5 `+10.1%`
+- **CAR** *(CAR@CBJ)* — 🥅 `Bussi 🚨.905 @ Greaves 🚨.896⏳` · 🚨 Both Backups · 5v5 `+10.1%`
 - **MIN** *(TOR@MIN)* — 🥅 `Stolarz 🚨.907 @ Wallstedt .911✅` · 🚑 MIN Out: *Kaprizov* | TOR Out: *Ekman-Larsson* · 🎯 TOR Backup · 5v5 `+6.2%`
-- **BUF** *(CGY@BUF)* — 🥅 `Wolf .879 @ Luukkonen .885` · 🚑 BUF Out: *Samuelsson, Ostlund* | CGY Out: *Bahl* · ⚠️ BUF B2B · 5v5 `+4.1%`
+- **BUF** *(CGY@BUF)* — 🥅 `Wolf .879 @ Luukkonen .885⏳` · 🚑 BUF Out: *Samuelsson, Ostlund* | CGY Out: *Bahl* · ⚠️ BUF B2B · 5v5 `+4.1%`
 - **NSH** *(SEA@NSH)* — 🥅 `Grubauer .895 @ Saros .913` · 5v5 `+4.3%` · GSAx `+0.31`
-- **DET** *(L.A@DET)* — 🥅 `Kuemper .890 @ Postava 🚨.897` · 🚨 DET Backup
+- **DET** *(L.A@DET)* — 🥅 `Kuemper .890 @ Postava 🚨.897⏳` · 🚨 DET Backup
 - **UTA** *(NYI@UTA)* — 🥅 `Sorokin .917 @ Cossa 🚨.868` · 🚑 UTA Out: *Sergachev* | NYI Out: *Pulock* · 🚨 UTA Backup · ⚠️ UTA B2B · 5v5 `+4.6%`
-- **NYR** *(NYR@N.J)* — 🥅 `Korpisalo 🚨.892 @ Hellebuyck .911` · 🚑 N.J Out: *Pesce* · 🚨 NYR Backup · ⚠️ Mkt Gap +22.6% · GSAx `+0.37`
-- **T.B** *(T.B@PIT)* — 🥅 `Vasilevskiy .899 @ Silovs .879` · 🚑 T.B Out: *Hagel* | PIT Out: *Riemsdyk* · GSAx `+0.38`
+- **NYR** *(NYR@N.J)* — 🥅 `Korpisalo 🚨.892 @ Hellebuyck .911⏳` · 🚑 N.J Out: *Pesce* · 🚨 NYR Backup · ⚠️ Mkt Gap +22.6% · GSAx `+0.37`
+- **T.B** *(T.B@PIT)* — 🥅 `Vasilevskiy .899 @ Silovs .879⏳` · 🚑 T.B Out: *Kucherov, Hagel* | PIT Out: *Riemsdyk* · GSAx `+0.38`
 - **STL** *(WPG@STL)* — 🥅 `Skinner .886 @ Hofer .916` · 🚑 WPG Out: *DeMelo*
 - **DAL** *(WSH@DAL)* — 🥅 `Thompson .888 @ Oettinger .910` · 🚑 WSH Out: *Chychrun*
-- **BOS** *(FLA@BOS)* — 🥅 `Markstrom .904✅ @ Swayman .890` · 🚑 BOS Out: *Zadorov, Pastrnak, Lindholm* | FLA Out: *Tkachuk* · 🔋 Rest
+- **BOS** *(FLA@BOS)* — 🥅 `Markstrom .904✅ @ Swayman .890⏳` · 🚑 BOS Out: *Zadorov, Pastrnak, Lindholm* | FLA Out: *Tkachuk* · 🔋 Rest
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
 
