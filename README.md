@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-17 12:45 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-17 4:23 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-17)
 
@@ -10,22 +10,22 @@
 | Game | Pick | Model | ESPN | Edge |
 | :--- | :---: | :---: | :---: | :---: |
 | CGY@T.B 6p | 🔥 **T.B** | 73.5% (`-278`) | -238 (68%) | `+6.0%` |
-| CAR@UTA 8p | 🔥 **CAR** ✈️ | 66.5% (`-199`) | -198 (64%) | `+2.8%` |
-| DET@WSH 6p | 🔥 **WSH** | 65.4% (`-189`) | -198 (64%) | `+1.7%` |
+| CAR@UTA 8p | 🔥 **CAR** ✈️ | 66.5% (`-199`) | -192 (63%) | `+3.4%` |
+| DET@WSH 6p | 🔥 **WSH** | 65.4% (`-189`) | -175 (61%) | `+4.5%` |
 | L.A@PIT 6p | 🟢 **PIT** 🐶 | 64.4% (`-181`) | -122 (53%) | `+11.8%` |
-| STL@BOS 6p | 🟡 **BOS** | 57.1% (`-133`) | -142 (56%) | `+0.8%` |
+| STL@BOS 6p | 🟡 **BOS** | 57.1% (`-133`) | -155 (58%) | `-1.2%` |
 | SEA@CBJ 6p | 🪙 **CBJ** 🐶 | 54.4% (`-119`) | -192 (63%) | `-8.7%` |
-| TOR@N.J 6:30p | 🪙 **N.J** | 51.0% (`-104`) | -230 (67%) | `-15.9%` |
-| DAL@EDM 7p | 🪙 **DAL** 🐶 ✈️ | 50.3% (`-101`) | -105 (49%) | `+1.4%` |
+| TOR@N.J 6:30p | 🪙 **N.J** | 51.0% (`-104`) | -205 (64%) | `-13.5%` |
+| DAL@EDM 7p | 🪙 **DAL** 🐶 ✈️ | 50.3% (`-101`) | -102 (48%) | `+2.1%` |
 
 ### 🥅 Goalies & Alerts
 - **T.B** *(CGY@T.B)* — 🥅 `Wolf .878✅ @ Hildeby .867✅` · 🚑 T.B Out: *Hagel* | CGY Out: *Bahl* · 5v5 `+6.3%`
 - **CAR** *(CAR@UTA)* — 🥅 `Bussi 🚨.905⏳ @ Vejmelka .881⏳` · 🚑 UTA Out: *Sergachev* · 🚨 CAR Backup · 5v5 `+5.3%` · GSAx `+0.54`
 - **WSH** *(DET@WSH)* — 🥅 `Postava 🚨.942✅ @ Thompson .891⏳` · 🚑 WSH Out: *Chychrun* · 🎯 DET Backup · 5v5 `+5.4%`
 - **PIT** *(L.A@PIT)* — 🥅 `Kuemper .890⏳ @ Murashov 🚨.893✅` · 🚑 PIT Out: *Riemsdyk* · 🚨 PIT Backup · ⚠️ Mkt Gap +11.8% · 5v5 `+5.1%`
-- **BOS** *(STL@BOS)* — 🥅 `Hofer .918 @ Swayman .891✅` · 🚑 BOS Out: *Pastrnak, Lindholm, Zadorov*
+- **BOS** *(STL@BOS)* — 🥅 `Hofer .918 @ Swayman .891✅` · 🚑 BOS Out: *Lindholm, Zadorov*
 - **CBJ** *(SEA@CBJ)* — 🥅 `Grubauer .899 @ Talbot .898✅` · 5v5 `+2.9%`
-- **N.J** *(TOR@N.J)* — 🥅 `Stolarz 🚨.909 @ Hellebuyck .911⏳` · 🚑 N.J Out: *Pesce* · 🎯 TOR Backup · ⚠️ Mkt Gap -15.9%
+- **N.J** *(TOR@N.J)* — 🥅 `Stolarz 🚨.909 @ Hellebuyck .911⏳` · 🚑 N.J Out: *Pesce* · 🎯 TOR Backup · ⚠️ Mkt Gap -13.5%
 - **DAL** *(DAL@EDM)* — 🥅 `DeSmith 🚨.875✅ @ Levi .901✅` · 🚨 DAL Backup
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
