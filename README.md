@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-16 3:58 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-16 6:31 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-16)
 
@@ -10,15 +10,15 @@
 | Game | Pick | Model | ESPN | Edge |
 | :--- | :---: | :---: | :---: | :---: |
 | NYI@COL 8p | 🔥 **COL** | 76.8% (`-331`) | -265 (70%) | `+7.2%` |
-| S.J@VGK 9p | 🔥 **VGK** | 67.8% (`-211`) | -238 (68%) | `+0.3%` |
-| VAN@ANA 8p | 🔥 **ANA** | 66.8% (`-201`) | -278 (70%) | `-3.7%` |
+| S.J@VGK 9p | 🔥 **VGK** | 67.8% (`-211`) | -250 (69%) | `-0.7%` |
+| VAN@ANA 8p | 🔥 **ANA** | 66.8% (`-201`) | -265 (70%) | `-2.8%` |
 | NYR@PHI 6:30p | 🟡 **PHI** 🐶 | 56.5% (`-130`) | -155 (58%) | `-1.8%` |
 
 ### 🥅 Goalies & Alerts
 - **COL** *(NYI@COL)* — 🥅 `Varlamov 🚨.895⏳ @ Nabokov 🚨.905✅` · 🚑 COL Out: *MacKinnon* | NYI Out: *Pulock* · 🚨 Both Backups · 🔋 Rest · 5v5 `+6.3%`
 - **VGK** *(S.J@VGK)* — 🥅 `Askarov .886✅ @ Hill 🚨.901` · 🚨 VGK Backup · 5v5 `+2.8%` · GSAx `+0.43`
 - **ANA** *(VAN@ANA)* — 🥅 `Merilainen 🚨.875✅ @ Husso 🚨.865✅` · 🚑 VAN Out: *Buium, Chytil* · 🚨 Both Backups · 5v5 `+5.7%`
-- **PHI** *(NYR@PHI)* — 🥅 `Garand .901⏳ @ Woll .893✅` · 🔋 Rest
+- **PHI** *(NYR@PHI)* — 🥅 `Garand .901✅ @ Woll .893✅` · 🔋 Rest
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
 
