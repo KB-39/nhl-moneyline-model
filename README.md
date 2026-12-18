@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-17 4:23 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-17 7:37 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-17)
 
@@ -19,14 +19,14 @@
 | DAL@EDM 7p | 🪙 **DAL** 🐶 ✈️ | 50.3% (`-101`) | -102 (48%) | `+2.1%` |
 
 ### 🥅 Goalies & Alerts
-- **T.B** *(CGY@T.B)* — 🥅 `Wolf .878✅ @ Hildeby .867✅` · 🚑 T.B Out: *Hagel* | CGY Out: *Bahl* · 5v5 `+6.3%`
-- **CAR** *(CAR@UTA)* — 🥅 `Bussi 🚨.905⏳ @ Vejmelka .881⏳` · 🚑 UTA Out: *Sergachev* · 🚨 CAR Backup · 5v5 `+5.3%` · GSAx `+0.54`
-- **WSH** *(DET@WSH)* — 🥅 `Postava 🚨.942✅ @ Thompson .891⏳` · 🚑 WSH Out: *Chychrun* · 🎯 DET Backup · 5v5 `+5.4%`
-- **PIT** *(L.A@PIT)* — 🥅 `Kuemper .890⏳ @ Murashov 🚨.893✅` · 🚑 PIT Out: *Riemsdyk* · 🚨 PIT Backup · ⚠️ Mkt Gap +11.8% · 5v5 `+5.1%`
-- **BOS** *(STL@BOS)* — 🥅 `Hofer .918 @ Swayman .891✅` · 🚑 BOS Out: *Lindholm, Zadorov*
-- **CBJ** *(SEA@CBJ)* — 🥅 `Grubauer .899 @ Talbot .898✅` · 5v5 `+2.9%`
-- **N.J** *(TOR@N.J)* — 🥅 `Stolarz 🚨.909 @ Hellebuyck .911⏳` · 🚑 N.J Out: *Pesce* · 🎯 TOR Backup · ⚠️ Mkt Gap -13.5%
-- **DAL** *(DAL@EDM)* — 🥅 `DeSmith 🚨.875✅ @ Levi .901✅` · 🚨 DAL Backup
+- **T.B** *(CGY@T.B)* — 🥅 `Wolf .879✅ @ Hildeby .868✅` · 🚑 T.B Out: *Hagel* | CGY Out: *Bahl* · 5v5 `+6.3%`
+- **CAR** *(CAR@UTA)* — 🥅 `Bussi 🚨.905⏳ @ Vejmelka .881✅` · 🚨 CAR Backup · 5v5 `+5.3%` · GSAx `+0.54`
+- **WSH** *(DET@WSH)* — 🥅 `Postava 🚨.949✅ @ Thompson .890✅` · 🚑 WSH Out: *Chychrun* · 🎯 DET Backup · 5v5 `+5.4%`
+- **PIT** *(L.A@PIT)* — 🥅 `Kuemper .888✅ @ Murashov 🚨.895✅` · 🚑 PIT Out: *Riemsdyk* · 🚨 PIT Backup · ⚠️ Mkt Gap +11.8% · 5v5 `+5.1%`
+- **BOS** *(STL@BOS)* — 🥅 `Hofer .919✅ @ Swayman .888✅` · 🚑 BOS Out: *Lindholm, Zadorov*
+- **CBJ** *(SEA@CBJ)* — 🥅 `Grubauer .900✅ @ Talbot .896✅` · 5v5 `+2.9%`
+- **N.J** *(TOR@N.J)* — 🥅 `Stolarz 🚨.908✅ @ Hellebuyck .912✅` · 🚑 N.J Out: *Pesce* · 🎯 TOR Backup · ⚠️ Mkt Gap -13.5%
+- **DAL** *(DAL@EDM)* — 🥅 `DeSmith 🚨.877✅ @ Levi .901✅` · 🚨 DAL Backup
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
 
