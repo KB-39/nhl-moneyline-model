@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-18 12:29 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-18 4:20 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-18)
 
@@ -11,19 +11,19 @@
 | :--- | :---: | :---: | :---: | :---: |
 | CHI@OTT 12p | 🔥 **OTT** | 78.4% (`-364`) | -375 (76%) | `+2.7%` |
 | ANA@MIN 7p | 🔥 **MIN** | 66.7% (`-200`) | -192 (63%) | `+3.6%` |
-| NYI@VGK 9p | 🔥 **VGK** | 65.4% (`-189`) | -185 (62%) | `+3.1%` |
-| DET@PHI 6p | 🟢 **PHI** | 62.5% (`-166`) | -166 (60%) | `+2.5%` |
+| NYI@VGK 9p | 🔥 **VGK** | 65.4% (`-189`) | -175 (61%) | `+4.5%` |
+| DET@PHI 6p | 🟢 **PHI** | 62.5% (`-166`) | -148 (57%) | `+5.2%` |
 | SEA@PIT 6p | 🟢 **PIT** 🐶 | 61.1% (`-157`) | -192 (63%) | `-2.0%` |
 | MTL@BUF 6:30p | 🟡 **BUF** 🐶 | 55.5% (`-125`) | +102 (47%) | `+8.1%` |
-| NSH@NYR 6p | 🪙 **NYR** 🐶 | 54.5% (`-120`) | -105 (49%) | `+5.6%` |
+| NSH@NYR 6p | 🪙 **NYR** 🐶 | 54.5% (`-120`) | -102 (48%) | `+6.2%` |
 | CAR@COL 8p | 🪙 **CAR** ✈️ | 50.5% (`-102`) | -120 (52%) | `-1.7%` |
 
 ### 🥅 Goalies & Alerts
-- **OTT** *(CHI@OTT)* — 🥅 `Commesso 🚨.910✅ @ Ullmark .931✅` · 🚑 CHI Out: *Byram, Kane, Bedard* · 🎯 CHI Backup · 5v5 `+10.6%` · GSAx `+0.30`
-- **MIN** *(ANA@MIN)* — 🥅 `Husso 🚨.867 @ Gustavsson 🚨.865⏳` · 🚑 MIN Out: *Kaprizov* · 🚨 Both Backups · 5v5 `+5.4%` · GSAx `+0.45`
-- **VGK** *(NYI@VGK)* — 🥅 `Sorokin .917 @ Hart .883` · 🚑 NYI Out: *Pulock* · 5v5 `+3.0%`
+- **OTT** *(CHI@OTT)* — 🥅 `Commesso 🚨.917✅ @ Ullmark .928✅` · 🚑 CHI Out: *Byram, Kane, Bedard* · 🎯 CHI Backup · 5v5 `+10.6%` · GSAx `+0.30`
+- **MIN** *(ANA@MIN)* — 🥅 `Husso 🚨.867⏳ @ Gustavsson 🚨.865⏳` · 🚑 MIN Out: *Kaprizov* · 🚨 Both Backups · 5v5 `+5.4%` · GSAx `+0.45`
+- **VGK** *(NYI@VGK)* — 🥅 `Sorokin .917✅ @ Hart .883⏳` · 🚑 NYI Out: *Pulock* · 5v5 `+3.0%`
 - **PHI** *(DET@PHI)* — 🥅 `Tarasov 🚨.894 @ Woll .894✅` · 🎯 DET Backup · 🔋 Rest
-- **PIT** *(SEA@PIT)* — 🥅 `Daccord 🚨.874 @ Silovs .880` · 🚑 PIT Out: *Riemsdyk* · 🎯 SEA Backup · 😴 Both B2B · 5v5 `+6.1%`
+- **PIT** *(SEA@PIT)* — 🥅 `Daccord 🚨.874 @ Silovs .880✅` · 🚑 PIT Out: *Rakell, Riemsdyk* · 🎯 SEA Backup · 😴 Both B2B · 5v5 `+6.1%`
 - **BUF** *(MTL@BUF)* — 🥅 `Dobes 🚨.872✅ @ Ellis 🚨.875⏳` · 🚑 BUF Out: *Samuelsson, Ostlund* | MTL Out: *Guhle* · 🚨 Both Backups
 - **NYR** *(NSH@NYR)* — 🥅 `Saros .907✅ @ Korpisalo 🚨.893✅` · 🚨 NYR Backup
 - **CAR** *(CAR@COL)* — 🥅 `Kochetkov .913 @ Wedgewood 🚨.892✅` · 🚑 COL Out: *MacKinnon* · 🎯 COL Backup · ⚠️ CAR B2B · 5v5 `+3.6%`
