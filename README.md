@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-18 9:54 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-18 12:29 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-18)
 
@@ -19,14 +19,14 @@
 | CAR@COL 8p | 🪙 **CAR** ✈️ | 50.5% (`-102`) | -120 (52%) | `-1.7%` |
 
 ### 🥅 Goalies & Alerts
-- **OTT** *(CHI@OTT)* — 🥅 `Commesso 🚨.910⏳ @ Ullmark .931✅` · 🚑 CHI Out: *Byram, Kane, Bedard* · 🎯 CHI Backup · 5v5 `+10.6%` · GSAx `+0.30`
+- **OTT** *(CHI@OTT)* — 🥅 `Commesso 🚨.910✅ @ Ullmark .931✅` · 🚑 CHI Out: *Byram, Kane, Bedard* · 🎯 CHI Backup · 5v5 `+10.6%` · GSAx `+0.30`
 - **MIN** *(ANA@MIN)* — 🥅 `Husso 🚨.867 @ Gustavsson 🚨.865⏳` · 🚑 MIN Out: *Kaprizov* · 🚨 Both Backups · 5v5 `+5.4%` · GSAx `+0.45`
 - **VGK** *(NYI@VGK)* — 🥅 `Sorokin .917 @ Hart .883` · 🚑 NYI Out: *Pulock* · 5v5 `+3.0%`
 - **PHI** *(DET@PHI)* — 🥅 `Tarasov 🚨.894 @ Woll .894✅` · 🎯 DET Backup · 🔋 Rest
 - **PIT** *(SEA@PIT)* — 🥅 `Daccord 🚨.874 @ Silovs .880` · 🚑 PIT Out: *Riemsdyk* · 🎯 SEA Backup · 😴 Both B2B · 5v5 `+6.1%`
-- **BUF** *(MTL@BUF)* — 🥅 `Dobes 🚨.872 @ Ellis 🚨.875⏳` · 🚑 BUF Out: *Samuelsson, Ostlund* | MTL Out: *Guhle* · 🚨 Both Backups
-- **NYR** *(NSH@NYR)* — 🥅 `Annunen 🚨.868 @ Korpisalo 🚨.893` · 🚨 Both Backups
-- **CAR** *(CAR@COL)* — 🥅 `Kochetkov .913 @ Wedgewood 🚨.892` · 🚑 COL Out: *MacKinnon* · 🎯 COL Backup · ⚠️ CAR B2B · 5v5 `+3.6%`
+- **BUF** *(MTL@BUF)* — 🥅 `Dobes 🚨.872✅ @ Ellis 🚨.875⏳` · 🚑 BUF Out: *Samuelsson, Ostlund* | MTL Out: *Guhle* · 🚨 Both Backups
+- **NYR** *(NSH@NYR)* — 🥅 `Saros .907✅ @ Korpisalo 🚨.893✅` · 🚨 NYR Backup
+- **CAR** *(CAR@COL)* — 🥅 `Kochetkov .913 @ Wedgewood 🚨.892✅` · 🚑 COL Out: *MacKinnon* · 🎯 COL Backup · ⚠️ CAR B2B · 5v5 `+3.6%`
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
 
