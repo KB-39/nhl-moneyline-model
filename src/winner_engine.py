@@ -12,6 +12,7 @@ import pytz
 
 # V2 MODEL: HL=35, OffKeep=0.35, C=2.0, Platt=False (12 features, trained on 2016-2025 NHL-API reconciled targets).
 # QOL LAYERS: ESPN Live Moneyline Odds + De-vigged Consensus + Star-Only Skater Injuries (On/Off Net xGD).
+# PATCH: Canonicalizes MoneyPuck renamed team codes (NJD/TBL/SJS/LAK -> N.J/T.B/S.J/L.A) + staleness alarm.
 
 NHL_TO_MP = {
     "ANA": "ANA", "BOS": "BOS", "BUF": "BUF", "CAR": "CAR", "CBJ": "CBJ", "CGY": "CGY",
@@ -20,6 +21,13 @@ NHL_TO_MP = {
     "NYR": "NYR", "OTT": "OTT", "PHI": "PHI", "PIT": "PIT", "SJS": "S.J", "SEA": "SEA",
     "STL": "STL", "TBL": "T.B", "TOR": "TOR", "UTA": "UTA", "UTM": "UTA", "VAN": "VAN",
     "VGK": "VGK", "WSH": "WSH", "WPG": "WPG"
+}
+
+MP_TO_CANON = {
+    "NJD": "N.J", "NJ": "N.J",
+    "TBL": "T.B", "TB": "T.B",
+    "SJS": "S.J", "SJ": "S.J",
+    "LAK": "L.A", "LA": "L.A"
 }
 
 ESPN_TO_MP = {
@@ -213,7 +221,7 @@ def fetch_star_skaters(today_date_obj):
 
             for _, row in star_df.iterrows():
                 tm_raw = str(row['team'])
-                tm_mp = NHL_TO_MP.get(tm_raw, tm_raw)
+                tm_mp = NHL_TO_MP.get(tm_raw, MP_TO_CANON.get(tm_raw, tm_raw))
                 norm_n = normalize_name(row['name'])
 
                 on_hrs = float(row['icetime']) / 3600.0
@@ -311,6 +319,8 @@ def fetch_team_starters(today_date_obj):
         if resp.status_code == 200:
             df_g = pd.read_csv(io.StringIO(resp.text))
             df_g = df_g[df_g['situation'] == 'all'].copy()
+            # Fix: canonicalize NJD/TBL/SJS/LAK -> N.J/T.B/S.J/L.A so backup tags match
+            df_g['team'] = df_g['team'].replace(MP_TO_CANON)
             for team, grp in df_g.groupby('team'):
                 sorted_g = grp.sort_values(by='icetime', ascending=False)
                 ranks = {}
@@ -552,6 +562,10 @@ def get_v2_features(today_date_obj, cfg, b2b_teams, b2b_api_ok):
     r.raise_for_status()
     df = pd.read_csv(io.StringIO(r.text))
 
+    # Fix: stitch MoneyPuck renamed team codes (NJD/TBL/SJS/LAK) into canonical timeline (N.J/T.B/S.J/L.A)
+    df['team'] = df['team'].replace(MP_TO_CANON)
+    df = df.drop_duplicates(subset=['gameId', 'team', 'situation'])
+
     today_int = int(today_date_obj.strftime("%Y%m%d"))
     df = df[(df['season'] >= 2015) & (df['gameDate'] < today_int)].copy()
 
@@ -623,6 +637,12 @@ def get_v2_features(today_date_obj, cfg, b2b_teams, b2b_api_ok):
             d_pk *= offseason_keep
             d_fin *= offseason_keep
             d_gp *= offseason_keep
+
+        # Staleness alarm for active teams (R7)
+        if team in set(NHL_TO_MP.values()) and last_gdate is not None:
+            last_dt = datetime.strptime(str(last_gdate), "%Y%m%d").date()
+            if (today_date_obj - last_dt).days > 25:
+                print(f"WARNING: STALE TEAM DATA -> {team} last_gdate={last_gdate}")
 
         if b2b_api_ok:
             is_b2b = 1 if team in b2b_teams else 0
@@ -915,7 +935,6 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         df_v2 = pd.DataFrame()
         df_v1 = pd.DataFrame()
 
-    # SECTION 2: CLEAN 3-COLUMN VERTICAL SCORECARD
     lines.extend(["", "## 📊 v2 Live Record", ""])
     if not df_v2.empty:
         total_g = len(df_v2)
@@ -982,7 +1001,6 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         lines.append(f"| Road Picks (`✈️`) | {aw}-{al} | {a_acc} |")
         lines.extend(["", f"*Streak: {streak_str} · Brier: `{brier:.5f}` (`{brier_skill:+.1%}` vs 50/50)*"])
 
-        # DRAWER 1: YESTERDAY RESULTS
         lines.extend([
             "",
             "<details>",
@@ -999,7 +1017,6 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
             )
         lines.extend(["", "</details>"])
 
-        # DRAWER 2: CALIBRATION TIERS, MONTHLY & TEAM SPLITS
         df_v2['month'] = df_v2['date'].astype(str).str[:7]
         team_stats = []
         for tm, grp in df_v2.groupby('predicted_winner'):
@@ -1046,7 +1063,6 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
     else:
         lines.append("*0-0 (v2 tracking starts cleanly with the next NHL slate).*")
 
-    # DRAWER 3: POWER INDEX, WATCHLIST & ALL 32 TEAMS
     if power_rows:
         lines.extend([
             "",
@@ -1072,7 +1088,6 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
                     lines.append(f"| 📉 Overrated | {r['team']} | #{r['model_rank']} vs {r['nhl_rank']} | `{r['rank_diff']}` |")
         lines.extend(["", "</details>"])
 
-    # DRAWER 4: FULL V2 SEASON LOG
     if not df_v2.empty and len(df_v2) > len(sub_last):
         lines.extend([
             "",
@@ -1090,7 +1105,6 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
             )
         lines.extend(["", "</details>"])
 
-    # DRAWER 5: V1 LEGACY ARCHIVE
     if not df_v1.empty:
         v1_w = int(df_v1['correct'].sum())
         v1_l = len(df_v1) - v1_w
@@ -1150,7 +1164,7 @@ def run():
 
     with open("docs/STATE.md", "w") as f:
         f.write(
-            f"# STATE\nPhase: v2 Live (3-Col Vertical Scorecard + Clean Drawers)\n"
+            f"# STATE\nPhase: v2 Live (MP Team Code Fix Active)\n"
             f"Last Run: {now_ct_str}\n"
             f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games today, README.md updated.\n"
         )
