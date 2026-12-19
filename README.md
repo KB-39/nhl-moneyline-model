@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-19 9:02 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-19 11:58 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-19)
 
@@ -9,25 +9,25 @@
 
 | Game | Pick | Model | ESPN | Edge |
 | :--- | :---: | :---: | :---: | :---: |
-| CGY@FLA 12p | 🔥 **FLA** | 72.0% (`-257`) | -250 (69%) | `+3.5%` |
+| CGY@FLA 12p | 🔥 **FLA** | 72.0% (`-257`) | -265 (70%) | `+2.4%` |
 | STL@WSH 6p | 🟢 **WSH** | 63.8% (`-177`) | -175 (61%) | `+2.9%` |
 | BOS@N.J 11a | 🟢 **N.J** | 62.7% (`-168`) | -205 (64%) | `-1.8%` |
-| T.B@TOR 6p | 🟢 **T.B** ✈️ | 62.6% (`-167`) | -148 (57%) | `+5.4%` |
-| MTL@MIN 6p | 🟢 **MIN** | 60.7% (`-154`) | -155 (58%) | `+2.4%` |
+| T.B@TOR 6p | 🟢 **T.B** ✈️ | 62.6% (`-167`) | -135 (55%) | `+7.4%` |
+| MTL@MIN 6p | 🟢 **MIN** | 60.7% (`-154`) | -166 (60%) | `+0.7%` |
 | S.J@VAN 9p | 🟢 **S.J** ✈️ | 60.3% (`-152`) | -162 (59%) | `+1.0%` |
-| DAL@WPG 6p | 🟡 **DAL** ✈️ | 56.1% (`-128`) | -142 (56%) | `-0.2%` |
-| L.A@CBJ 6p | 🪙 **L.A** 🐶 ✈️ | 52.9% (`-112`) | -105 (49%) | `+4.0%` |
+| DAL@WPG 6p | 🟡 **DAL** ✈️ | 56.1% (`-128`) | -148 (57%) | `-1.1%` |
+| L.A@CBJ 6p | 🪙 **L.A** 🐶 ✈️ | 52.9% (`-112`) | -112 (50%) | `+2.5%` |
 | UTA@EDM 2:30p | 🪙 **EDM** | 51.8% (`-107`) | -120 (52%) | `-0.4%` |
 
 ### 🥅 Goalies & Alerts
-- **FLA** *(CGY@FLA)* — 🥅 `Cooley 🚨.898 @ Markstrom .903` · 🚑 CGY Out: *Parekh, Bahl* · 🎯 CGY Backup · 5v5 `+3.6%`
-- **WSH** *(STL@WSH)* — 🥅 `Hofer .918 @ Thompson .890` · 🚑 WSH Out: *Chychrun* · 5v5 `+4.7%`
+- **FLA** *(CGY@FLA)* — 🥅 `Cooley 🚨.898✅ @ Markstrom .903✅` · 🚑 CGY Out: *Parekh, Bahl* · 🎯 CGY Backup · 5v5 `+3.6%`
+- **WSH** *(STL@WSH)* — 🥅 `Hofer .918 @ Thompson .890✅` · 🚑 WSH Out: *Chychrun* · 5v5 `+4.7%`
 - **N.J** *(BOS@N.J)* — 🥅 `DiPietro 🚨.923✅ @ Allen 🚨.875✅` · 🚑 N.J Out: *Pesce* | BOS Out: *Borgen, Lindholm, Zadorov* · 🚨 Both Backups · 5v5 `+4.0%`
-- **T.B** *(T.B@TOR)* — 🥅 `Vasilevskiy .897 @ Stolarz .909` · 🚑 T.B Out: *Hagel* · 5v5 `+6.4%`
-- **MIN** *(MTL@MIN)* — 🥅 `Fowler .907 @ Wallstedt .910✅` · 🚑 MIN Out: *Kaprizov* | MTL Out: *Guhle* · 😴 Both B2B · 5v5 `+2.9%`
-- **S.J** *(S.J@VAN)* — 🥅 `Askarov .887 @ Merilainen 🚨.876` · 🚑 VAN Out: *Buium, Chytil* · 🎯 VAN Backup · 5v5 `+5.7%`
-- **DAL** *(DAL@WPG)* — 🥅 `Oettinger .908 @ Skinner .891` · 🚑 WPG Out: *DeMelo* · 5v5 `+2.8%`
-- **L.A** *(L.A@CBJ)* — 🥅 `Forsberg 🚨.906 @ Talbot .897` · 🚨 L.A Backup
+- **T.B** *(T.B@TOR)* — 🥅 `Hildeby 🚨.870✅ @ Stolarz .909⏳` · 🚑 T.B Out: *Hagel* · 🚨 T.B Backup · 5v5 `+6.4%`
+- **MIN** *(MTL@MIN)* — 🥅 `Fowler .907✅ @ Wallstedt .910✅` · 🚑 MTL Out: *Guhle* · 😴 Both B2B · 5v5 `+2.9%`
+- **S.J** *(S.J@VAN)* — 🥅 `Askarov .887 @ Merilainen 🚨.876⏳` · 🚑 VAN Out: *Buium, Chytil* · 🎯 VAN Backup · 5v5 `+5.7%`
+- **DAL** *(DAL@WPG)* — 🥅 `Oettinger .908✅ @ Skinner .891⏳` · 🚑 WPG Out: *DeMelo* · 5v5 `+2.8%`
+- **L.A** *(L.A@CBJ)* — 🥅 `Forsberg 🚨.906✅ @ Greaves 🚨.890✅` · 🚨 Both Backups
 - **EDM** *(UTA@EDM)* — 🥅 `Vejmelka .887 @ Jarry 🚨.908✅` · 🚨 EDM Backup · GSAx `+0.31`
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
