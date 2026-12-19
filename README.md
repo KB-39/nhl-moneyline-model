@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-18 6:51 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-18 7:28 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-18)
 
@@ -20,7 +20,7 @@
 
 ### 🥅 Goalies & Alerts
 - **OTT** *(CHI@OTT)* — 🥅 `Commesso 🚨.917✅ @ Ullmark .928✅` · 🚑 CHI Out: *Byram, Kane, Bedard* · 🎯 CHI Backup · 5v5 `+10.6%` · GSAx `+0.30`
-- **MIN** *(ANA@MIN)* — 🥅 `Husso 🚨.867⏳ @ Gustavsson 🚨.865✅` · 🚑 MIN Out: *Kaprizov* · 🚨 Both Backups · 5v5 `+5.4%` · GSAx `+0.45`
+- **MIN** *(ANA@MIN)* — 🥅 `Husso 🚨.867✅ @ Gustavsson 🚨.865✅` · 🚑 MIN Out: *Kaprizov* · 🚨 Both Backups · 5v5 `+5.4%` · GSAx `+0.45`
 - **VGK** *(NYI@VGK)* — 🥅 `Sorokin .917✅ @ Hart .883⏳` · 🚑 NYI Out: *Pulock* · 5v5 `+3.0%`
 - **PHI** *(DET@PHI)* — 🥅 `Gibson .861✅ @ Woll .895✅` · 🔋 Rest
 - **PIT** *(SEA@PIT)* — 🥅 `Daccord 🚨.874✅ @ Silovs .880✅` · 🚑 PIT Out: *Malkin, Rakell, Riemsdyk* · 🎯 SEA Backup · 😴 Both B2B · 5v5 `+6.1%`
