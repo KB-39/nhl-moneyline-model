@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-19 11:58 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-19 3:37 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-19)
 
@@ -10,7 +10,7 @@
 | Game | Pick | Model | ESPN | Edge |
 | :--- | :---: | :---: | :---: | :---: |
 | CGY@FLA 12p | 🔥 **FLA** | 72.0% (`-257`) | -265 (70%) | `+2.4%` |
-| STL@WSH 6p | 🟢 **WSH** | 63.8% (`-177`) | -175 (61%) | `+2.9%` |
+| STL@WSH 6p | 🟢 **WSH** | 63.8% (`-177`) | -180 (62%) | `+2.2%` |
 | BOS@N.J 11a | 🟢 **N.J** | 62.7% (`-168`) | -205 (64%) | `-1.8%` |
 | T.B@TOR 6p | 🟢 **T.B** ✈️ | 62.6% (`-167`) | -135 (55%) | `+7.4%` |
 | MTL@MIN 6p | 🟢 **MIN** | 60.7% (`-154`) | -166 (60%) | `+0.7%` |
@@ -20,15 +20,15 @@
 | UTA@EDM 2:30p | 🪙 **EDM** | 51.8% (`-107`) | -120 (52%) | `-0.4%` |
 
 ### 🥅 Goalies & Alerts
-- **FLA** *(CGY@FLA)* — 🥅 `Cooley 🚨.898✅ @ Markstrom .903✅` · 🚑 CGY Out: *Parekh, Bahl* · 🎯 CGY Backup · 5v5 `+3.6%`
+- **FLA** *(CGY@FLA)* — 🥅 `Cooley 🚨.894✅ @ Markstrom .906✅` · 🚑 CGY Out: *Parekh, Bahl* · 🎯 CGY Backup · 5v5 `+3.6%`
 - **WSH** *(STL@WSH)* — 🥅 `Hofer .918 @ Thompson .890✅` · 🚑 WSH Out: *Chychrun* · 5v5 `+4.7%`
-- **N.J** *(BOS@N.J)* — 🥅 `DiPietro 🚨.923✅ @ Allen 🚨.875✅` · 🚑 N.J Out: *Pesce* | BOS Out: *Borgen, Lindholm, Zadorov* · 🚨 Both Backups · 5v5 `+4.0%`
+- **N.J** *(BOS@N.J)* — 🥅 `DiPietro 🚨.920✅ @ Allen 🚨.880✅` · 🚑 N.J Out: *Pesce* | BOS Out: *Borgen, Lindholm, Zadorov* · 🚨 Both Backups · 5v5 `+4.0%`
 - **T.B** *(T.B@TOR)* — 🥅 `Hildeby 🚨.870✅ @ Stolarz .909⏳` · 🚑 T.B Out: *Hagel* · 🚨 T.B Backup · 5v5 `+6.4%`
 - **MIN** *(MTL@MIN)* — 🥅 `Fowler .907✅ @ Wallstedt .910✅` · 🚑 MTL Out: *Guhle* · 😴 Both B2B · 5v5 `+2.9%`
-- **S.J** *(S.J@VAN)* — 🥅 `Askarov .887 @ Merilainen 🚨.876⏳` · 🚑 VAN Out: *Buium, Chytil* · 🎯 VAN Backup · 5v5 `+5.7%`
-- **DAL** *(DAL@WPG)* — 🥅 `Oettinger .908✅ @ Skinner .891⏳` · 🚑 WPG Out: *DeMelo* · 5v5 `+2.8%`
+- **S.J** *(S.J@VAN)* — 🥅 `Askarov .887✅ @ Merilainen 🚨.876⏳` · 🚑 VAN Out: *Pettersson, Buium, Chytil* · 🎯 VAN Backup · 5v5 `+5.7%`
+- **DAL** *(DAL@WPG)* — 🥅 `Oettinger .908✅ @ Skinner .891✅` · 🚑 WPG Out: *DeMelo* · 5v5 `+2.8%`
 - **L.A** *(L.A@CBJ)* — 🥅 `Forsberg 🚨.906✅ @ Greaves 🚨.890✅` · 🚨 Both Backups
-- **EDM** *(UTA@EDM)* — 🥅 `Vejmelka .887 @ Jarry 🚨.908✅` · 🚨 EDM Backup · GSAx `+0.31`
+- **EDM** *(UTA@EDM)* — 🥅 `Vejmelka .887✅ @ Jarry 🚨.909✅` · 🚑 UTA Out: *Cooley* · 🚨 EDM Backup · GSAx `+0.31`
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
 
@@ -96,16 +96,16 @@
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | #1 • | **CAR** | 74.1% | 58.5% | +0.36 | #1 |
 | #2 • | **COL** | 65.5% | 54.8% | +0.12 | #6 |
-| #3 ▲+1 | **N.J** | 61.7% | 52.7% | -0.00 | #4 |
-| #4 ▼-1 | **MIN** | 61.6% | 53.8% | +0.07 | #2 |
+| #3 ▲+1 | **N.J** | 61.7% | 52.7% | -0.00 | #2 |
+| #4 ▼-1 | **MIN** | 61.6% | 53.8% | +0.07 | #3 |
 | #5 • | **OTT** | 60.1% | 53.6% | +0.08 | #5 |
-| #6 ▲+1 | **VGK** | 59.6% | 52.1% | -0.00 | #7 |
+| #6 ▲+1 | **VGK** | 59.6% | 52.1% | -0.00 | #8 |
 | #7 ▼-1 | **T.B** | 59.3% | 53.4% | -0.03 | #12 |
 | #8 • | **WSH** | 58.0% | 53.8% | -0.03 | #22 |
-| #9 • | **FLA** | 57.8% | 49.7% | +0.18 | #8 |
+| #9 • | **FLA** | 57.8% | 49.7% | +0.18 | #7 |
 | #10 • | **UTA** | 57.0% | 53.0% | -0.15 | #9 |
 | #11 • | **DAL** | 56.5% | 50.7% | +0.12 | #11 |
-| #12 • | **EDM** | 56.3% | 49.6% | +0.15 | #3 |
+| #12 • | **EDM** | 56.3% | 49.6% | +0.15 | #4 |
 | #13 • | **BUF** | 54.5% | 50.1% | +0.11 | #16 |
 | #14 • | **MTL** | 54.1% | 50.8% | +0.24 | #13 |
 | #15 • | **L.A** | 52.3% | 51.3% | -0.14 | #28 |
@@ -132,8 +132,8 @@
 | 📈 Underrated | **WSH** | #8 vs #22 | `+14` |
 | 📈 Underrated | **L.A** | #15 vs #28 | `+13` |
 | 📈 Underrated | **PIT** | #16 vs #25 | `+9` |
-| 📉 Overrated | EDM | #12 vs #3 | `-9` |
 | 📉 Overrated | STL | #23 vs #14 | `-9` |
+| 📉 Overrated | EDM | #12 vs #4 | `-8` |
 | 📉 Overrated | NSH | #18 vs #10 | `-8` |
 
 </details>
