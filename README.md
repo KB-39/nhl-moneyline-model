@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-20 9:27 AM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-20 12:03 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-20)
 
@@ -11,23 +11,23 @@
 | :--- | :---: | :---: | :---: | :---: |
 | SEA@COL 7p | 🔥 **COL** | 73.5% (`-278`) | -325 (73%) | `+0.2%` |
 | OTT@CHI 7a | 🔥 **OTT** ✈️ | 70.5% (`-239`) | - | `-` |
-| L.A@BUF 5p | 🟢 **BUF** | 61.2% (`-158`) | -162 (59%) | `+1.8%` |
+| L.A@BUF 5p | 🟢 **BUF** | 61.2% (`-158`) | -166 (60%) | `+1.2%` |
 | NSH@N.J 6p | 🟡 **N.J** | 57.0% (`-133`) | -162 (59%) | `-2.3%` |
 | DAL@WPG 4p | 🟡 **DAL** ✈️ | 55.3% (`-124`) | -125 (53%) | `+2.0%` |
-| PHI@BOS 12p | 🪙 **PHI** 🐶 ✈️ | 54.5% (`-120`) | -110 (50%) | `+4.5%` |
-| NYR@NYI 6p | 🪙 **NYI** | 54.3% (`-119`) | -125 (53%) | `+1.1%` |
+| PHI@BOS 12p | 🪙 **PHI** 🐶 ✈️ | 54.5% (`-120`) | -102 (48%) | `+6.3%` |
+| NYR@NYI 6p | 🪙 **NYI** | 54.3% (`-119`) | -120 (52%) | `+2.1%` |
 | ANA@EDM 6p | 🪙 **EDM** | 54.0% (`-118`) | -142 (56%) | `-2.3%` |
-| T.B@DET 4p | 🪙 **T.B** ✈️ | 52.9% (`-112`) | -122 (53%) | `+0.3%` |
+| T.B@DET 4p | 🪙 **T.B** ✈️ | 52.9% (`-112`) | -112 (50%) | `+2.5%` |
 
 ### 🥅 Goalies & Alerts
 - **COL** *(SEA@COL)* — 🥅 `Grubauer .898 @ Nabokov 🚨.906✅` · 🚑 COL Out: *MacKinnon* · 🚨 COL Backup · 5v5 `+9.4%` · GSAx `+0.25`
-- **OTT** *(OTT@CHI)* — 🥅 `Ullmark .928✅ @ Commesso 🚨.910✅` · 🚑 CHI Out: *Kane, Byram, Bedard* · 🎯 CHI Backup · 5v5 `+9.0%` · GSAx `+0.26`
+- **OTT** *(OTT@CHI)* — 🥅 `Ullmark .928✅ @ Commesso 🚨.908✅` · 🚑 CHI Out: *Kane, Byram, Bedard* · 🎯 CHI Backup · 5v5 `+9.0%` · GSAx `+0.26`
 - **BUF** *(L.A@BUF)* — 🥅 `George 🚨 @ Luukkonen .886⏳` · 🚑 BUF Out: *Samuelsson, Ostlund* · 🎯 L.A Backup · 🔋 Rest · GSAx `+0.30`
-- **N.J** *(NSH@N.J)* — 🥅 `Saros .908 @ Hellebuyck .913✅` · 🚑 N.J Out: *Pesce* · ⚠️ N.J B2B · 5v5 `+3.4%`
-- **DAL** *(DAL@WPG)* — 🥅 `DeSmith 🚨.871 @ Daws 🚨.906` · 🚑 WPG Out: *DeMelo* · 🚨 Both Backups · 😴 Both B2B · 5v5 `+2.6%`
-- **PHI** *(PHI@BOS)* — 🥅 `Woll .896 @ Swayman .885` · 🚑 BOS Out: *Lindholm, Zadorov* · 🔋 Rest
-- **NYI** *(NYR@NYI)* — 🥅 `Garand .901 @ Sorokin .919` · 🚑 NYI Out: *Pulock* · GSAx `+0.44`
-- **EDM** *(ANA@EDM)* — 🥅 `Husso 🚨.868 @ Levi .903` · 🎯 ANA Backup · ⚠️ EDM B2B · GSAx `+0.55`
+- **N.J** *(NSH@N.J)* — 🥅 `Annunen 🚨.868✅ @ Hellebuyck .913✅` · 🚑 N.J Out: *Pesce* · 🎯 NSH Backup · ⚠️ N.J B2B · 5v5 `+3.4%`
+- **DAL** *(DAL@WPG)* — 🥅 `DeSmith 🚨.871✅ @ Daws 🚨.906` · 🚑 DAL Out: *Rantanen* | WPG Out: *DeMelo* · 🚨 Both Backups · 😴 Both B2B · 5v5 `+2.6%`
+- **PHI** *(PHI@BOS)* — 🥅 `Kolosov 🚨✅ @ Swayman .885✅` · 🚑 BOS Out: *Borgen, Lindholm, Zadorov* · 🚨 PHI Backup · 🔋 Rest
+- **NYI** *(NYR@NYI)* — 🥅 `Garand .901✅ @ Sorokin .919` · 🚑 NYI Out: *Pulock* · GSAx `+0.44`
+- **EDM** *(ANA@EDM)* — 🥅 `Husso 🚨.868 @ Levi .903✅` · 🎯 ANA Backup · ⚠️ EDM B2B · GSAx `+0.55`
 - **T.B** *(T.B@DET)* — 🥅 `Sogaard 🚨 @ Postava 🚨.946` · 🚑 T.B Out: *Hagel* · 🚨 Both Backups · ⚠️ T.B B2B · 5v5 `+4.9%`
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
