@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-22 2:05 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-22 5:28 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-22)
 
@@ -9,15 +9,15 @@
 
 | Game | Pick | Model | ESPN | Edge |
 | :--- | :---: | :---: | :---: | :---: |
-| CGY@DAL 7p | 🔥 **DAL** | 72.6% (`-265`) | -230 (67%) | `+5.7%` |
+| CGY@DAL 7p | 🔥 **DAL** | 72.6% (`-265`) | -238 (68%) | `+5.1%` |
 | STL@T.B 6p | 🔥 **T.B** | 70.4% (`-238`) | -238 (68%) | `+2.9%` |
 | TOR@DET 6p | 🟢 **DET** | 64.6% (`-183`) | -155 (58%) | `+6.3%` |
 | L.A@MIN 7p | 🟢 **MIN** | 62.9% (`-169`) | -205 (64%) | `-1.6%` |
 | MTL@CBJ 6p | 🟢 **MTL** ✈️ | 62.2% (`-164`) | -162 (59%) | `+2.9%` |
-| N.J@NYR 6p | 🟢 **N.J** ✈️ | 60.4% (`-153`) | -162 (59%) | `+1.1%` |
+| N.J@NYR 6p | 🟢 **N.J** ✈️ | 60.4% (`-153`) | -155 (58%) | `+2.1%` |
 | WPG@NSH 7p | 🟡 **NSH** | 56.3% (`-129`) | -166 (60%) | `-3.6%` |
-| VGK@ANA 8:30p | 🟡 **VGK** ✈️ | 55.1% (`-123`) | -118 (52%) | `+3.4%` |
-| BOS@NYI 6p | 🪙 **NYI** | 54.8% (`-121`) | -105 (49%) | `+5.9%` |
+| VGK@ANA 8:30p | 🟡 **VGK** ✈️ | 55.1% (`-123`) | -115 (51%) | `+4.0%` |
+| BOS@NYI 6p | 🪙 **NYI** | 54.8% (`-121`) | -102 (48%) | `+6.6%` |
 | BUF@PIT 6p | 🪙 **BUF** ✈️ | 51.8% (`-107`) | -118 (52%) | `+0.0%` |
 | S.J@SEA 8:40p | 🪙 **S.J** 🐶 ✈️ | 51.2% (`-105`) | -122 (53%) | `-1.4%` |
 
@@ -26,11 +26,11 @@
 - **T.B** *(STL@T.B)* — 🥅 `Hofer .918✅ @ Vasilevskiy .897✅` · 🚑 T.B Out: *Hagel* · 🔋 Rest · 5v5 `+3.7%`
 - **DET** *(TOR@DET)* — 🥅 `Stolarz .907⏳ @ Postava 🚨.948✅` · 🚑 DET Out: *Chiarot* · 🚨 DET Backup · 🔋 Rest
 - **MIN** *(L.A@MIN)* — 🥅 `Forsberg 🚨.900✅ @ Wallstedt .907✅` · 🎯 L.A Backup · 5v5 `+2.8%`
-- **MTL** *(MTL@CBJ)* — 🥅 `Fowler .909✅ @ Greaves 🚨.888` · 🚑 MTL Out: *Guhle* · 🎯 CBJ Backup · 🔋 Rest
+- **MTL** *(MTL@CBJ)* — 🥅 `Fowler .909✅ @ Greaves 🚨.888✅` · 🚑 MTL Out: *Guhle* · 🎯 CBJ Backup · 🔋 Rest
 - **N.J** *(N.J@NYR)* — 🥅 `Hellebuyck .912✅ @ Korpisalo 🚨.888✅` · 🚑 N.J Out: *Pesce* · 🎯 NYR Backup · 5v5 `+3.2%`
 - **NSH** *(WPG@NSH)* — 🥅 `Skinner .893⏳ @ Saros .908✅` · 🚑 WPG Out: *Salomonsson, DeMelo*
 - **VGK** *(VGK@ANA)* — 🥅 `Hart .884 @ Husso 🚨.868✅` · 🎯 ANA Backup · ⚠️ VGK B2B · 5v5 `+3.9%` · GSAx `+0.39`
-- **NYI** *(BOS@NYI)* — 🥅 `DiPietro 🚨.920 @ Varlamov 🚨.895✅` · 🚑 NYI Out: *Horvat, Pulock* | BOS Out: *Borgen, Lindholm, Zadorov* · 🚨 Both Backups · GSAx `+0.32`
+- **NYI** *(BOS@NYI)* — 🥅 `Swayman .886✅ @ Varlamov 🚨.895✅` · 🚑 NYI Out: *Horvat, Pulock* | BOS Out: *Borgen, Lindholm, Zadorov* · 🚨 NYI Backup · GSAx `+0.32`
 - **BUF** *(BUF@PIT)* — 🥅 `Ellis 🚨.876⏳ @ Murashov 🚨.897✅` · 🚑 BUF Out: *Samuelsson, Ostlund* | PIT Out: *Girard, Malkin, Rakell, Riemsdyk* · 🚨 Both Backups
 - **S.J** *(S.J@SEA)* — 🥅 `Nedeljkovic 🚨.883✅ @ Grubauer .895⏳` · 🚨 S.J Backup · 5v5 `+2.7%`
 
