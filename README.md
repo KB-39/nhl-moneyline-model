@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-21 3:53 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-21 6:57 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-21)
 
@@ -20,7 +20,7 @@
 - **CAR** *(CAR@VGK)* — 🥅 `Bussi 🚨.909⏳ @ Hill 🚨.898✅` · 🚨 Both Backups · 5v5 `+6.4%` · GSAx `+0.36`
 - **FLA** *(STL@FLA)* — 🥅 `Binnington 🚨.844✅ @ Markstrom .906✅` · 🎯 STL Backup
 - **WSH** *(WSH@TOR)* — 🥅 `Thompson .893✅ @ Bobrovsky 🚨.882✅` · 🚑 WSH Out: *Chychrun* · 🎯 TOR Backup · 5v5 `+6.2%`
-- **PHI** *(CBJ@PHI)* — 🥅 `Talbot .897✅ @ Woll .896` · ⚠️ PHI B2B
+- **PHI** *(CBJ@PHI)* — 🥅 `Talbot .898✅ @ Woll .896✅` · ⚠️ PHI B2B
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
 
