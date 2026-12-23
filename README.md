@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-22 5:28 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-22 8:40 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-22)
 
@@ -22,17 +22,17 @@
 | S.J@SEA 8:40p | 🪙 **S.J** 🐶 ✈️ | 51.2% (`-105`) | -122 (53%) | `-1.4%` |
 
 ### 🥅 Goalies & Alerts
-- **DAL** *(CGY@DAL)* — 🥅 `Wolf .882✅ @ Oettinger .907✅` · 🚑 DAL Out: *Rantanen* | CGY Out: *Parekh, Bahl* · 5v5 `+4.9%`
-- **T.B** *(STL@T.B)* — 🥅 `Hofer .918✅ @ Vasilevskiy .897✅` · 🚑 T.B Out: *Hagel* · 🔋 Rest · 5v5 `+3.7%`
-- **DET** *(TOR@DET)* — 🥅 `Stolarz .907⏳ @ Postava 🚨.948✅` · 🚑 DET Out: *Chiarot* · 🚨 DET Backup · 🔋 Rest
-- **MIN** *(L.A@MIN)* — 🥅 `Forsberg 🚨.900✅ @ Wallstedt .907✅` · 🎯 L.A Backup · 5v5 `+2.8%`
-- **MTL** *(MTL@CBJ)* — 🥅 `Fowler .909✅ @ Greaves 🚨.888✅` · 🚑 MTL Out: *Guhle* · 🎯 CBJ Backup · 🔋 Rest
-- **N.J** *(N.J@NYR)* — 🥅 `Hellebuyck .912✅ @ Korpisalo 🚨.888✅` · 🚑 N.J Out: *Pesce* · 🎯 NYR Backup · 5v5 `+3.2%`
-- **NSH** *(WPG@NSH)* — 🥅 `Skinner .893⏳ @ Saros .908✅` · 🚑 WPG Out: *Salomonsson, DeMelo*
-- **VGK** *(VGK@ANA)* — 🥅 `Hart .884 @ Husso 🚨.868✅` · 🎯 ANA Backup · ⚠️ VGK B2B · 5v5 `+3.9%` · GSAx `+0.39`
-- **NYI** *(BOS@NYI)* — 🥅 `Swayman .886✅ @ Varlamov 🚨.895✅` · 🚑 NYI Out: *Horvat, Pulock* | BOS Out: *Borgen, Lindholm, Zadorov* · 🚨 NYI Backup · GSAx `+0.32`
-- **BUF** *(BUF@PIT)* — 🥅 `Ellis 🚨.876⏳ @ Murashov 🚨.897✅` · 🚑 BUF Out: *Samuelsson, Ostlund* | PIT Out: *Girard, Malkin, Rakell, Riemsdyk* · 🚨 Both Backups
-- **S.J** *(S.J@SEA)* — 🥅 `Nedeljkovic 🚨.883✅ @ Grubauer .895⏳` · 🚨 S.J Backup · 5v5 `+2.7%`
+- **DAL** *(CGY@DAL)* — 🥅 `Wolf .881✅ @ Oettinger .909✅` · 🚑 DAL Out: *Rantanen* | CGY Out: *Parekh, Bahl* · 5v5 `+4.9%`
+- **T.B** *(STL@T.B)* — 🥅 `Hofer .920✅ @ Vasilevskiy .898✅` · 🚑 T.B Out: *Hagel* · 🔋 Rest · 5v5 `+3.7%`
+- **DET** *(TOR@DET)* — 🥅 `Bobrovsky 🚨.882✅ @ Postava 🚨.946✅` · 🚑 DET Out: *Chiarot* · 🚨 Both Backups · 🔋 Rest
+- **MIN** *(L.A@MIN)* — 🥅 `Forsberg 🚨.895✅ @ Wallstedt .905✅` · 🎯 L.A Backup · 5v5 `+2.8%`
+- **MTL** *(MTL@CBJ)* — 🥅 `Fowler .907✅ @ Greaves 🚨.886✅` · 🚑 MTL Out: *Guhle* · 🎯 CBJ Backup · 🔋 Rest
+- **N.J** *(N.J@NYR)* — 🥅 `Hellebuyck .909✅ @ Korpisalo 🚨.891✅` · 🚑 N.J Out: *Pesce* · 🎯 NYR Backup · 5v5 `+3.2%`
+- **NSH** *(WPG@NSH)* — 🥅 `Skinner .895✅ @ Saros .908✅` · 🚑 WPG Out: *Salomonsson, DeMelo*
+- **VGK** *(VGK@ANA)* — 🥅 `Hart .884✅ @ Husso 🚨.868✅` · 🎯 ANA Backup · ⚠️ VGK B2B · 5v5 `+3.9%` · GSAx `+0.39`
+- **NYI** *(BOS@NYI)* — 🥅 `Swayman .883✅ @ Varlamov 🚨.896✅` · 🚑 NYI Out: *Horvat, Pulock* | BOS Out: *Borgen, Lindholm, Zadorov* · 🚨 NYI Backup · GSAx `+0.32`
+- **BUF** *(BUF@PIT)* — 🥅 `Ellis 🚨.875✅ @ Murashov 🚨.894✅` · 🚑 BUF Out: *Samuelsson, Ostlund* | PIT Out: *Girard, Malkin, Rakell, Riemsdyk* · 🚨 Both Backups
+- **S.J** *(S.J@SEA)* — 🥅 `Nedeljkovic 🚨.883✅ @ Grubauer .895✅` · 🚨 S.J Backup · 5v5 `+2.7%`
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
 
@@ -109,7 +109,7 @@
 | #12 • | **EDM** | 55.6% | 49.3% | +0.23 | #1 |
 | #13 • | **BUF** | 55.2% | 50.7% | +0.14 | #15 |
 | #14 • | **MTL** | 53.6% | 50.5% | +0.26 | #14 |
-| #15 • | **L.A** | 51.9% | 51.1% | -0.17 | #28 |
+| #15 • | **L.A** | 51.9% | 51.1% | -0.17 | #29 |
 | #16 • | **NSH** | 50.7% | 49.5% | +0.05 | #9 |
 | #17 • | **PIT** | 50.0% | 51.0% | -0.05 | #26 |
 | #18 • | **PHI** | 49.6% | 48.9% | -0.05 | #24 |
@@ -118,19 +118,19 @@
 | #21 • | **NYI** | 48.5% | 49.1% | +0.48 | #16 |
 | #22 ▲+1 | **STL** | 47.9% | 49.1% | +0.03 | #13 |
 | #23 ▼-1 | **WPG** | 47.5% | 47.7% | +0.20 | #17 |
-| #24 • | **DET** | 46.2% | 48.0% | +0.02 | #29 |
+| #24 • | **DET** | 46.2% | 48.0% | +0.02 | #27 |
 | #25 • | **ANA** | 46.2% | 48.3% | -0.35 | #23 |
 | #26 ▲+1 | **S.J** | 43.9% | 48.2% | -0.24 | #20 |
 | #27 ▲+1 | **CBJ** | 43.7% | 48.4% | +0.02 | #25 |
 | #28 ▼-2 | **TOR** | 42.8% | 47.3% | -0.03 | #30 |
 | #29 • | **SEA** | 41.2% | 45.5% | -0.17 | #22 |
-| #30 • | **CGY** | 37.9% | 46.0% | +0.07 | #27 |
+| #30 • | **CGY** | 37.9% | 46.0% | +0.07 | #28 |
 | #31 • | **CHI** | 35.5% | 44.8% | -0.18 | #31 |
 | #32 • | **VAN** | 30.5% | 42.0% | -0.39 | #32 |
 
 | Signal | Team | Model vs NHL | Gap |
 | :--- | :---: | :---: | :---: |
-| 📈 Underrated | **L.A** | #15 vs #28 | `+13` |
+| 📈 Underrated | **L.A** | #15 vs #29 | `+14` |
 | 📈 Underrated | **WSH** | #9 vs #21 | `+12` |
 | 📈 Underrated | **PIT** | #17 vs #26 | `+9` |
 | 📉 Overrated | EDM | #12 vs #1 | `-11` |
