@@ -1,10 +1,10 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-24 8:41 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-25 1:29 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
-## 🎯 Today's Slate (2026-12-24)
+## 🎯 Today's Slate (2026-12-25)
 
-*No NHL games scheduled for 2026-12-24.*
+*No NHL games scheduled for 2026-12-25.*
 
 ## 📊 v2 Live Record
 
@@ -12,7 +12,7 @@
 | :--- | :---: | :---: |
 | **Overall (`v2`)** | **141-101** | **58.3%** |
 | Last Slate (`2026-12-22`) | 5-6 | 45.5% |
-| Last 7 Days | 26-24 | 52.0% |
+| Last 7 Days | 23-19 | 54.8% |
 | High Conf (`60%+`) | 74-51 | 59.2% |
 | Better Standings (`👑`) | 112-73 | 60.5% |
 | Worse Standings (`🐶`) | 29-28 | 50.9% |
