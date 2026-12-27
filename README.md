@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-27 12:21 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-27 12:38 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-27)
 
@@ -21,7 +21,7 @@
 - **EDM** *(EDM@CBJ)* — 🥅 `Levi .906✅ @ Greaves 🚨.884` · 🎯 CBJ Backup · 🔋 Rest · GSAx `+0.28`
 - **OTT** *(OTT@NYI)* — 🥅 `Ullmark .928✅ @ Varlamov 🚨.890` · 🚑 NYI Out: *Horvat, Pulock* · 🎯 NYI Backup · 🔋 Rest · 5v5 `+4.6%`
 - **N.J** *(BOS@N.J)* — 🥅 `DiPietro 🚨.920 @ Allen 🚨.880` · 🚑 N.J Out: *Pesce* | BOS Out: *Borgen, Lindholm, Zadorov* · 🚨 Both Backups · 😴 Both B2B · 5v5 `+3.3%`
-- **PHI** *(PHI@CHI)* — 🥅 `Woll .895 @ Knight .884` · 🚑 CHI Out: *Byram, Bedard* · 5v5 `+4.1%`
+- **PHI** *(PHI@CHI)* — 🥅 `Woll .895✅ @ Knight .884` · 🚑 CHI Out: *Byram, Bedard* · 5v5 `+4.1%`
 - **DAL** *(DAL@MTL)* — 🥅 `Oettinger .908✅ @ Fowler .907` · 🚑 DAL Out: *Robertson, Rantanen* | MTL Out: *Larkin, Guhle* · 🔋 Rest
 - **STL** *(NYR@STL)* — 🥅 `Garand .899 @ Hofer .920`
 
