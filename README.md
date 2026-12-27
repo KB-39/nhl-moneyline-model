@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-26 4:18 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-26 7:45 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-26)
 
@@ -22,16 +22,16 @@
 | UTA@L.A 9p | 🪙 **UTA** ✈️ | 50.5% (`-102`) | -130 (54%) | `-3.8%` |
 
 ### 🥅 Goalies & Alerts
-- **CAR** *(PIT@CAR)* — 🥅 `Silovs .880✅ @ Kochetkov .913⏳` · 🚑 PIT Out: *Girard, Rakell, Riemsdyk* · 5v5 `+7.2%` · GSAx `+0.44`
-- **WSH** *(CBJ@WSH)* — 🥅 `Greaves 🚨.886⏳ @ Thompson .893✅` · 🚑 WSH Out: *Chychrun* | CBJ Out: *Fantilli* · 🎯 CBJ Backup · 5v5 `+5.6%`
-- **MIN** *(WPG@MIN)* — 🥅 `Skinner .895✅ @ Wallstedt .904✅` · 🚑 WPG Out: *Vilardi, DeMelo* · 5v5 `+5.7%`
-- **MTL** *(TOR@MTL)* — 🥅 `Stolarz 🚨.907⏳ @ Dobes 🚨.873✅` · 🚑 MTL Out: *Guhle* · 🚨 Both Backups · 5v5 `+3.6%`
+- **CAR** *(PIT@CAR)* — 🥅 `Silovs .881✅ @ Kochetkov .912✅` · 🚑 PIT Out: *Malkin, Girard, Rakell, Riemsdyk* · 5v5 `+7.2%` · GSAx `+0.44`
+- **WSH** *(CBJ@WSH)* — 🥅 `Greaves 🚨.886✅ @ Thompson .893✅` · 🚑 WSH Out: *Chychrun* | CBJ Out: *Fantilli* · 🎯 CBJ Backup · 5v5 `+5.6%`
+- **MIN** *(WPG@MIN)* — 🥅 `Skinner .897✅ @ Wallstedt .903✅` · 🚑 WPG Out: *Vilardi, DeMelo* · 5v5 `+5.7%`
+- **MTL** *(TOR@MTL)* — 🥅 `Stolarz 🚨.906✅ @ Dobes 🚨.873✅` · 🚑 MTL Out: *Guhle* · 🚨 Both Backups · 5v5 `+3.6%`
 - **VGK** *(VGK@S.J)* — 🥅 `Hill 🚨.904⏳ @ Nedeljkovic 🚨.886✅` · 🚨 Both Backups · 5v5 `+3.8%` · GSAx `+0.31`
 - **CGY** *(VAN@CGY)* — 🥅 `Merilainen 🚨.881⏳ @ Wolf .880✅` · 🚑 CGY Out: *Parekh, Bahl* | VAN Out: *Pettersson, Buium, Chytil* · 🎯 VAN Backup · 5v5 `+3.6%` · GSAx `+0.47`
-- **N.J** *(N.J@BUF)* — 🥅 `Hellebuyck .909✅ @ Ellis 🚨.879⏳` · 🚑 N.J Out: *Pesce* | BUF Out: *Samuelsson, Ostlund* · 🎯 BUF Backup
-- **NSH** *(DET@NSH)* — 🥅 `Postava 🚨.936 @ Saros .910⏳` · 🎯 DET Backup
-- **BOS** *(NYI@BOS)* — 🥅 `Varlamov 🚨.895✅ @ DiPietro 🚨.920✅` · 🚑 BOS Out: *Borgen, Lindholm, Zadorov* | NYI Out: *Horvat, Pulock* · 🚨 Both Backups
-- **FLA** *(T.B@FLA)* — 🥅 `Vasilevskiy .900⏳ @ Markstrom .901✅`
+- **N.J** *(N.J@BUF)* — 🥅 `Hellebuyck .908✅ @ Ellis 🚨.881✅` · 🚑 N.J Out: *Pesce* | BUF Out: *Samuelsson, Ostlund* · 🎯 BUF Backup
+- **NSH** *(DET@NSH)* — 🥅 `Postava 🚨.942✅ @ Saros .911✅` · 🚑 DET Out: *Arvidsson* · 🎯 DET Backup
+- **BOS** *(NYI@BOS)* — 🥅 `Varlamov 🚨.893✅ @ DiPietro 🚨.919✅` · 🚑 BOS Out: *Borgen, Lindholm, Zadorov* | NYI Out: *Horvat, Pulock* · 🚨 Both Backups
+- **FLA** *(T.B@FLA)* — 🥅 `Vasilevskiy .901✅ @ Markstrom .901✅`
 - **UTA** *(UTA@L.A)* — 🥅 `Vejmelka .884 @ Forsberg 🚨.901` · 🎯 L.A Backup
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
