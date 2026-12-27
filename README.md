@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-27 12:38 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-27 4:36 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-27)
 
@@ -18,12 +18,12 @@
 
 ### 🥅 Goalies & Alerts
 - **COL** *(COL@ANA)* — 🥅 `Wedgewood 🚨.891 @ Husso 🚨.875` · 🚨 Both Backups · 5v5 `+6.6%` · GSAx `+0.38`
-- **EDM** *(EDM@CBJ)* — 🥅 `Levi .906✅ @ Greaves 🚨.884` · 🎯 CBJ Backup · 🔋 Rest · GSAx `+0.28`
+- **EDM** *(EDM@CBJ)* — 🥅 `Levi .906✅ @ Talbot .895✅` · 🚑 CBJ Out: *Fantilli* · 🔋 Rest · GSAx `+0.28`
 - **OTT** *(OTT@NYI)* — 🥅 `Ullmark .928✅ @ Varlamov 🚨.890` · 🚑 NYI Out: *Horvat, Pulock* · 🎯 NYI Backup · 🔋 Rest · 5v5 `+4.6%`
-- **N.J** *(BOS@N.J)* — 🥅 `DiPietro 🚨.920 @ Allen 🚨.880` · 🚑 N.J Out: *Pesce* | BOS Out: *Borgen, Lindholm, Zadorov* · 🚨 Both Backups · 😴 Both B2B · 5v5 `+3.3%`
-- **PHI** *(PHI@CHI)* — 🥅 `Woll .895✅ @ Knight .884` · 🚑 CHI Out: *Byram, Bedard* · 5v5 `+4.1%`
+- **N.J** *(BOS@N.J)* — 🥅 `DiPietro 🚨.920 @ Allen 🚨.880✅` · 🚑 N.J Out: *Pesce* | BOS Out: *Borgen, Lindholm, Zadorov* · 🚨 Both Backups · 😴 Both B2B · 5v5 `+3.3%`
+- **PHI** *(PHI@CHI)* — 🥅 `Woll .898✅ @ Knight .886✅` · 🚑 CHI Out: *Byram, Bedard* · 5v5 `+4.1%`
 - **DAL** *(DAL@MTL)* — 🥅 `Oettinger .908✅ @ Fowler .907` · 🚑 DAL Out: *Robertson, Rantanen* | MTL Out: *Larkin, Guhle* · 🔋 Rest
-- **STL** *(NYR@STL)* — 🥅 `Garand .899 @ Hofer .920`
+- **STL** *(NYR@STL)* — 🥅 `Korpisalo 🚨.890✅ @ Hofer .920✅` · 🎯 NYR Backup
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
 
