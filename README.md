@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-27 4:36 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-27 8:16 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-27)
 
@@ -17,13 +17,13 @@
 | NYR@STL 4p | 🪙 **STL** | 52.7% (`-112`) | -135 (55%) | `-2.4%` |
 
 ### 🥅 Goalies & Alerts
-- **COL** *(COL@ANA)* — 🥅 `Wedgewood 🚨.891 @ Husso 🚨.875` · 🚨 Both Backups · 5v5 `+6.6%` · GSAx `+0.38`
-- **EDM** *(EDM@CBJ)* — 🥅 `Levi .906✅ @ Talbot .895✅` · 🚑 CBJ Out: *Fantilli* · 🔋 Rest · GSAx `+0.28`
-- **OTT** *(OTT@NYI)* — 🥅 `Ullmark .928✅ @ Varlamov 🚨.890` · 🚑 NYI Out: *Horvat, Pulock* · 🎯 NYI Backup · 🔋 Rest · 5v5 `+4.6%`
-- **N.J** *(BOS@N.J)* — 🥅 `DiPietro 🚨.920 @ Allen 🚨.880✅` · 🚑 N.J Out: *Pesce* | BOS Out: *Borgen, Lindholm, Zadorov* · 🚨 Both Backups · 😴 Both B2B · 5v5 `+3.3%`
-- **PHI** *(PHI@CHI)* — 🥅 `Woll .898✅ @ Knight .886✅` · 🚑 CHI Out: *Byram, Bedard* · 5v5 `+4.1%`
-- **DAL** *(DAL@MTL)* — 🥅 `Oettinger .908✅ @ Fowler .907` · 🚑 DAL Out: *Robertson, Rantanen* | MTL Out: *Larkin, Guhle* · 🔋 Rest
-- **STL** *(NYR@STL)* — 🥅 `Korpisalo 🚨.890✅ @ Hofer .920✅` · 🎯 NYR Backup
+- **COL** *(COL@ANA)* — 🥅 `Wedgewood 🚨.891✅ @ Husso 🚨.875✅` · 🚨 Both Backups · 5v5 `+6.6%` · GSAx `+0.38`
+- **EDM** *(EDM@CBJ)* — 🥅 `Levi .905✅ @ Talbot .896✅` · 🚑 CBJ Out: *Fantilli* · 🔋 Rest · GSAx `+0.28`
+- **OTT** *(OTT@NYI)* — 🥅 `Ullmark .927✅ @ Varlamov 🚨.891✅` · 🚑 NYI Out: *Horvat, Pulock* · 🎯 NYI Backup · 🔋 Rest · 5v5 `+4.6%`
+- **N.J** *(BOS@N.J)* — 🥅 `DiPietro 🚨.920✅ @ Allen 🚨.879✅` · 🚑 N.J Out: *Pesce* | BOS Out: *Borgen, Lindholm, Zadorov* · 🚨 Both Backups · 😴 Both B2B · 5v5 `+3.3%`
+- **PHI** *(PHI@CHI)* — 🥅 `Woll .896✅ @ Knight .886✅` · 🚑 CHI Out: *Byram, Bedard* · 5v5 `+4.1%`
+- **DAL** *(DAL@MTL)* — 🥅 `Oettinger .908✅ @ Fowler .906✅` · 🚑 DAL Out: *Robertson, Rantanen* | MTL Out: *Larkin, Guhle* · 🔋 Rest
+- **STL** *(NYR@STL)* — 🥅 `Korpisalo 🚨.893✅ @ Hofer .918✅` · 🎯 NYR Backup
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
 
@@ -92,7 +92,7 @@
 
 | Model | Team | Power % | Adj 5v5 | GSAx/G | NHL |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| #1 • | **CAR** | 73.7% | 58.1% | +0.35 | #1 |
+| #1 • | **CAR** | 73.7% | 58.1% | +0.35 | #2 |
 | #2 • | **COL** | 64.9% | 54.9% | +0.08 | #7 |
 | #3 • | **N.J** | 61.3% | 52.4% | +0.02 | #4 |
 | #4 ▲+1 | **OTT** | 60.5% | 53.5% | +0.10 | #5 |
@@ -103,24 +103,24 @@
 | #9 ▲+1 | **WSH** | 57.6% | 53.7% | -0.00 | #21 |
 | #10 ▼-1 | **T.B** | 57.4% | 52.1% | +0.11 | #13 |
 | #11 ▲+2 | **BUF** | 55.6% | 50.6% | +0.18 | #14 |
-| #12 • | **EDM** | 55.6% | 49.4% | +0.23 | #2 |
+| #12 • | **EDM** | 55.6% | 49.4% | +0.23 | #1 |
 | #13 ▼-2 | **UTA** | 55.5% | 53.1% | -0.20 | #16 |
-| #14 • | **MTL** | 53.6% | 50.3% | +0.27 | #12 |
+| #14 • | **MTL** | 53.6% | 50.3% | +0.27 | #11 |
 | #15 • | **L.A** | 52.2% | 50.6% | -0.07 | #26 |
 | #16 ▲+1 | **NSH** | 50.6% | 48.9% | +0.14 | #9 |
-| #17 ▲+1 | **NYR** | 49.8% | 49.0% | +0.06 | #19 |
+| #17 ▲+1 | **NYR** | 49.8% | 49.0% | +0.06 | #18 |
 | #18 ▲+1 | **PHI** | 49.6% | 48.9% | -0.05 | #25 |
 | #19 ▲+3 | **WPG** | 49.3% | 48.9% | +0.25 | #15 |
 | #20 ▲+3 | **BOS** | 49.2% | 49.1% | +0.10 | #20 |
 | #21 ▼-5 | **PIT** | 48.6% | 50.6% | -0.18 | #29 |
-| #22 ▼-1 | **STL** | 48.5% | 49.4% | +0.10 | #11 |
+| #22 ▼-1 | **STL** | 48.5% | 49.4% | +0.10 | #12 |
 | #23 ▼-3 | **NYI** | 48.0% | 48.9% | +0.43 | #17 |
 | #24 • | **DET** | 47.4% | 48.4% | +0.05 | #28 |
 | #25 • | **ANA** | 46.4% | 48.3% | -0.30 | #22 |
-| #26 • | **S.J** | 44.3% | 48.2% | -0.23 | #18 |
-| #27 • | **CBJ** | 43.5% | 48.6% | -0.05 | #24 |
+| #26 • | **S.J** | 44.3% | 48.2% | -0.23 | #19 |
+| #27 • | **CBJ** | 43.5% | 48.6% | -0.05 | #23 |
 | #28 • | **TOR** | 42.7% | 47.4% | +0.00 | #30 |
-| #29 • | **SEA** | 40.5% | 45.3% | -0.23 | #23 |
+| #29 • | **SEA** | 40.5% | 45.3% | -0.23 | #24 |
 | #30 • | **CGY** | 37.6% | 45.9% | +0.10 | #27 |
 | #31 • | **CHI** | 35.5% | 44.8% | -0.19 | #31 |
 | #32 • | **VAN** | 30.5% | 41.9% | -0.37 | #32 |
@@ -130,9 +130,9 @@
 | 📈 Underrated | **WSH** | #9 vs #21 | `+12` |
 | 📈 Underrated | **L.A** | #15 vs #26 | `+11` |
 | 📈 Underrated | **PIT** | #21 vs #29 | `+8` |
-| 📉 Overrated | STL | #22 vs #11 | `-11` |
-| 📉 Overrated | EDM | #12 vs #2 | `-10` |
-| 📉 Overrated | S.J | #26 vs #18 | `-8` |
+| 📉 Overrated | EDM | #12 vs #1 | `-11` |
+| 📉 Overrated | STL | #22 vs #12 | `-10` |
+| 📉 Overrated | NSH | #16 vs #9 | `-7` |
 
 </details>
 
