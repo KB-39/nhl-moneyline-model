@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-29 2:59 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-29 5:53 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-29)
 
@@ -10,27 +10,27 @@
 | Game | Pick | Model | ESPN | Edge |
 | :--- | :---: | :---: | :---: | :---: |
 | STL@COL 8p | 🔥 **COL** | 68.8% (`-221`) | -205 (64%) | `+4.3%` |
-| CAR@PIT 6p | 🔥 **CAR** ✈️ | 66.8% (`-201`) | -225 (66%) | `+0.4%` |
+| CAR@PIT 6p | 🔥 **CAR** ✈️ | 66.8% (`-201`) | -218 (66%) | `+1.0%` |
 | CBJ@MTL 6p | 🟢 **MTL** | 64.8% (`-184`) | -135 (55%) | `+9.6%` |
 | DET@NYR 6p | 🟢 **NYR** | 62.7% (`-168`) | -155 (58%) | `+4.4%` |
 | VGK@CHI 7p | 🟢 **VGK** ✈️ | 62.3% (`-165`) | -166 (60%) | `+2.4%` |
-| NSH@T.B 6p | 🟡 **T.B** 🐶 | 60.0% (`-150`) | -125 (53%) | `+6.7%` |
+| NSH@T.B 6p | 🟡 **T.B** 🐶 | 60.0% (`-150`) | -120 (52%) | `+7.8%` |
 | PHI@SEA 8:40p | 🟡 **PHI** 🐶 ✈️ | 57.7% (`-137`) | -135 (55%) | `+2.6%` |
-| TOR@ANA 9p | 🟡 **ANA** | 56.4% (`-129`) | -112 (50%) | `+6.0%` |
-| S.J@CGY 7p | 🪙 **CGY** 🐶 | 53.8% (`-116`) | -125 (53%) | `+0.5%` |
+| TOR@ANA 9p | 🟡 **ANA** | 56.4% (`-129`) | -108 (50%) | `+6.8%` |
+| S.J@CGY 7p | 🪙 **CGY** 🐶 | 53.8% (`-116`) | -130 (54%) | `-0.5%` |
 | DAL@OTT 6p | 🪙 **OTT** | 53.5% (`-115`) | -155 (58%) | `-4.8%` |
 | N.J@UTA 8p | 🪙 **N.J** ✈️ | 52.5% (`-111`) | -102 (48%) | `+4.2%` |
 
 ### 🥅 Goalies & Alerts
 - **COL** *(STL@COL)* — 🥅 `Hofer .918 @ Wedgewood 🚨.887✅` · 🚨 COL Backup · 5v5 `+5.5%`
-- **CAR** *(CAR@PIT)* — 🥅 `Bussi 🚨.907⏳ @ Murashov 🚨.893✅` · 🚑 PIT Out: *Girard, Rakell* · 🚨 Both Backups · ⚠️ CAR B2B · 5v5 `+7.5%` · GSAx `+0.53`
+- **CAR** *(CAR@PIT)* — 🥅 `Bussi 🚨.907✅ @ Murashov 🚨.893✅` · 🚑 PIT Out: *Girard, Rakell* · 🚨 Both Backups · ⚠️ CAR B2B · 5v5 `+7.5%` · GSAx `+0.53`
 - **MTL** *(CBJ@MTL)* — 🥅 `Greaves 🚨.884✅ @ Dobes 🚨.878✅` · 🚑 MTL Out: *Larkin, Guhle* · 🚨 Both Backups · GSAx `+0.36`
-- **NYR** *(DET@NYR)* — 🥅 `Tarasov 🚨.894 @ Garand .899✅` · 🚑 DET Out: *Arvidsson* · 🎯 DET Backup · 🔋 Rest
+- **NYR** *(DET@NYR)* — 🥅 `Tarasov 🚨.894✅ @ Garand .899✅` · 🚑 DET Out: *Arvidsson* · 🎯 DET Backup · 🔋 Rest
 - **VGK** *(VGK@CHI)* — 🥅 `Hill 🚨.902 @ Knight .886⏳` · 🚑 CHI Out: *Kane, Byram, Bedard* · 🚨 VGK Backup · ⚠️ VGK B2B · 5v5 `+6.9%`
-- **T.B** *(NSH@T.B)* — 🥅 `Saros .911 @ Hildeby 🚨.887✅` · 🚑 T.B Out: *D'Astous, Guentzel* · 🚨 T.B Backup · 😴 Both B2B · 5v5 `+3.0%`
+- **T.B** *(NSH@T.B)* — 🥅 `Saros .911✅ @ Hildeby 🚨.887✅` · 🚑 T.B Out: *Hagel, D'Astous, Guentzel* · 🚨 T.B Backup · 😴 Both B2B · 5v5 `+3.0%`
 - **PHI** *(PHI@SEA)* — 🥅 `Vladar 🚨.877✅ @ Grubauer .891⏳` · 🚑 SEA Out: *Evans* · 🚨 PHI Backup · 5v5 `+3.5%`
 - **ANA** *(TOR@ANA)* — 🥅 `Stolarz .906 @ Dostal .850✅`
-- **CGY** *(S.J@CGY)* — 🥅 `Comrie 🚨 @ Wolf .883✅` · 🚑 CGY Out: *Bahl* · 🎯 S.J Backup · 🔋 Rest
+- **CGY** *(S.J@CGY)* — 🥅 `Comrie 🚨✅ @ Wolf .883✅` · 🚑 CGY Out: *Bahl* · 🎯 S.J Backup · 🔋 Rest
 - **OTT** *(DAL@OTT)* — 🥅 `Oettinger .908✅ @ Ullmark .928✅` · 🚑 DAL Out: *Robertson, Rantanen*
 - **N.J** *(N.J@UTA)* — 🥅 `Hellebuyck .905⏳ @ Vejmelka .884✅` · 🚑 N.J Out: *Hughes, Pesce*
 
