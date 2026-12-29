@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-28 5:34 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-28 8:03 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-28)
 
@@ -18,12 +18,12 @@
 | VGK@MIN 1p | 🪙 **MIN** | 52.6% (`-111`) | - | `-` |
 
 ### 🥅 Goalies & Alerts
-- **CAR** *(T.B@CAR)* — 🥅 `Vasilevskiy .901 @ Kochetkov .912✅` · 🚑 T.B Out: *Hagel* · 5v5 `+6.1%`
+- **CAR** *(T.B@CAR)* — 🥅 `Vasilevskiy .897✅ @ Kochetkov .913✅` · 🚑 T.B Out: *Guentzel, Hagel* · 5v5 `+6.1%`
 - **L.A** *(L.A@VAN)* — 🥅 `Forsberg 🚨.908⏳ @ Lankinen 🚨.834✅` · 🚑 L.A Out: *Anderson* | VAN Out: *Pettersson, Buium, Chytil* · 🚨 Both Backups · 5v5 `+8.6%` · GSAx `+0.31`
-- **FLA** *(NSH@FLA)* — 🥅 `Annunen 🚨.871✅ @ Schmid 🚨.885✅` · 🚨 Both Backups
-- **WSH** *(EDM@WSH)* — 🥅 `Jarry 🚨.907✅ @ Thompson .892✅` · 🎯 EDM Backup · 🔋 Rest · 5v5 `+4.1%`
-- **BUF** *(DET@BUF)* — 🥅 `Postava 🚨.938✅ @ Ellis 🚨.885✅` · 🚑 BUF Out: *Samuelsson, Ostlund* | DET Out: *Arvidsson* · 🚨 Both Backups
-- **WPG** *(S.J@WPG)* — 🥅 `Nedeljkovic 🚨.886✅ @ Skinner .896✅` · 🚑 WPG Out: *Vilardi* · 🎯 S.J Backup · GSAx `+0.47`
+- **FLA** *(NSH@FLA)* — 🥅 `Annunen 🚨.877✅ @ Schmid 🚨.889✅` · 🚨 Both Backups
+- **WSH** *(EDM@WSH)* — 🥅 `Jarry 🚨.905✅ @ Thompson .890✅` · 🎯 EDM Backup · 🔋 Rest · 5v5 `+4.1%`
+- **BUF** *(DET@BUF)* — 🥅 `Postava 🚨.942✅ @ Ellis 🚨.888✅` · 🚑 BUF Out: *Samuelsson, Ostlund* | DET Out: *Arvidsson* · 🚨 Both Backups
+- **WPG** *(S.J@WPG)* — 🥅 `Nedeljkovic 🚨.889✅ @ Skinner .893✅` · 🚑 WPG Out: *Vilardi* · 🎯 S.J Backup · GSAx `+0.47`
 - **MIN** *(VGK@MIN)* — 🥅 `Hart .885✅ @ Gustavsson 🚨.840✅` · 🚑 VGK Out: *Andersson* · 🚨 MIN Backup
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
