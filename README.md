@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-28 8:03 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-28 10:18 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-28)
 
@@ -18,12 +18,12 @@
 | VGK@MIN 1p | 🪙 **MIN** | 52.6% (`-111`) | - | `-` |
 
 ### 🥅 Goalies & Alerts
-- **CAR** *(T.B@CAR)* — 🥅 `Vasilevskiy .897✅ @ Kochetkov .913✅` · 🚑 T.B Out: *Guentzel, Hagel* · 5v5 `+6.1%`
-- **L.A** *(L.A@VAN)* — 🥅 `Forsberg 🚨.908⏳ @ Lankinen 🚨.834✅` · 🚑 L.A Out: *Anderson* | VAN Out: *Pettersson, Buium, Chytil* · 🚨 Both Backups · 5v5 `+8.6%` · GSAx `+0.31`
-- **FLA** *(NSH@FLA)* — 🥅 `Annunen 🚨.877✅ @ Schmid 🚨.889✅` · 🚨 Both Backups
-- **WSH** *(EDM@WSH)* — 🥅 `Jarry 🚨.905✅ @ Thompson .890✅` · 🎯 EDM Backup · 🔋 Rest · 5v5 `+4.1%`
-- **BUF** *(DET@BUF)* — 🥅 `Postava 🚨.942✅ @ Ellis 🚨.888✅` · 🚑 BUF Out: *Samuelsson, Ostlund* | DET Out: *Arvidsson* · 🚨 Both Backups
-- **WPG** *(S.J@WPG)* — 🥅 `Nedeljkovic 🚨.889✅ @ Skinner .893✅` · 🚑 WPG Out: *Vilardi* · 🎯 S.J Backup · GSAx `+0.47`
+- **CAR** *(T.B@CAR)* — 🥅 `Vasilevskiy .896✅ @ Kochetkov .911✅` · 🚑 T.B Out: *D'Astous, Guentzel, Hagel* · 5v5 `+6.1%`
+- **L.A** *(L.A@VAN)* — 🥅 `Forsberg 🚨.906✅ @ Lankinen 🚨.835✅` · 🚑 L.A Out: *Anderson* | VAN Out: *Pettersson, Buium, Chytil* · 🚨 Both Backups · 5v5 `+8.6%` · GSAx `+0.31`
+- **FLA** *(NSH@FLA)* — 🥅 `Annunen 🚨.881✅ @ Schmid 🚨.889✅` · 🚨 Both Backups
+- **WSH** *(EDM@WSH)* — 🥅 `Jarry 🚨.907✅ @ Thompson .893✅` · 🎯 EDM Backup · 🔋 Rest · 5v5 `+4.1%`
+- **BUF** *(DET@BUF)* — 🥅 `Postava 🚨.937✅ @ Ellis 🚨.882✅` · 🚑 BUF Out: *Samuelsson, Ostlund* | DET Out: *Arvidsson* · 🚨 Both Backups
+- **WPG** *(S.J@WPG)* — 🥅 `Nedeljkovic 🚨.892✅ @ Skinner .891✅` · 🚑 WPG Out: *Vilardi* · 🎯 S.J Backup · GSAx `+0.47`
 - **MIN** *(VGK@MIN)* — 🥅 `Hart .885✅ @ Gustavsson 🚨.840✅` · 🚑 VGK Out: *Andersson* · 🚨 MIN Backup
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
@@ -89,46 +89,46 @@
 
 | Model | Team | Power % | Adj 5v5 | GSAx/G | NHL |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| #1 • | **CAR** | 73.7% | 58.1% | +0.35 | #2 |
-| #2 • | **COL** | 64.5% | 55.0% | +0.03 | #7 |
+| #1 • | **CAR** | 73.7% | 58.1% | +0.35 | #1 |
+| #2 • | **COL** | 64.5% | 55.0% | +0.03 | #8 |
 | #3 • | **N.J** | 60.6% | 52.5% | -0.03 | #4 |
 | #4 • | **OTT** | 60.5% | 53.7% | +0.12 | #5 |
-| #5 • | **FLA** | 60.5% | 50.2% | +0.17 | #8 |
+| #5 • | **FLA** | 60.5% | 50.2% | +0.17 | #6 |
 | #6 • | **MIN** | 60.2% | 53.6% | -0.12 | #3 |
-| #7 • | **VGK** | 59.8% | 52.1% | +0.08 | #6 |
+| #7 • | **VGK** | 59.8% | 52.1% | +0.08 | #7 |
 | #8 • | **DAL** | 59.4% | 51.8% | +0.11 | #11 |
-| #9 • | **WSH** | 57.6% | 53.7% | -0.00 | #22 |
+| #9 • | **WSH** | 57.6% | 53.7% | -0.00 | #21 |
 | #10 • | **T.B** | 57.4% | 52.1% | +0.11 | #13 |
-| #11 ▲+1 | **EDM** | 55.8% | 49.6% | +0.21 | #1 |
+| #11 ▲+1 | **EDM** | 55.8% | 49.6% | +0.21 | #2 |
 | #12 ▼-1 | **BUF** | 55.6% | 50.6% | +0.18 | #14 |
-| #13 • | **UTA** | 55.5% | 53.1% | -0.20 | #17 |
+| #13 • | **UTA** | 55.5% | 53.1% | -0.20 | #16 |
 | #14 • | **MTL** | 53.2% | 50.1% | +0.29 | #10 |
 | #15 • | **L.A** | 52.2% | 50.6% | -0.07 | #26 |
 | #16 • | **NSH** | 50.6% | 48.9% | +0.14 | #9 |
-| #17 • | **NYR** | 49.6% | 48.9% | +0.08 | #18 |
-| #18 ▲+2 | **BOS** | 49.6% | 48.9% | +0.15 | #19 |
-| #19 • | **WPG** | 49.3% | 48.9% | +0.25 | #16 |
+| #17 • | **NYR** | 49.6% | 48.9% | +0.08 | #19 |
+| #18 ▲+2 | **BOS** | 49.6% | 48.9% | +0.15 | #20 |
+| #19 • | **WPG** | 49.3% | 48.9% | +0.25 | #17 |
 | #20 ▼-2 | **PHI** | 49.0% | 48.8% | -0.04 | #25 |
 | #21 • | **PIT** | 48.6% | 50.6% | -0.18 | #29 |
 | #22 • | **STL** | 48.4% | 49.6% | +0.07 | #12 |
 | #23 • | **NYI** | 48.0% | 48.6% | +0.46 | #15 |
-| #24 • | **DET** | 47.4% | 48.4% | +0.05 | #28 |
-| #25 • | **ANA** | 46.2% | 48.1% | -0.28 | #21 |
-| #26 • | **S.J** | 44.3% | 48.2% | -0.23 | #20 |
+| #24 • | **DET** | 47.4% | 48.4% | +0.05 | #27 |
+| #25 • | **ANA** | 46.2% | 48.1% | -0.28 | #22 |
+| #26 • | **S.J** | 44.3% | 48.2% | -0.23 | #18 |
 | #27 • | **CBJ** | 42.9% | 48.4% | -0.07 | #23 |
 | #28 • | **TOR** | 42.7% | 47.4% | +0.00 | #30 |
 | #29 • | **SEA** | 40.5% | 45.3% | -0.23 | #24 |
-| #30 • | **CGY** | 37.6% | 45.9% | +0.10 | #27 |
+| #30 • | **CGY** | 37.6% | 45.9% | +0.10 | #28 |
 | #31 • | **CHI** | 36.3% | 45.0% | -0.16 | #31 |
 | #32 • | **VAN** | 30.5% | 41.9% | -0.37 | #32 |
 
 | Signal | Team | Model vs NHL | Gap |
 | :--- | :---: | :---: | :---: |
-| 📈 Underrated | **WSH** | #9 vs #22 | `+13` |
+| 📈 Underrated | **WSH** | #9 vs #21 | `+12` |
 | 📈 Underrated | **L.A** | #15 vs #26 | `+11` |
 | 📈 Underrated | **PIT** | #21 vs #29 | `+8` |
-| 📉 Overrated | EDM | #11 vs #1 | `-10` |
 | 📉 Overrated | STL | #22 vs #12 | `-10` |
+| 📉 Overrated | EDM | #11 vs #2 | `-9` |
 | 📉 Overrated | NYI | #23 vs #15 | `-8` |
 
 </details>
