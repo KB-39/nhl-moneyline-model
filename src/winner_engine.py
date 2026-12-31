@@ -482,7 +482,6 @@ def settle_past_games(today_str):
             df_final.to_csv(SETTLE_PATH, index=False)
             settled_cnt = len(new_rows)
 
-    # Settle pending Paper Kelly tickets
     if os.path.exists(KELLY_PATH):
         df_k = pd.read_csv(KELLY_PATH)
         if not df_k.empty and 'settled' in df_k.columns:
@@ -594,7 +593,6 @@ def log_paper_kelly(new_preds, today_str):
         if bcost is None or not bvenue:
             continue
 
-        # Strategy 1: Model vs Best Fee-Adjusted US Venue (skip Pick Backup)
         if not pick_bu and (p['winner_prob'] - bcost) >= 0.01:
             u = quarter_kelly(p['winner_prob'], bcost)
             if u > 0:
@@ -605,7 +603,6 @@ def log_paper_kelly(new_preds, today_str):
                     "edge": round(p['winner_prob'] - bcost, 4), "units": u, "settled": 0, "won": np.nan, "pnl": np.nan
                 })
 
-        # Strategy 2: Cross-Venue Mispricing vs 3-Venue Sharp Consensus
         cons_p = p.get('mkt_consensus')
         n_venues = p.get('n_venues', 0)
         if n_venues >= 2 and cons_p is not None and (cons_p - bcost) >= 0.015:
@@ -622,7 +619,6 @@ def log_paper_kelly(new_preds, today_str):
         df_tk = pd.DataFrame(tickets)
         if os.path.exists(KELLY_PATH):
             df_old = pd.read_csv(KELLY_PATH)
-            # Keep already-settled tickets, overwrite only unsettled today tickets
             keep = df_old[~((df_old['settled'] == 0) & (df_old['date'] == today_str))]
             df_out = pd.concat([keep, df_tk], ignore_index=True)
         else:
@@ -681,27 +677,22 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         is_dog = 1 if (pick_st and opp_st and pick_st['pts_pct'] < opp_st['pts_pct']) else 0
         gi = dfo_goalies.get((a_mp, h_mp), {})
 
-        # Venue 1: ESPN / DraftKings
         dk = espn_odds.get((a_mp, h_mp), {})
         dk_fair = (dk['home_mkt_prob'] if is_h else dk['away_mkt_prob']) if dk else None
         dk_cost = (dk['home_raw_cost'] if is_h else dk['away_raw_cost']) if dk else None
         dk_ml = (dk['home_ml'] if is_h else dk['away_ml']) if dk else None
 
-        # Venue 2: Kalshi (fee-adjusted maker & taker)
         kal_ev = kal_odds.get(frozenset((a_mp, h_mp)), {})
         kal_s = kal_ev.get(pick) if kal_ev else None
         kal_fair = kal_s.get('fair_prob') if kal_s else None
 
-        # Venue 3: Polymarket (reference consensus)
         poly_ev = poly_odds.get(frozenset((a_mp, h_mp)), {})
         poly_s = poly_ev.get(pick) if poly_ev else None
         poly_mid = poly_s.get('mid') if poly_s else None
 
-        # 3-Venue Sharp Consensus
         fair_list = [x for x in (dk_fair, kal_fair, poly_mid) if x is not None]
         mkt_cons = round(float(np.mean(fair_list)), 4) if fair_list else None
 
-        # Best tradable US venue (lowest fee-adjusted cost per $1 payout)
         venue_cands = []
         if dk_cost is not None: venue_cands.append(("DK", dk_cost, f"DK {dk_ml}"))
         if kal_s:
@@ -713,7 +704,6 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         else:
             best_venue, best_cost, best_label, best_edge = None, None, "-", None
 
-        # Backward-compat ESPN fields for Diagnostics historical audit
         if dk:
             espn_cell = f"{dk_ml} ({dk_fair:.0%})"
             edge_v = round(wp - dk_fair, 4)
@@ -723,7 +713,6 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         else:
             espn_cell, edge_cell, edge_v = "-", "-", None
 
-        # Paper Kelly suggestion (for display)
         pick_bu = (gi.get('home_is_backup', 0) if is_h else gi.get('away_is_backup', 0)) == 1
         pk_units = quarter_kelly(wp, best_cost) if (not pick_bu and best_cost and (wp - best_cost) >= 0.01) else 0.0
 
@@ -802,7 +791,6 @@ def build_diagnostics_section(df_v2, health):
         f"- Today Matched: DK `{health['espn_matched']}/{health['games_today']}` · Kalshi `{health['kal_matched']}/{health['games_today']}` · Poly `{health['poly_matched']}/{health['games_today']}` · Goalies `{health['dfo_matched']}/{health['games_today']}`"
     ]
 
-    # Paper Kelly Ledger
     out.extend(["", "**Paper Quarter-Kelly Ledger (`MODE=PAPER`, Fee-Adjusted)**"])
     if os.path.exists(KELLY_PATH):
         df_k = pd.read_csv(KELLY_PATH)
@@ -815,7 +803,8 @@ def build_diagnostics_section(df_v2, health):
                     w = int(sub['won'].sum()); rsk = float(sub['units'].sum()); pnl = float(sub['pnl'].sum())
                     out.append(f"| {lbl} | {w}-{len(sub)-w} | {rsk:.3f} | `{pnl:+.3f}` | `{pnl/rsk:+.1%}` |")
         else:
-            out.append(f"*Pending first settled paper tickets ({len(df_k[df_k['settled']==0])} open today).*")
+            open_cnt = len(df_k[df_k['settled'] == 0]) if not df_k.empty else 0
+            out.append(f"*Pending first settled paper tickets ({open_cnt} open today).*")
     else:
         out.append("*No paper tickets logged yet.*")
 
@@ -841,7 +830,8 @@ def build_diagnostics_section(df_v2, health):
                     sub = m_df[cond]
                     if not sub.empty:
                         sw = int(sub['correct'].sum()); ps = sub.dropna(subset=['pnl_1u'])
-                        out.append(f"| {lbl} | {sw}-{len(sub)-sw} | {sw/len(sub):.1%} | `{f'{ps[\"pnl_1u\"].mean():+.1%}' if not ps.empty else '-'}` |")
+                        roi_s = f"{ps['pnl_1u'].mean():+.1%}" if not ps.empty else "-"
+                        out.append(f"| {lbl} | {sw}-{len(sub)-sw} | {sw/len(sub):.1%} | `{roi_s}` |")
 
         ar = []
         if 'in_net' in merged.columns and 'home_is_backup' in merged.columns:
