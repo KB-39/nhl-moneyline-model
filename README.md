@@ -1,32 +1,32 @@
-# 🏒 NHL Predictor (v2)
+# 🏒 NHL Predictor (v2.5)
 
-**Updated:** 2026-12-31 8:50 AM CT · **Health:** 🟢 `32/32` · Odds `8/8` · Goalies `0/8`
+**Updated:** 2026-12-31 9:07 AM CT · 🟢 `32/32` · DK `8/8` · Kal `8/8` · Poly `7/8` · G `8/8`
 
 ## 🎯 Today's Slate (2026-12-31)
 
 ⭐ **Top Pick:** **CAR** (`73.7%` · Fair `-280`)
 🐶 **Top Dog:** **T.B** (`57.3%` · Fair `-134`)
 
-| Game | Pick | Model | ESPN | Edge |
+| Game | Pick | Model | Best (Fee-Adj) | Edge |
 | :--- | :---: | :---: | :---: | :---: |
-| CAR@DET 1p | 🔥 **CAR** ✈️ | 73.7% (`-280`) | -278 (70%) | `+3.2%` |
-| PIT@OTT 1p | 🔥 **OTT** | 65.4% (`-189`) | -205 (64%) | `+0.9%` |
-| STL@VGK 2p | 🟢 **VGK** | 63.6% (`-175`) | -155 (58%) | `+5.3%` |
-| NYR@DAL 8p | 🟢 **DAL** | 62.1% (`-164`) | -162 (59%) | `+2.8%` |
-| MTL@T.B 1p | 🟡 **T.B** 🐶 | 57.3% (`-134`) | -108 (50%) | `+7.7%` |
-| COL@UTA 5p | 🟡 **COL** ✈️ | 55.5% (`-125`) | -130 (54%) | `+1.2%` |
-| WPG@CGY 7p | 🟡 **WPG** ✈️ | 55.5% (`-125`) | -135 (55%) | `+0.4%` |
-| WSH@CBJ 1p | 🪙 **WSH** ✈️ | 52.9% (`-112`) | -118 (52%) | `+1.2%` |
+| CAR@DET 1p | 🔥 **CAR** ✈️ | 73.7% (`-280`) | K-M 72¢ | `+1.3%` |
+| PIT@OTT 1p | 🔥 **OTT** | 65.4% (`-189`) | K-M 64¢ | `+1.0%` |
+| STL@VGK 2p | 🟢 **VGK** | 63.6% (`-175`) | K-M 58¢ | `+5.2%` |
+| NYR@DAL 8p | 🟢 **DAL** | 62.1% (`-164`) | K-M 57¢ | `+4.7%` |
+| MTL@T.B 1p | 🟡 **T.B** 🐶 | 57.3% (`-134`) | K-M 48¢ | `+8.8%` |
+| COL@UTA 5p | 🟡 **COL** ✈️ | 55.5% (`-125`) | K-M 53¢ | `+2.1%` |
+| WPG@CGY 7p | 🟡 **WPG** ✈️ | 55.5% (`-125`) | K-M 55¢ | `+0.1%` |
+| WSH@CBJ 1p | 🪙 **WSH** ✈️ | 52.9% (`-112`) | K-M 51¢ | `+1.5%` |
 
-### 🥅 Goalies & Alerts
-- **CAR** *(CAR@DET)* — 🚑 DET Out: *Arvidsson*
-- **OTT** *(PIT@OTT)* — 🚑 PIT Out: *Girard, Rakell*
-- **VGK** *(STL@VGK)* — 🏠 Home Ice
-- **DAL** *(NYR@DAL)* — 🚑 DAL Out: *Robertson, Rantanen*
-- **T.B** *(MTL@T.B)* — 🚑 T.B Out: *Kucherov* | MTL Out: *Larkin, Guhle*
-- **COL** *(COL@UTA)* — ⚖️ Even
-- **WPG** *(WPG@CGY)* — 🚑 WPG Out: *Vilardi* | CGY Out: *Bahl*
-- **WSH** *(WSH@CBJ)* — ⚠️ WSH B2B
+### 🥅 Goalies, Markets & Alerts
+- **CAR** *(CAR@DET)* — 🥅 `Kochetkov .911 @ Postava 🚨.937` · Poly `72¢` · Kal `72¢/73¢` · 📝 Paper `1.21%` K-M · 🎯 DET Backup
+- **OTT** *(PIT@OTT)* — 🥅 `Silovs .873 @ Ullmark .928` · Poly `64¢` · Kal `64¢/65¢` · 📝 Paper `0.72%` K-M
+- **VGK** *(STL@VGK)* — 🥅 `Hofer .916 @ Hart .885` · Poly `58¢` · Kal `58¢/59¢` · 📝 Paper `3.00%` K-M
+- **DAL** *(NYR@DAL)* — 🥅 `Korpisalo 🚨.893 @ Oettinger .904` · Poly `57¢` · Kal `57¢/58¢` · 📝 Paper `2.77%` K-M · 🎯 NYR Backup
+- **T.B** *(MTL@T.B)* — 🥅 `Fowler .906 @ Vasilevskiy .897` · Poly `48¢` · Kal `48¢/49¢` · 📝 Paper `3.00%` K-M
+- **COL** *(COL@UTA)* — 🥅 `Wedgewood 🚨.887✅ @ Vejmelka .884✅` · Kal `53¢/54¢` · 🚨 COL Backup
+- **WPG** *(WPG@CGY)* — 🥅 `Skinner .891⏳ @ Wolf .885` · Poly `56¢` · Kal `55¢/56¢`
+- **WSH** *(WSH@CBJ)* — 🥅 `Lindgren 🚨.849✅ @ Greaves 🚨.886` · Poly `52¢` · Kal `51¢/52¢` · 🚨 Both Backups · ⚠️ WSH B2B
 
 ## 📊 v2 Record
 
@@ -38,7 +38,7 @@
 | High Conf (`60%+`) | 88-60 | 59.5% |
 | Better Rec (`👑`) | 132-89 | 59.7% |
 | Worse Rec (`🐶`) | 32-30 | 51.6% |
-| Home (`🏠`) / Road (`✈️`) | 108-75 / 56-44 | 59% / 56% |
+| Home / Road | 108-75 / 56-44 | 59% / 56% |
 
 *Streak: 🔥 W1 · Brier: `0.24141` (`+3.4%` vs 50/50)*
 
@@ -56,24 +56,27 @@
 </details>
 
 <details>
-<summary>🛠️ Diagnostics, Market Audit & Splits</summary>
+<summary>🛠️ Diagnostics, Markets & Paper Kelly</summary>
 
 **System Health**
 - MoneyPuck: `32/32` live · max date `20261230` · stale: `None`
-- Goalie Season Key: `2026` · B2B Source: `NHL API` · ESPN Inj Feed: `OK` (`15` teams w/ stars out)
-- Today Matched: Goalies `0/8` · ESPN Odds `8/8`
+- Goalie Key: `2026` · B2B: `NHL API` · Inj Feed: `OK` (`15` teams)
+- Today Matched: DK `8/8` · Kalshi `8/8` · Poly `7/8` · Goalies `8/8`
 
-**Model vs. ESPN Market** *(n=174 matched · Model Brier `0.24016` vs ESPN `0.23277`)*
+**Paper Quarter-Kelly Ledger (`MODE=PAPER`, Fee-Adjusted)**
+*Pending first settled paper tickets (5 open today).*
 
-| Bucket | Record | Win % | Flat 1u ROI |
+**Model vs. ESPN** *(n=174 · Model `0.24016` vs ESPN `0.23277`)*
+
+| Bucket | W-L | Win % | 1u ROI |
 | :--- | :---: | :---: | :---: |
-| All Matched | 99-75 | 56.9% | `-7.7%` |
+| All | 99-75 | 56.9% | `-7.7%` |
 | Edge >= 0% | 69-53 | 56.6% | `-7.9%` |
 | Edge >= +3% | 37-34 | 52.1% | `-12.4%` |
 | Edge >= +5% | 22-17 | 56.4% | `-2.6%` |
 | Edge < 0% | 30-22 | 57.7% | `-7.3%` |
 
-| Alert Tag | Record | Win % |
+| Alert Tag | W-L | Win % |
 | :--- | :---: | :---: |
 | Both Starters | 58-39 | 59.8% |
 | 🚨 Pick Backup | 61-46 | 57.0% |
@@ -81,26 +84,17 @@
 | 🚑 Pick Star Out | 45-34 | 57.0% |
 | 🎯 Opp Star Out | 60-32 | 65.2% |
 
-| Tier | Record | Actual % | Model % | Diff |
+| Tier | W-L | Act % | Mod % | Diff |
 | :--- | :---: | :---: | :---: | :---: |
 | 🪙 50-55% | 44-30 | 59.5% | 52.4% | `+7.1%` |
 | 🟡 55-60% | 33-29 | 53.2% | 57.6% | `-4.4%` |
 | 🟢 60-65% | 32-38 | 45.7% | 62.3% | `-16.6%` |
 | 🔥 65%+ | 55-22 | 71.4% | 70.1% | `+1.4%` |
 
-| Month | Record | Win % | Brier |
+| Month | W-L | Win % | Brier |
 | :--- | :---: | :---: | :---: |
 | 2026-11 | 41-36 | 53.2% | `0.25439` |
 | 2026-12 | 123-83 | 59.7% | `0.23656` |
-
-| Group | Team | Record | Win % |
-| :--- | :---: | :---: | :---: |
-| 🟢 Best | **S.J** | 6-0 | 100.0% |
-| 🟢 Best | **CAR** | 14-3 | 82.4% |
-| 🟢 Best | **EDM** | 9-2 | 81.8% |
-| 🔴 Cold | MTL | 2-5 | 28.6% |
-| 🔴 Cold | T.B | 4-8 | 33.3% |
-| 🔴 Cold | CBJ | 1-2 | 33.3% |
 
 </details>
 
@@ -154,4 +148,4 @@
 </details>
 
 ---
-*Full history: [winner_settlements.csv](data/winner_settlements.csv) · Holdout (2023–2026, n=4,550): 58.24% Acc, 0.23850 Brier.*
+*`K-T`/`K-M` = Kalshi Taker/Maker (fee-adj) · `Poly` = read-only ref · Full log: [winner_settlements.csv](data/winner_settlements.csv)*
