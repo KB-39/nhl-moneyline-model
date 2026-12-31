@@ -2,6 +2,7 @@ import os
 import io
 import re
 import json
+import time
 import joblib
 import requests
 import unicodedata
@@ -10,9 +11,8 @@ import pandas as pd
 from datetime import datetime, timedelta
 import pytz
 
-# V2 MODEL: HL=35, OffKeep=0.35, C=2.0, Platt=False (12 features, trained on 2016-2025 NHL-API reconciled targets).
-# QOL LAYERS: ESPN Live Moneyline Odds + De-vigged Consensus + Star-Only Skater Injuries (On/Off Net xGD).
-# REVAMP: Clean mobile README + collapsed Diagnostics drawer (System Health, Model vs ESPN Brier/ROI, Alert Impact).
+# V2 MODEL: HL=35, OffKeep=0.35, C=2.0, Platt=False (12 features, 2016-2025 NHL-API reconciled targets).
+# V2.5 LAYERS: ESPN/DK + Kalshi KXNHLGAME (fee-adjusted maker/taker) + Polymarket Gamma (ref) + Paper Quarter-Kelly.
 
 NHL_TO_MP = {
     "ANA": "ANA", "BOS": "BOS", "BUF": "BUF", "CAR": "CAR", "CBJ": "CBJ", "CGY": "CGY",
@@ -24,10 +24,8 @@ NHL_TO_MP = {
 }
 
 MP_TO_CANON = {
-    "NJD": "N.J", "NJ": "N.J",
-    "TBL": "T.B", "TB": "T.B",
-    "SJS": "S.J", "SJ": "S.J",
-    "LAK": "L.A", "LA": "L.A"
+    "NJD": "N.J", "NJ": "N.J", "TBL": "T.B", "TB": "T.B",
+    "SJS": "S.J", "SJ": "S.J", "LAK": "L.A", "LA": "L.A"
 }
 
 ESPN_TO_MP = {
@@ -56,22 +54,29 @@ DISPLAY_NAME_TO_MP = {
     "winnipeg jets": "WPG"
 }
 
-TIER_BADGES = {
-    "65%+": "🔥 65%+",
-    "60-65%": "🟢 60-65%",
-    "55-60%": "🟡 55-60%",
-    "50-55%": "🪙 50-55%"
+NICKNAME_TO_MP = {
+    "golden knights": "VGK", "maple leafs": "TOR", "blue jackets": "CBJ",
+    "red wings": "DET", "hockey club": "UTA", "hurricanes": "CAR",
+    "canadiens": "MTL", "avalanche": "COL", "lightning": "T.B",
+    "islanders": "NYI", "blackhawks": "CHI", "predators": "NSH",
+    "capitals": "WSH", "senators": "OTT", "penguins": "PIT",
+    "panthers": "FLA", "canucks": "VAN", "rangers": "NYR",
+    "mammoth": "UTA", "coyotes": "UTA", "devils": "N.J",
+    "bruins": "BOS", "sabres": "BUF", "flames": "CGY",
+    "oilers": "EDM", "sharks": "S.J", "kraken": "SEA",
+    "flyers": "PHI", "ducks": "ANA", "blues": "STL",
+    "stars": "DAL", "wild": "MIN", "jets": "WPG", "kings": "L.A"
 }
+SORTED_NICKS = sorted(NICKNAME_TO_MP.keys(), key=len, reverse=True)
 
-BROWSER_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Cache-Control": "no-cache, no-store, must-revalidate",
-    "Pragma": "no-cache"
-}
+TIER_BADGES = {"65%+": "🔥 65%+", "60-65%": "🟢 60-65%", "55-60%": "🟡 55-60%", "50-55%": "🪙 50-55%"}
+
+UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+BROWSER_HEADERS = {"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Cache-Control": "no-cache"}
 
 PREDS_PATH = "data/winner_predictions.csv"
 SETTLE_PATH = "data/winner_settlements.csv"
+KELLY_PATH = "data/paper_kelly.csv"
 POWER_HIST_PATH = "data/power_ranks_history.json"
 MODEL_PATH = "data/historical/v2_winner_model.pkl"
 CONFIG_PATH = "data/historical/v2_winner_config.json"
@@ -86,8 +91,7 @@ def prob_to_fair_odds(prob):
     if prob is None or pd.isna(prob): return "-"
     if prob <= 0.01: return "+9999"
     if prob >= 0.99: return "-9999"
-    if prob >= 0.50:
-        return f"{int(round(-100.0 * prob / (1.0 - prob)))}"
+    if prob >= 0.50: return f"{int(round(-100.0 * prob / (1.0 - prob)))}"
     return f"+{int(round(100.0 * (1.0 - prob) / prob))}"
 
 def american_to_implied(odds):
@@ -97,55 +101,49 @@ def american_to_implied(odds):
     if o > 0: return 100.0 / (o + 100.0)
     return None
 
-def parse_espn_ml_cell(espn_cell):
-    if espn_cell is None or pd.isna(espn_cell): return None
-    s = str(espn_cell).strip()
-    if s in ("", "-"): return None
-    tok = s.split()[0]
-    if re.match(r'^[+-]?\d+$', tok):
-        val = float(tok)
-        if abs(val) >= 100.0:
-            return val
-    return None
+def quarter_kelly(prob, cost, max_cap=0.03):
+    if prob is None or cost is None or cost <= 0.01 or cost >= 0.99: return 0.0
+    f_star = (prob - cost) / (1.0 - cost)
+    if f_star <= 0: return 0.0
+    return round(min(max_cap, 0.25 * f_star), 4)
 
-def unit_pnl(odds, won):
-    if not won: return -1.0
-    if odds > 0: return odds / 100.0
-    return 100.0 / abs(odds)
-
-def safe_json_len(val):
-    if isinstance(val, list): return len(val)
-    if isinstance(val, str) and val.startswith("["):
-        try:
-            return len(json.loads(val))
-        except Exception:
-            return 0
-    return 0
+def binary_pnl(units, cost, won):
+    if not won: return round(-units, 5)
+    return round(units * (1.0 - cost) / cost, 5)
 
 def normalize_name(name):
     if not name: return ""
-    s = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode("ascii")
-    return " ".join(s.strip().lower().split())
+    return " ".join(unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode("ascii").strip().lower().split())
+
+def match_nick(text):
+    t = normalize_name(text)
+    for nk in SORTED_NICKS:
+        if nk in t:
+            return NICKNAME_TO_MP[nk]
+    return None
 
 def format_sv_pct(sv_raw):
     if sv_raw is None or str(sv_raw).strip() in ["", "None", "nan", "null"]: return ""
     try:
-        val = float(sv_raw)
-        if val <= 0: return ""
-        return f"{val:.3f}".lstrip("0")
+        v = float(sv_raw)
+        return f"{v:.3f}".lstrip("0") if v > 0 else ""
     except Exception:
         return ""
 
 def format_start_ct(raw_utc):
     if not raw_utc: return "-"
     try:
-        dt_utc = datetime.strptime(raw_utc, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=pytz.utc)
-        dt_ct = dt_utc.astimezone(pytz.timezone("US/Central"))
-        s = dt_ct.strftime("%I:%M%p").lstrip("0").lower()
-        s = s.replace(":00", "")
-        return s.replace("am", "a").replace("pm", "p")
+        dt = datetime.strptime(raw_utc, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=pytz.utc).astimezone(pytz.timezone("US/Central"))
+        return dt.strftime("%I:%M%p").lstrip("0").lower().replace(":00", "").replace("am", "a").replace("pm", "p")
     except Exception:
         return "-"
+
+def safe_json_len(val):
+    if isinstance(val, list): return len(val)
+    if isinstance(val, str) and val.startswith("["):
+        try: return len(json.loads(val))
+        except Exception: return 0
+    return 0
 
 def _parse_american_odds(val):
     if val is None or (isinstance(val, float) and pd.isna(val)): return None
@@ -161,57 +159,151 @@ def _parse_american_odds(val):
 def _extract_side_ml(odd_dict, side):
     team_odds = odd_dict.get(f"{side}TeamOdds") or {}
     val = team_odds.get("moneyLine")
-    if isinstance(val, dict):
-        val = val.get("american")
+    if isinstance(val, dict): val = val.get("american")
     parsed = _parse_american_odds(val)
-    if parsed is not None:
-        return parsed
+    if parsed is not None: return parsed
     ml_block = (odd_dict.get("moneyline") or {}).get(side) or {}
     for snap in ("close", "open"):
-        v = (ml_block.get(snap) or {}).get("odds")
-        parsed = _parse_american_odds(v)
-        if parsed is not None:
-            return parsed
+        parsed = _parse_american_odds((ml_block.get(snap) or {}).get("odds"))
+        if parsed is not None: return parsed
     return None
 
 def fetch_espn_odds(today_str):
-    date_compact = today_str.replace("-", "")
-    url = f"https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates={date_compact}"
+    url = f"https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates={today_str.replace('-', '')}"
     odds_map = {}
     try:
-        r = requests.get(url, headers={"User-Agent": BROWSER_HEADERS["User-Agent"]}, timeout=15)
+        r = requests.get(url, headers={"User-Agent": UA}, timeout=15)
         if r.status_code == 200:
             for ev in r.json().get("events", []):
                 comp = (ev.get("competitions") or [{}])[0]
                 h_abbr = a_abbr = None
                 for c in comp.get("competitors", []):
-                    raw_a = c.get("team", {}).get("abbreviation", "")
-                    mp_a = ESPN_TO_MP.get(raw_a, NHL_TO_MP.get(raw_a, raw_a))
-                    if c.get("homeAway") == "home": h_abbr = mp_a
-                    else: a_abbr = mp_a
+                    raw = c.get("team", {}).get("abbreviation", "")
+                    mp = ESPN_TO_MP.get(raw, NHL_TO_MP.get(raw, raw))
+                    if c.get("homeAway") == "home": h_abbr = mp
+                    else: a_abbr = mp
                 if not h_abbr or not a_abbr: continue
-
-                away_probs, home_probs, away_mls, home_mls = [], [], [], []
+                ap, hp, aml, hml = [], [], [], []
                 for odd in comp.get("odds", []):
-                    ao = _extract_side_ml(odd, "away")
-                    ho = _extract_side_ml(odd, "home")
+                    ao, ho = _extract_side_ml(odd, "away"), _extract_side_ml(odd, "home")
                     pa, ph = american_to_implied(ao), american_to_implied(ho)
                     if pa is not None and ph is not None:
-                        away_probs.append(pa); home_probs.append(ph)
-                        away_mls.append(ao); home_mls.append(ho)
-
-                if away_probs:
-                    pa_med, ph_med = float(np.median(away_probs)), float(np.median(home_probs))
-                    p_sum = pa_med + ph_med
+                        ap.append(pa); hp.append(ph); aml.append(ao); hml.append(ho)
+                if ap:
+                    pam, phm = float(np.median(ap)), float(np.median(hp))
                     odds_map[(a_abbr, h_abbr)] = {
-                        "home_ml": f"{int(float(np.median(home_mls))):+d}",
-                        "away_ml": f"{int(float(np.median(away_mls))):+d}",
-                        "home_mkt_prob": round(ph_med / p_sum if p_sum > 0 else 0.5, 4),
-                        "away_mkt_prob": round(pa_med / p_sum if p_sum > 0 else 0.5, 4)
+                        "home_ml": f"{int(float(np.median(hml))):+d}",
+                        "away_ml": f"{int(float(np.median(aml))):+d}",
+                        "home_raw_cost": round(phm, 4),
+                        "away_raw_cost": round(pam, 4),
+                        "home_mkt_prob": round(phm / (pam + phm), 4),
+                        "away_mkt_prob": round(pam / (pam + phm), 4)
                     }
     except Exception as e:
         print(f"WARNING: ESPN Odds fetch failed ({e}).")
     return odds_map
+
+def fetch_kalshi_odds(today_date_obj):
+    # Kalshi NHL fees (eff. July 7, 2026): taker = 0.07*p*(1-p), maker = 0.0175*p*(1-p)
+    date_tag = today_date_obj.strftime("%y%b%d").upper()
+    url = "https://api.elections.kalshi.com/trade-api/v2/events?series_ticker=KXNHLGAME&status=open&with_nested_markets=true&limit=200"
+    kal_map = {}
+    try:
+        r = requests.get(url, headers={"User-Agent": UA, "Accept": "application/json"}, timeout=15)
+        if r.status_code != 200:
+            return kal_map
+        for ev in r.json().get("events", []):
+            etk = str(ev.get("event_ticker", ""))
+            if date_tag not in etk:
+                continue
+            sides = {}
+            for m in ev.get("markets", []):
+                if m.get("status") not in ("active", "open", None):
+                    continue
+                raw_tm = str(m.get("ticker", "")).rsplit("-", 1)[-1].upper()
+                mp_tm = NHL_TO_MP.get(raw_tm, ESPN_TO_MP.get(raw_tm, raw_tm))
+                try:
+                    bid = float(m.get("yes_bid_dollars") or 0.0)
+                    ask = float(m.get("yes_ask_dollars") or 0.0)
+                    if ask <= 0:
+                        lp = float(m.get("last_price_dollars") or 0.0)
+                        bid = ask = lp
+                    vol = float(m.get("volume_fp") or 0.0)
+                    if 0.01 <= ask <= 0.99:
+                        if bid <= 0.01: bid = ask
+                        mid = 0.5 * (bid + ask)
+                        t_cost = min(0.995, ask + 0.07 * ask * (1.0 - ask))
+                        m_cost = min(0.995, bid + 0.0175 * bid * (1.0 - bid))
+                        sides[mp_tm] = {
+                            "bid": round(bid, 4), "ask": round(ask, 4), "mid": round(mid, 4),
+                            "taker_cost": round(t_cost, 4), "maker_cost": round(m_cost, 4),
+                            "vol": int(round(vol))
+                        }
+                except Exception:
+                    continue
+            if len(sides) == 2:
+                tms = list(sides.keys())
+                msum = sides[tms[0]]["mid"] + sides[tms[1]]["mid"]
+                if msum > 0:
+                    sides[tms[0]]["fair_prob"] = round(sides[tms[0]]["mid"] / msum, 4)
+                    sides[tms[1]]["fair_prob"] = round(sides[tms[1]]["mid"] / msum, 4)
+                kal_map[frozenset(tms)] = sides
+    except Exception as e:
+        print(f"WARNING: Kalshi fetch failed ({e}).")
+    return kal_map
+
+def fetch_polymarket_odds(today_date_obj):
+    # Read-only Gamma API consensus reference (international Poly geoblocked in US)
+    d0 = today_date_obj.strftime("%Y-%m-%d")
+    d1 = (today_date_obj + timedelta(days=1)).strftime("%Y-%m-%d")
+    url = "https://gamma-api.polymarket.com/events?tag_slug=nhl&active=true&closed=false&limit=200"
+    poly_map = {}
+    try:
+        r = requests.get(url, headers={"User-Agent": UA, "Accept": "application/json"}, timeout=15)
+        if r.status_code != 200:
+            return poly_map
+        events = r.json()
+        if not isinstance(events, list):
+            return poly_map
+        for ev in events:
+            slug = str(ev.get("slug", "")).lower()
+            end_d = str(ev.get("endDate", ""))
+            title = str(ev.get("title", ""))
+            if not (d0 in slug or d0 in end_d or d1 in end_d):
+                continue
+            if " vs" not in title.lower():
+                continue
+            for m in ev.get("markets", []):
+                smt = str(m.get("sportsMarketType", "")).lower()
+                if smt and smt not in ("moneyline",):
+                    continue
+                raw_out = m.get("outcomes")
+                raw_prc = m.get("outcomePrices")
+                try:
+                    outs = json.loads(raw_out) if isinstance(raw_out, str) else (raw_out or [])
+                    prcs = json.loads(raw_prc) if isinstance(raw_prc, str) else (raw_prc or [])
+                except Exception:
+                    continue
+                if len(outs) != 2 or len(prcs) != 2:
+                    continue
+                t0, t1 = match_nick(outs[0]), match_nick(outs[1])
+                if not t0 or not t1 or t0 == t1:
+                    continue
+                try:
+                    p0, p1 = float(prcs[0]), float(prcs[1])
+                    psum = p0 + p1
+                    if psum <= 0:
+                        continue
+                    poly_map[frozenset((t0, t1))] = {
+                        t0: {"mid": round(p0 / psum, 4), "vol": int(round(float(m.get("volume") or 0)))},
+                        t1: {"mid": round(p1 / psum, 4), "vol": int(round(float(m.get("volume") or 0)))}
+                    }
+                    break
+                except Exception:
+                    continue
+    except Exception as e:
+        print(f"WARNING: Polymarket fetch failed ({e}).")
+    return poly_map
 
 def fetch_star_skaters(today_date_obj):
     season_year = today_date_obj.year if today_date_obj.month >= 9 else today_date_obj.year - 1
@@ -223,362 +315,249 @@ def fetch_star_skaters(today_date_obj):
             df_s = pd.read_csv(io.StringIO(r.text))
             df_s = df_s[df_s['situation'] == 'all'].copy()
             df_s['mins_pg'] = (df_s['icetime'] / 60.0) / df_s['games_played'].clip(lower=1)
-            star_df = df_s[(df_s['mins_pg'] >= 17.5) & (df_s['games_played'] >= 3)].copy()
-            for _, row in star_df.iterrows():
+            for _, row in df_s[(df_s['mins_pg'] >= 17.5) & (df_s['games_played'] >= 3)].iterrows():
                 tm_raw = str(row['team'])
                 tm_mp = NHL_TO_MP.get(tm_raw, MP_TO_CANON.get(tm_raw, tm_raw))
-                norm_n = normalize_name(row['name'])
                 on_hrs = float(row['icetime']) / 3600.0
                 off_hrs = max(0.1, float(row['games_played']) - on_hrs)
-                on_diff = float(row['OnIce_F_xGoals']) - float(row['OnIce_A_xGoals'])
-                off_diff = float(row['OffIce_F_xGoals']) - float(row['OffIce_A_xGoals'])
-                on_off_xgd60 = (on_diff / max(on_hrs, 0.1)) - (off_diff / off_hrs)
-                net_xgd = float(np.clip(on_off_xgd60 * (float(row['mins_pg']) / 60.0), -0.60, 0.60))
-                stars.setdefault(tm_mp, {})[norm_n] = {
+                on_off = ((float(row['OnIce_F_xGoals']) - float(row['OnIce_A_xGoals'])) / max(on_hrs, 0.1)) - ((float(row['OffIce_F_xGoals']) - float(row['OffIce_A_xGoals'])) / off_hrs)
+                stars.setdefault(tm_mp, {})[normalize_name(row['name'])] = {
                     "display_name": row['name'], "pos": str(row['position']),
-                    "toi_pg": round(row['mins_pg'], 1), "net_xgd": round(net_xgd, 2)
+                    "net_xgd": round(float(np.clip(on_off * (float(row['mins_pg']) / 60.0), -0.60, 0.60)), 2)
                 }
     except Exception as e:
         print(f"WARNING: MoneyPuck skaters fetch failed ({e}).")
     return stars
 
 def fetch_espn_injuries(star_skaters):
-    url = "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries"
-    team_injuries = {}
-    ok = False
+    team_injuries, ok = {}, False
     try:
-        r = requests.get(url, headers={"User-Agent": BROWSER_HEADERS["User-Agent"]}, timeout=15)
+        r = requests.get("https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries", headers={"User-Agent": UA}, timeout=15)
         if r.status_code == 200:
             ok = True
             for t_item in r.json().get("injuries", []):
                 t_norm = normalize_name(t_item.get("displayName", ""))
-                matched_tm = DISPLAY_NAME_TO_MP.get(t_norm)
-                if not matched_tm:
-                    for full_k, mp_v in DISPLAY_NAME_TO_MP.items():
-                        if full_k in t_norm:
-                            matched_tm = mp_v; break
+                matched_tm = DISPLAY_NAME_TO_MP.get(t_norm) or next((v for k, v in DISPLAY_NAME_TO_MP.items() if k in t_norm), None)
                 if not matched_tm: continue
-                tm_stars = star_skaters.get(matched_tm, {})
-                seen_names = set()
+                tm_stars, seen = star_skaters.get(matched_tm, {}), set()
                 for inj in t_item.get("injuries", []):
-                    st = str(inj.get("status", "")).lower()
-                    if st in ["out", "injured reserve", "suspension"]:
+                    if str(inj.get("status", "")).lower() in ("out", "injured reserve", "suspension"):
                         ath = inj.get("athlete", {})
-                        p_name = ath.get("displayName") or ath.get("shortName")
-                        norm_p = normalize_name(p_name)
-                        matched_star = tm_stars.get(norm_p)
-                        if not matched_star:
-                            parts = norm_p.split()
-                            if parts:
-                                for sn, sdata in tm_stars.items():
-                                    if sn.endswith(parts[-1]):
-                                        matched_star = sdata; break
-                        if matched_star and matched_star['display_name'] not in seen_names:
-                            seen_names.add(matched_star['display_name'])
-                            team_injuries.setdefault(matched_tm, []).append({
-                                "name": matched_star['display_name'],
-                                "pos": matched_star['pos'], "net_xgd": matched_star['net_xgd']
-                            })
+                        norm_p = normalize_name(ath.get("displayName") or ath.get("shortName"))
+                        ms = tm_stars.get(norm_p)
+                        if not ms and norm_p:
+                            last = norm_p.split()[-1]
+                            ms = next((sd for sn, sd in tm_stars.items() if sn.endswith(last)), None)
+                        if ms and ms['display_name'] not in seen:
+                            seen.add(ms['display_name'])
+                            team_injuries.setdefault(matched_tm, []).append(ms)
     except Exception as e:
         print(f"WARNING: ESPN Injuries fetch failed ({e}).")
     return team_injuries, ok
 
 def fetch_yesterday_b2b_teams(today_date_obj):
     yest_str = (today_date_obj - timedelta(days=1)).strftime("%Y-%m-%d")
-    url = f"https://api-web.nhle.com/v1/schedule/{yest_str}"
     teams = set()
     try:
-        resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
-        if resp.status_code == 200:
-            for day in resp.json().get("gameWeek", []):
+        r = requests.get(f"https://api-web.nhle.com/v1/schedule/{yest_str}", headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+        if r.status_code == 200:
+            for day in r.json().get("gameWeek", []):
                 if day.get("date") == yest_str:
                     for g in day.get("games", []):
                         if g.get("gameType") in [2, 3]:
-                            a_raw = g.get("awayTeam", {}).get("abbrev")
-                            h_raw = g.get("homeTeam", {}).get("abbrev")
-                            if a_raw: teams.add(NHL_TO_MP.get(a_raw, a_raw))
-                            if h_raw: teams.add(NHL_TO_MP.get(h_raw, h_raw))
+                            for side in ("awayTeam", "homeTeam"):
+                                ab = g.get(side, {}).get("abbrev")
+                                if ab: teams.add(NHL_TO_MP.get(ab, ab))
                     break
             return teams, True
     except Exception as e:
-        print(f"WARNING: Yesterday NHL schedule B2B fetch failed ({e}).")
+        print(f"WARNING: B2B NHL schedule fetch failed ({e}).")
     return teams, False
 
 def fetch_team_starters(today_date_obj):
     team_starters = {}
     season_year = today_date_obj.year if today_date_obj.month >= 9 else today_date_obj.year - 1
-    url = f"https://moneypuck.com/moneypuck/playerData/seasonSummary/{season_year}/regular/goalies.csv"
     try:
-        resp = requests.get(url, headers={**BROWSER_HEADERS, "Referer": "https://moneypuck.com/data.htm"}, timeout=15)
-        if resp.status_code == 200:
-            df_g = pd.read_csv(io.StringIO(resp.text))
+        r = requests.get(f"https://moneypuck.com/moneypuck/playerData/seasonSummary/{season_year}/regular/goalies.csv", headers={**BROWSER_HEADERS, "Referer": "https://moneypuck.com/data.htm"}, timeout=15)
+        if r.status_code == 200:
+            df_g = pd.read_csv(io.StringIO(r.text))
             df_g = df_g[df_g['situation'] == 'all'].copy()
             df_g['team'] = df_g['team'].replace(MP_TO_CANON)
             for team, grp in df_g.groupby('team'):
-                sorted_g = grp.sort_values(by='icetime', ascending=False)
                 ranks = {}
-                for idx, (_, r) in enumerate(sorted_g.iterrows(), start=1):
-                    full_name = normalize_name(r['name'])
-                    if not full_name: continue
-                    ranks.setdefault(full_name, idx)
-                    parts = full_name.split()
-                    if parts: ranks.setdefault(parts[-1], idx)
-                team_starters[team] = {"starter_name": sorted_g.iloc[0]['name'], "ranks": ranks}
+                for idx, (_, row) in enumerate(grp.sort_values('icetime', ascending=False).iterrows(), start=1):
+                    fn = normalize_name(row['name'])
+                    if not fn: continue
+                    ranks.setdefault(fn, idx)
+                    ranks.setdefault(fn.split()[-1], idx)
+                team_starters[team] = {"ranks": ranks}
     except Exception as e:
         print(f"WARNING: Team starters fetch failed ({e}).")
     return team_starters, season_year
 
 def format_goalie_badge(name, status, sv_raw, team_abbr, team_starters):
-    if not name or str(name).strip() in ["", "None", "nan"]:
-        return "TBD", False
-    parts = str(name).strip().split()
-    last_name = parts[-1] if parts else str(name)
+    if not name or str(name).strip() in ["", "None", "nan"]: return "TBD", False
+    last_name = str(name).strip().split()[-1]
     clean_full, clean_last = normalize_name(name), normalize_name(last_name)
-
     st = str(status).lower()
-    if "confirm" in st: st_icon = "✅"
-    elif any(k in st for k in ["project", "expect", "likely"]): st_icon = "⏳"
-    elif "unconfirm" in st: st_icon = "❓"
-    else: st_icon = ""
-
+    st_icon = "✅" if "confirm" in st else ("⏳" if any(k in st for k in ("project", "expect", "likely")) else ("❓" if "unconfirm" in st else ""))
     is_backup = False
-    t_info = team_starters.get(team_abbr)
-    if t_info and t_info.get("ranks"):
-        ranks = t_info["ranks"]
-        if ranks.get(clean_full, ranks.get(clean_last, 99)) > 1:
-            is_backup = True
-
-    sv_str = format_sv_pct(sv_raw)
-    stat_part = f"{'🚨' if is_backup else ''}{sv_str}{st_icon}"
+    ranks = (team_starters.get(team_abbr) or {}).get("ranks")
+    if ranks and ranks.get(clean_full, ranks.get(clean_last, 99)) > 1:
+        is_backup = True
+    stat_part = f"{'🚨' if is_backup else ''}{format_sv_pct(sv_raw)}{st_icon}"
     return (f"{last_name} {stat_part}" if stat_part else last_name), is_backup
 
 def fetch_dailyfaceoff_goalies(team_starters):
     goalie_map = {}
-    url = "https://www.dailyfaceoff.com/starting-goalies"
-    try:
-        resp = requests.get(url, headers=BROWSER_HEADERS, timeout=15)
-        if resp.status_code == 200:
-            m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', resp.text, re.DOTALL)
-            if m:
-                items = json.loads(m.group(1)).get("props", {}).get("pageProps", {}).get("data", [])
-                for item in items:
-                    home_mp = NHL_TO_MP.get(item.get("homeTeamAbbreviation"), item.get("homeTeamAbbreviation"))
-                    away_mp = NHL_TO_MP.get(item.get("awayTeamAbbreviation"), item.get("awayTeamAbbreviation"))
-                    if not home_mp or not away_mp: continue
-                    h_d, h_bu = format_goalie_badge(item.get("homeGoalieName"), item.get("homeNewsStrengthName", ""), item.get("homeGoalieSavePercentage", ""), home_mp, team_starters)
-                    a_d, a_bu = format_goalie_badge(item.get("awayGoalieName"), item.get("awayNewsStrengthName", ""), item.get("awayGoalieSavePercentage", ""), away_mp, team_starters)
-                    goalie_map[(away_mp, home_mp)] = {
-                        "away_display": a_d, "home_display": h_d,
-                        "away_is_backup": int(a_bu), "home_is_backup": int(h_bu),
-                        "display": f"{a_d} @ {h_d}"
-                    }
-    except Exception as e:
-        print(f"WARNING: Daily Faceoff goalie fetch failed ({e}).")
+    for attempt in range(2):
+        try:
+            r = requests.get("https://www.dailyfaceoff.com/starting-goalies", headers={"User-Agent": UA, "Cache-Control": "no-cache"}, timeout=15)
+            if r.status_code == 200:
+                m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', r.text, re.DOTALL)
+                if m:
+                    items = json.loads(m.group(1)).get("props", {}).get("pageProps", {}).get("data", [])
+                    for it in items:
+                        h_mp = NHL_TO_MP.get(it.get("homeTeamAbbreviation"), it.get("homeTeamAbbreviation"))
+                        a_mp = NHL_TO_MP.get(it.get("awayTeamAbbreviation"), it.get("awayTeamAbbreviation"))
+                        if not h_mp or not a_mp: continue
+                        hd, hbu = format_goalie_badge(it.get("homeGoalieName"), it.get("homeNewsStrengthName", ""), it.get("homeGoalieSavePercentage", ""), h_mp, team_starters)
+                        ad, abu = format_goalie_badge(it.get("awayGoalieName"), it.get("awayNewsStrengthName", ""), it.get("awayGoalieSavePercentage", ""), a_mp, team_starters)
+                        goalie_map[(a_mp, h_mp)] = {"away_display": ad, "home_display": hd, "away_is_backup": int(abu), "home_is_backup": int(hbu), "display": f"{ad} @ {hd}"}
+                    if goalie_map:
+                        return goalie_map
+        except Exception as e:
+            print(f"WARNING: DFO attempt {attempt+1} failed ({e}).")
+        time.sleep(1.5)
     return goalie_map
 
 def fetch_standings(today_str):
-    url = f"https://api-web.nhle.com/v1/standings/{today_str}"
     standings = {}
     try:
-        resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
-        if resp.status_code != 200: return standings
-        for row in resp.json().get("standings", []):
-            raw_abbr = row.get("teamAbbrev", {}).get("default", "")
-            mp_abbr = NHL_TO_MP.get(raw_abbr, raw_abbr)
-            if mp_abbr:
-                standings[mp_abbr] = {
-                    "pts_pct": float(row.get("pointPctg", 0.5)),
-                    "rank": int(row.get("leagueSequence", 0)),
-                    "record": f"{int(row.get('wins', 0))}-{int(row.get('losses', 0))}-{int(row.get('otLosses', 0))}"
-                }
+        r = requests.get(f"https://api-web.nhle.com/v1/standings/{today_str}", headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
+        if r.status_code == 200:
+            for row in r.json().get("standings", []):
+                mp = NHL_TO_MP.get(row.get("teamAbbrev", {}).get("default", ""), row.get("teamAbbrev", {}).get("default", ""))
+                if mp: standings[mp] = {"pts_pct": float(row.get("pointPctg", 0.5)), "rank": int(row.get("leagueSequence", 0))}
     except Exception as e:
         print(f"WARNING: Standings fetch failed ({e}).")
     return standings
 
-def format_inj_names(inj_list):
-    if not inj_list: return ""
-    return ", ".join(str(item.get("name", "")).strip().split()[-1] for item in inj_list if item.get("name"))
-
-def build_compact_notes(p):
-    pick = p['predicted_winner']
-    pick_is_home = (pick == p['home'])
-    opp = p['away'] if pick_is_home else p['home']
-
-    pick_b2b = p['home_b2b'] if pick_is_home else p['away_b2b']
-    opp_b2b = p['away_b2b'] if pick_is_home else p['home_b2b']
-    pick_is_bu = p.get('home_is_backup', 0) if pick_is_home else p.get('away_is_backup', 0)
-    opp_is_bu = p.get('away_is_backup', 0) if pick_is_home else p.get('home_is_backup', 0)
-
-    parts = []
-    in_net = p.get('in_net', 'TBD @ TBD')
-    if in_net != 'TBD @ TBD':
-        parts.append(f"🥅 `{in_net}`")
-
-    p_inj, o_inj = format_inj_names(p.get('pick_injuries', [])), format_inj_names(p.get('opp_injuries', []))
-    inj_bits = []
-    if p_inj: inj_bits.append(f"{pick} Out: *{p_inj}*")
-    if o_inj: inj_bits.append(f"{opp} Out: *{o_inj}*")
-    if inj_bits: parts.append("🚑 " + " | ".join(inj_bits))
-
-    if pick_is_bu == 1 and opp_is_bu == 1: parts.append("🚨 Both Backups")
-    elif pick_is_bu == 1: parts.append(f"🚨 {pick} Backup")
-    elif opp_is_bu == 1: parts.append(f"🎯 {opp} Backup")
-
-    edge_val = p.get('edge_vs_mkt')
-    if edge_val is not None and abs(edge_val) >= 0.10:
-        parts.append(f"⚠️ Mkt Gap {edge_val:+.1%}")
-
-    if opp_b2b == 1 and pick_b2b == 0: parts.append("🔋 Rest")
-    elif pick_b2b == 1 and opp_b2b == 1: parts.append("😴 Both B2B")
-    elif pick_b2b == 1: parts.append(f"⚠️ {pick} B2B")
-
-    return " · ".join(parts) if parts else ("🏠 Home Ice" if pick_is_home else "⚖️ Even")
-
 def settle_past_games(today_str):
-    if not os.path.exists(PREDS_PATH): return 0
-    df_preds = pd.read_csv(PREDS_PATH)
-    if df_preds.empty: return 0
+    score_cache = {}
+    def get_scores(d_str):
+        if d_str not in score_cache:
+            r = requests.get(f"https://api-web.nhle.com/v1/score/{d_str}", headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
+            r.raise_for_status()
+            score_cache[d_str] = {int(g['id']): (int(g['homeTeam']['score']), int(g['awayTeam']['score'])) for g in r.json().get('games', []) if g.get('gameState') in ['FINAL', 'OFF']}
+        return score_cache[d_str]
 
-    if os.path.exists(SETTLE_PATH):
-        df_settle = pd.read_csv(SETTLE_PATH)
-        settled_ids = set(df_settle['game_id'].astype(str).tolist())
-    else:
-        df_settle = pd.DataFrame()
-        settled_ids = set()
+    settled_cnt = 0
+    if os.path.exists(PREDS_PATH):
+        df_p = pd.read_csv(PREDS_PATH)
+        df_s = pd.read_csv(SETTLE_PATH) if os.path.exists(SETTLE_PATH) else pd.DataFrame()
+        done_ids = set(df_s['game_id'].astype(str).tolist()) if not df_s.empty else set()
+        todo = df_p[(df_p['date'] < today_str) & (~df_p['game_id'].astype(str).isin(done_ids))]
+        new_rows = []
+        for d_str, grp in todo.groupby('date'):
+            smap = get_scores(d_str)
+            for _, row in grp.iterrows():
+                gid = int(row['game_id'])
+                if gid not in smap: continue
+                hs, aws = smap[gid]
+                hw = 1 if hs > aws else 0
+                act = row['home'] if hw == 1 else row['away']
+                new_rows.append({
+                    "date": d_str, "game_id": gid, "away": row['away'], "home": row['home'],
+                    "away_score": aws, "home_score": hs, "home_win": hw,
+                    "home_win_prob": float(row['home_win_prob']), "predicted_winner": row['predicted_winner'],
+                    "winner_prob": float(row['winner_prob']), "confidence_tier": row['confidence_tier'],
+                    "is_underdog": int(row['is_underdog']) if ('is_underdog' in row and pd.notna(row['is_underdog'])) else np.nan,
+                    "correct": 1 if row['predicted_winner'] == act else 0,
+                    "brier": round((float(row['home_win_prob']) - hw) ** 2, 5),
+                    "model_version": str(row['model_version']) if ('model_version' in row and pd.notna(row['model_version'])) else "v1"
+                })
+        if new_rows:
+            df_final = pd.concat([df_s, pd.DataFrame(new_rows)], ignore_index=True) if not df_s.empty else pd.DataFrame(new_rows)
+            df_final.to_csv(SETTLE_PATH, index=False)
+            settled_cnt = len(new_rows)
 
-    unsettled = df_preds[
-        (df_preds['date'] < today_str) &
-        (~df_preds['game_id'].astype(str).isin(settled_ids))
-    ].copy()
-    if unsettled.empty: return 0
-
-    new_rows = []
-    for date_str, group in unsettled.groupby('date'):
-        url = f"https://api-web.nhle.com/v1/score/{date_str}"
-        resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
-        resp.raise_for_status()
-        score_map = {
-            int(g['id']): {'home_score': int(g['homeTeam']['score']), 'away_score': int(g['awayTeam']['score'])}
-            for g in resp.json().get('games', []) if g.get('gameState') in ['FINAL', 'OFF']
-        }
-        for _, row in group.iterrows():
-            gid = int(row['game_id'])
-            if gid not in score_map: continue
-            hs, aws = score_map[gid]['home_score'], score_map[gid]['away_score']
-            home_win = 1 if hs > aws else 0
-            actual_winner = row['home'] if home_win == 1 else row['away']
-            correct = 1 if row['predicted_winner'] == actual_winner else 0
-            brier = (float(row['home_win_prob']) - home_win) ** 2
-            is_dog = int(row['is_underdog']) if ('is_underdog' in row and pd.notna(row['is_underdog'])) else np.nan
-            m_ver = str(row['model_version']) if ('model_version' in row and pd.notna(row['model_version'])) else "v1"
-            new_rows.append({
-                "date": date_str, "game_id": gid, "away": row['away'], "home": row['home'],
-                "away_score": aws, "home_score": hs, "home_win": home_win,
-                "home_win_prob": float(row['home_win_prob']), "predicted_winner": row['predicted_winner'],
-                "winner_prob": float(row['winner_prob']), "confidence_tier": row['confidence_tier'],
-                "is_underdog": is_dog, "correct": correct, "brier": round(brier, 5), "model_version": m_ver
-            })
-
-    if new_rows:
-        df_new = pd.DataFrame(new_rows)
-        df_final = pd.concat([df_settle, df_new], ignore_index=True) if not df_settle.empty else df_new
-        df_final.to_csv(SETTLE_PATH, index=False)
-        return len(new_rows)
-    return 0
+    # Settle pending Paper Kelly tickets
+    if os.path.exists(KELLY_PATH):
+        df_k = pd.read_csv(KELLY_PATH)
+        if not df_k.empty and 'settled' in df_k.columns:
+            pend_idx = df_k[(df_k['settled'] == 0) & (df_k['date'] < today_str)].index
+            changed = False
+            for idx in pend_idx:
+                d_str = str(df_k.at[idx, 'date'])
+                gid = int(df_k.at[idx, 'game_id'])
+                try:
+                    smap = get_scores(d_str)
+                except Exception:
+                    continue
+                if gid not in smap: continue
+                hs, aws = smap[gid]
+                act = df_k.at[idx, 'home'] if hs > aws else df_k.at[idx, 'away']
+                won = (df_k.at[idx, 'pick'] == act)
+                df_k.at[idx, 'won'] = int(won)
+                df_k.at[idx, 'pnl'] = binary_pnl(float(df_k.at[idx, 'units']), float(df_k.at[idx, 'cost']), won)
+                df_k.at[idx, 'settled'] = 1
+                changed = True
+            if changed:
+                df_k.to_csv(KELLY_PATH, index=False)
+    return settled_cnt
 
 def get_v2_features(today_date_obj, cfg, b2b_teams, b2b_api_ok):
-    r = requests.get(
-        "https://moneypuck.com/moneypuck/playerData/careers/gameByGame/all_teams.csv",
-        headers=BROWSER_HEADERS, timeout=60
-    )
+    r = requests.get("https://moneypuck.com/moneypuck/playerData/careers/gameByGame/all_teams.csv", headers=BROWSER_HEADERS, timeout=60)
     r.raise_for_status()
     df = pd.read_csv(io.StringIO(r.text))
     df['team'] = df['team'].replace(MP_TO_CANON)
     df = df.drop_duplicates(subset=['gameId', 'team', 'situation'])
+    df = df[(df['season'] >= 2015) & (df['gameDate'] < int(today_date_obj.strftime("%Y%m%d")))].copy()
 
-    today_int = int(today_date_obj.strftime("%Y%m%d"))
-    df = df[(df['season'] >= 2015) & (df['gameDate'] < today_int)].copy()
-
-    df_5v5 = df[df['situation'] == '5on5'][[
-        'gameId', 'team', 'xGoalsFor',
-        'flurryScoreVenueAdjustedxGoalsFor', 'flurryScoreVenueAdjustedxGoalsAgainst', 'goalsFor'
-    ]].rename(columns={
-        'xGoalsFor': 'xgf_raw', 'flurryScoreVenueAdjustedxGoalsFor': 'xgf_adj',
-        'flurryScoreVenueAdjustedxGoalsAgainst': 'xga_adj', 'goalsFor': 'gf_5v5'
-    })
+    df_5v5 = df[df['situation'] == '5on5'][['gameId', 'team', 'xGoalsFor', 'flurryScoreVenueAdjustedxGoalsFor', 'flurryScoreVenueAdjustedxGoalsAgainst', 'goalsFor']].rename(columns={'xGoalsFor': 'xgf_raw', 'flurryScoreVenueAdjustedxGoalsFor': 'xgf_adj', 'flurryScoreVenueAdjustedxGoalsAgainst': 'xga_adj', 'goalsFor': 'gf_5v5'})
     df_all = df[df['situation'] == 'all'][['gameId', 'season', 'gameDate', 'team', 'xGoalsAgainst', 'goalsAgainst']].copy()
     df_all['gsax_raw'] = df_all['xGoalsAgainst'] - df_all['goalsAgainst']
     df_5v4 = df[df['situation'] == '5on4'][['gameId', 'team', 'xGoalsFor']].rename(columns={'xGoalsFor': 'pp_xgf'})
     df_4v5 = df[df['situation'] == '4on5'][['gameId', 'team', 'xGoalsAgainst']].rename(columns={'xGoalsAgainst': 'pk_xga'})
 
     tg = df_all.merge(df_5v5, on=['gameId', 'team'], how='inner').merge(df_5v4, on=['gameId', 'team'], how='left').merge(df_4v5, on=['gameId', 'team'], how='left')
-    tg['pp_xgf'] = tg['pp_xgf'].fillna(0.0)
-    tg['pk_xga'] = tg['pk_xga'].fillna(0.0)
+    tg['pp_xgf'] = tg['pp_xgf'].fillna(0.0); tg['pk_xga'] = tg['pk_xga'].fillna(0.0)
     tg.sort_values(['team', 'gameDate', 'gameId'], inplace=True)
 
     decay = 0.5 ** (1.0 / cfg['halflife'])
-    off_keep = cfg['offseason_keep']
-    shrink_xg, shrink_gp, shrink_fin = cfg['shrink_xg'], cfg['shrink_gp'], cfg['shrink_fin']
-    current_nhl_season = today_date_obj.year if today_date_obj.month >= 9 else today_date_obj.year - 1
+    off_k = cfg['offseason_keep']
+    sxg, sgp, sfin = cfg['shrink_xg'], cfg['shrink_gp'], cfg['shrink_fin']
+    cur_nhl_s = today_date_obj.year if today_date_obj.month >= 9 else today_date_obj.year - 1
     active_set = set(NHL_TO_MP.values())
 
-    features = {}
-    stale_teams = []
-    max_mp_date = 0
-
+    features, stale_teams, max_mp_date = {}, [], 0
     for team, grp in tg.groupby('team'):
-        cur_season = None
-        d_xgf_a = d_xga_a = d_gsax = d_pp = d_pk = d_fin = d_gp = 0.0
-        last_gdate = None
-
+        cs = None
+        dxa = dxga = dgs = dpp = dpk = dfin = dgp = 0.0
+        lgd = None
         for _, row in grp.iterrows():
-            ssn = int(row['season'])
-            if cur_season is None: cur_season = ssn
-            elif ssn != cur_season:
-                cur_season = ssn
-                d_xgf_a *= off_keep; d_xga_a *= off_keep; d_gsax *= off_keep
-                d_pp *= off_keep; d_pk *= off_keep; d_fin *= off_keep; d_gp *= off_keep
-
-            d_xgf_a = decay * d_xgf_a + float(row['xgf_adj'])
-            d_xga_a = decay * d_xga_a + float(row['xga_adj'])
-            d_gsax = decay * d_gsax + float(row['gsax_raw'])
-            d_pp = decay * d_pp + float(row['pp_xgf'])
-            d_pk = decay * d_pk + float(row['pk_xga'])
-            d_fin = decay * d_fin + (float(row['gf_5v5']) - float(row['xgf_raw']))
-            d_gp = decay * d_gp + 1.0
-            last_gdate = int(row['gameDate'])
-
-        if cur_season is not None and current_nhl_season != cur_season:
-            d_xgf_a *= off_keep; d_xga_a *= off_keep; d_gsax *= off_keep
-            d_pp *= off_keep; d_pk *= off_keep; d_fin *= off_keep; d_gp *= off_keep
-
-        if team in active_set and last_gdate is not None:
-            if last_gdate > max_mp_date: max_mp_date = last_gdate
-            last_dt = datetime.strptime(str(last_gdate), "%Y%m%d").date()
-            if (today_date_obj - last_dt).days > 25:
-                stale_teams.append(f"{team}({last_gdate})")
-                print(f"WARNING: STALE TEAM DATA -> {team} last_gdate={last_gdate}")
-
-        if b2b_api_ok:
-            is_b2b = 1 if team in b2b_teams else 0
-        else:
-            is_b2b = 1 if (last_gdate and (today_date_obj - datetime.strptime(str(last_gdate), "%Y%m%d").date()).days == 1) else 0
-
+            sn = int(row['season'])
+            if cs is None: cs = sn
+            elif sn != cs:
+                cs = sn; dxa *= off_k; dxga *= off_k; dgs *= off_k; dpp *= off_k; dpk *= off_k; dfin *= off_k; dgp *= off_k
+            dxa = decay * dxa + float(row['xgf_adj']); dxga = decay * dxga + float(row['xga_adj'])
+            dgs = decay * dgs + float(row['gsax_raw']); dpp = decay * dpp + float(row['pp_xgf'])
+            dpk = decay * dpk + float(row['pk_xga']); dfin = decay * dfin + (float(row['gf_5v5']) - float(row['xgf_raw']))
+            dgp = decay * dgp + 1.0; lgd = int(row['gameDate'])
+        if cs is not None and cur_nhl_s != cs:
+            dxa *= off_k; dxga *= off_k; dgs *= off_k; dpp *= off_k; dpk *= off_k; dfin *= off_k; dgp *= off_k
+        if team in active_set and lgd:
+            if lgd > max_mp_date: max_mp_date = lgd
+            if (today_date_obj - datetime.strptime(str(lgd), "%Y%m%d").date()).days > 25:
+                stale_teams.append(f"{team}({lgd})")
+        is_b2b = (1 if team in b2b_teams else 0) if b2b_api_ok else (1 if (lgd and (today_date_obj - datetime.strptime(str(lgd), "%Y%m%d").date()).days == 1) else 0)
         features[team] = {
-            'xgf_adj': float((d_xgf_a + shrink_xg) / (d_xgf_a + d_xga_a + 2.0 * shrink_xg)),
-            'gsax': float(d_gsax / (d_gp + shrink_gp)),
-            'pp': float((d_pp + 0.5 * shrink_gp) / (d_gp + shrink_gp)),
-            'pk': float((d_pk + 0.5 * shrink_gp) / (d_gp + shrink_gp)),
-            'fin': float(d_fin / (d_gp + shrink_fin)),
-            'b2b': int(is_b2b)
+            'xgf_adj': float((dxa + sxg) / (dxa + dxga + 2.0 * sxg)),
+            'gsax': float(dgs / (dgp + sgp)), 'pp': float((dpp + 0.5 * sgp) / (dgp + sgp)),
+            'pk': float((dpk + 0.5 * sgp) / (dgp + sgp)), 'fin': float(dfin / (dgp + sfin)), 'b2b': int(is_b2b)
         }
-
-    mp_health = {
-        "mp_active": sum(1 for t in active_set if t in features),
-        "mp_max_date": max_mp_date,
-        "stale_teams": stale_teams
-    }
-    return features, mp_health
+    return features, {"mp_active": sum(1 for t in active_set if t in features), "mp_max_date": max_mp_date, "stale_teams": stale_teams}
 
 def compute_power_rankings(today_str, model, feature_cols, feat_dict, standings):
     rows = []
@@ -587,39 +566,73 @@ def compute_power_rankings(today_str, model, feature_cols, feat_dict, standings)
         if not tf: continue
         X_h = pd.DataFrame([{'home_xgf_adj': tf['xgf_adj'], 'away_xgf_adj': 0.5, 'home_gsax': tf['gsax'], 'away_gsax': 0.0, 'home_pp': tf['pp'], 'away_pp': 0.5, 'home_b2b': 0, 'away_b2b': 0, 'home_pk': tf['pk'], 'away_pk': 0.5, 'home_fin': tf['fin'], 'away_fin': 0.0}])[feature_cols]
         X_a = pd.DataFrame([{'home_xgf_adj': 0.5, 'away_xgf_adj': tf['xgf_adj'], 'home_gsax': 0.0, 'away_gsax': tf['gsax'], 'home_pp': 0.5, 'away_pp': tf['pp'], 'home_b2b': 0, 'away_b2b': 0, 'home_pk': 0.5, 'away_pk': tf['pk'], 'home_fin': 0.0, 'away_fin': tf['fin']}])[feature_cols]
-        power_pct = 0.5 * (float(model.predict_proba(X_h)[0][1]) + (1.0 - float(model.predict_proba(X_a)[0][1])))
-        nhl_num = int(standings.get(team, {}).get('rank', 0))
-        rows.append({"team": team, "power_pct": power_pct, "xgf_pct": tf['xgf_adj'], "gsax": tf['gsax'], "nhl_rank_num": nhl_num, "nhl_rank": f"#{nhl_num}" if nhl_num > 0 else "-"})
-
+        pwr = 0.5 * (float(model.predict_proba(X_h)[0][1]) + (1.0 - float(model.predict_proba(X_a)[0][1])))
+        nr = int(standings.get(team, {}).get('rank', 0))
+        rows.append({"team": team, "power_pct": pwr, "xgf_pct": tf['xgf_adj'], "gsax": tf['gsax'], "nhl_rank_num": nr, "nhl_rank": f"#{nr}" if nr > 0 else "-"})
     rows.sort(key=lambda x: x['power_pct'], reverse=True)
     for idx, r in enumerate(rows, start=1):
-        r['model_rank'] = idx
-        r['rank_diff'] = (r['nhl_rank_num'] - idx) if r['nhl_rank_num'] > 0 else 0
-
-    current_ranks = {r['team']: r['model_rank'] for r in rows}
-    prev_ranks = {}
+        r['model_rank'] = idx; r['rank_diff'] = (r['nhl_rank_num'] - idx) if r['nhl_rank_num'] > 0 else 0
+    cur_r = {r['team']: r['model_rank'] for r in rows}
+    prev_r = {}
     if os.path.exists(POWER_HIST_PATH):
         try:
-            with open(POWER_HIST_PATH, "r") as f: hist = json.load(f)
-            prev_ranks = hist.get("prev", {}) if hist.get("current_date") == today_str else hist.get("current", {})
-        except Exception:
-            pass
-    with open(POWER_HIST_PATH, "w") as f:
-        json.dump({"current_date": today_str, "current": current_ranks, "prev": prev_ranks}, f, indent=2)
-
+            with open(POWER_HIST_PATH, "r") as f: h = json.load(f)
+            prev_r = h.get("prev", {}) if h.get("current_date") == today_str else h.get("current", {})
+        except Exception: pass
+    with open(POWER_HIST_PATH, "w") as f: json.dump({"current_date": today_str, "current": cur_r, "prev": prev_r}, f, indent=2)
     for r in rows:
-        if r['team'] in prev_ranks:
-            d = prev_ranks[r['team']] - r['model_rank']
-            r['move_str'] = f"▲+{d}" if d > 0 else (f"▼{d}" if d < 0 else "•")
-        else:
-            r['move_str'] = "-"
+        d = (prev_r[r['team']] - r['model_rank']) if r['team'] in prev_r else None
+        r['move_str'] = "-" if d is None else (f"▲+{d}" if d > 0 else (f"▼{d}" if d < 0 else "•"))
     return rows
 
-def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, b2b_api_ok, espn_odds, star_injuries):
+def log_paper_kelly(new_preds, today_str):
+    tickets = []
+    for p in new_preds:
+        pick, home, away = p['predicted_winner'], p['home'], p['away']
+        pick_bu = (p['home_is_backup'] if pick == home else p['away_is_backup']) == 1
+        bcost, bvenue = p.get('best_cost'), p.get('best_venue')
+        if bcost is None or not bvenue:
+            continue
+
+        # Strategy 1: Model vs Best Fee-Adjusted US Venue (skip Pick Backup)
+        if not pick_bu and (p['winner_prob'] - bcost) >= 0.01:
+            u = quarter_kelly(p['winner_prob'], bcost)
+            if u > 0:
+                tickets.append({
+                    "ticket_id": f"{today_str}_{p['game_id']}_MODEL", "strategy": "MODEL_VS_BEST",
+                    "date": today_str, "game_id": p['game_id'], "away": away, "home": home,
+                    "pick": pick, "venue": bvenue, "cost": bcost, "est_prob": p['winner_prob'],
+                    "edge": round(p['winner_prob'] - bcost, 4), "units": u, "settled": 0, "won": np.nan, "pnl": np.nan
+                })
+
+        # Strategy 2: Cross-Venue Mispricing vs 3-Venue Sharp Consensus
+        cons_p = p.get('mkt_consensus')
+        n_venues = p.get('n_venues', 0)
+        if n_venues >= 2 and cons_p is not None and (cons_p - bcost) >= 0.015:
+            u2 = quarter_kelly(cons_p, bcost)
+            if u2 > 0:
+                tickets.append({
+                    "ticket_id": f"{today_str}_{p['game_id']}_XVEN", "strategy": "XVENUE_CONS",
+                    "date": today_str, "game_id": p['game_id'], "away": away, "home": home,
+                    "pick": pick, "venue": bvenue, "cost": bcost, "est_prob": cons_p,
+                    "edge": round(cons_p - bcost, 4), "units": u2, "settled": 0, "won": np.nan, "pnl": np.nan
+                })
+
+    if tickets:
+        df_tk = pd.DataFrame(tickets)
+        if os.path.exists(KELLY_PATH):
+            df_old = pd.read_csv(KELLY_PATH)
+            # Keep already-settled tickets, overwrite only unsettled today tickets
+            keep = df_old[~((df_old['settled'] == 0) & (df_old['date'] == today_str))]
+            df_out = pd.concat([keep, df_tk], ignore_index=True)
+        else:
+            df_out = df_tk
+        df_out.to_csv(KELLY_PATH, index=False)
+
+def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, b2b_api_ok, espn_odds, kal_odds, poly_odds, star_injuries):
     if not os.path.exists(MODEL_PATH) or not os.path.exists(CONFIG_PATH):
         print("CRITICAL FAILURE: v2_winner_model.pkl or config missing.")
         exit(1)
-
     model = joblib.load(MODEL_PATH)
     with open(CONFIG_PATH, "r") as f: cfg = json.load(f)
     feature_cols = cfg['features']
@@ -633,318 +646,308 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         if day.get('date') == today_str:
             todays_games = [g for g in day.get('games', []) if g.get('gameType') in [2, 3]]
             break
-
     if not todays_games:
         return [], power_rows, mp_health
 
-    prev_odds_map = {}
+    prev_odds = {}
     if os.path.exists(PREDS_PATH):
         try:
-            df_prev = pd.read_csv(PREDS_PATH)
-            for _, r in df_prev[df_prev['date'] == today_str].iterrows():
+            df_pr = pd.read_csv(PREDS_PATH)
+            for _, r in df_pr[df_pr['date'] == today_str].iterrows():
                 if 'espn_cell' in r and pd.notna(r['espn_cell']) and str(r['espn_cell']) != "-":
-                    prev_odds_map[int(r['game_id'])] = {
-                        "espn_cell": str(r['espn_cell']),
-                        "edge_cell": str(r.get('edge_cell', '-')),
-                        "edge_vs_mkt": float(r['edge_vs_mkt']) if pd.notna(r.get('edge_vs_mkt')) else None
-                    }
-        except Exception:
-            pass
+                    prev_odds[int(r['game_id'])] = {k: r.get(k) for k in ('espn_cell', 'edge_cell', 'edge_vs_mkt')}
+        except Exception: pass
 
-    default_stats = {'xgf_adj': 0.5, 'gsax': 0.0, 'pp': 0.5, 'pk': 0.5, 'fin': 0.0, 'b2b': 0}
+    def_s = {'xgf_adj': 0.5, 'gsax': 0.0, 'pp': 0.5, 'pk': 0.5, 'fin': 0.0, 'b2b': 0}
     new_preds = []
 
     for g in todays_games:
         gid = int(g['id'])
-        away_mp = NHL_TO_MP.get(g['awayTeam']['abbrev'], g['awayTeam']['abbrev'])
-        home_mp = NHL_TO_MP.get(g['homeTeam']['abbrev'], g['homeTeam']['abbrev'])
-        hf, af = dict(feat_dict.get(home_mp, default_stats)), dict(feat_dict.get(away_mp, default_stats))
+        a_mp = NHL_TO_MP.get(g['awayTeam']['abbrev'], g['awayTeam']['abbrev'])
+        h_mp = NHL_TO_MP.get(g['homeTeam']['abbrev'], g['homeTeam']['abbrev'])
+        hf, af = dict(feat_dict.get(h_mp, def_s)), dict(feat_dict.get(a_mp, def_s))
         if b2b_api_ok:
-            hf['b2b'] = 1 if home_mp in b2b_teams else 0
-            af['b2b'] = 1 if away_mp in b2b_teams else 0
+            hf['b2b'] = 1 if h_mp in b2b_teams else 0
+            af['b2b'] = 1 if a_mp in b2b_teams else 0
 
-        X = pd.DataFrame([{
-            'home_xgf_adj': hf['xgf_adj'], 'away_xgf_adj': af['xgf_adj'],
-            'home_gsax': hf['gsax'], 'away_gsax': af['gsax'],
-            'home_pp': hf['pp'], 'away_pp': af['pp'],
-            'home_b2b': hf['b2b'], 'away_b2b': af['b2b'],
-            'home_pk': hf['pk'], 'away_pk': af['pk'],
-            'home_fin': hf['fin'], 'away_fin': af['fin']
-        }])[feature_cols]
+        X = pd.DataFrame([{'home_xgf_adj': hf['xgf_adj'], 'away_xgf_adj': af['xgf_adj'], 'home_gsax': hf['gsax'], 'away_gsax': af['gsax'], 'home_pp': hf['pp'], 'away_pp': af['pp'], 'home_b2b': hf['b2b'], 'away_b2b': af['b2b'], 'home_pk': hf['pk'], 'away_pk': af['pk'], 'home_fin': hf['fin'], 'away_fin': af['fin']}])[feature_cols]
+        hp = float(model.predict_proba(X)[0][1])
+        pick = h_mp if hp >= 0.5 else a_mp
+        opp = a_mp if pick == h_mp else h_mp
+        wp = max(hp, 1.0 - hp)
+        is_h = (pick == h_mp)
 
-        home_prob = float(model.predict_proba(X)[0][1])
-        pred_winner = home_mp if home_prob >= 0.5 else away_mp
-        opp_team = away_mp if pred_winner == home_mp else home_mp
-        winner_prob = max(home_prob, 1.0 - home_prob)
-
-        pick_st, opp_st = standings.get(pred_winner), standings.get(opp_team)
+        pick_st, opp_st = standings.get(pick), standings.get(opp)
         is_dog = 1 if (pick_st and opp_st and pick_st['pts_pct'] < opp_st['pts_pct']) else 0
-        g_info = dfo_goalies.get((away_mp, home_mp), {})
+        gi = dfo_goalies.get((a_mp, h_mp), {})
 
-        mkt_info = espn_odds.get((away_mp, home_mp), {})
-        if mkt_info:
-            is_h = (pred_winner == home_mp)
-            mkt_p = mkt_info['home_mkt_prob'] if is_h else mkt_info['away_mkt_prob']
-            ml_s = mkt_info['home_ml'] if is_h else mkt_info['away_ml']
-            edge_v = round(winner_prob - mkt_p, 4)
-            espn_cell, edge_cell = f"{ml_s} ({mkt_p:.0%})", f"{edge_v:+.1%}"
-        elif gid in prev_odds_map:
-            espn_cell, edge_cell, edge_v = prev_odds_map[gid]['espn_cell'], prev_odds_map[gid]['edge_cell'], prev_odds_map[gid]['edge_vs_mkt']
+        # Venue 1: ESPN / DraftKings
+        dk = espn_odds.get((a_mp, h_mp), {})
+        dk_fair = (dk['home_mkt_prob'] if is_h else dk['away_mkt_prob']) if dk else None
+        dk_cost = (dk['home_raw_cost'] if is_h else dk['away_raw_cost']) if dk else None
+        dk_ml = (dk['home_ml'] if is_h else dk['away_ml']) if dk else None
+
+        # Venue 2: Kalshi (fee-adjusted maker & taker)
+        kal_ev = kal_odds.get(frozenset((a_mp, h_mp)), {})
+        kal_s = kal_ev.get(pick) if kal_ev else None
+        kal_fair = kal_s.get('fair_prob') if kal_s else None
+
+        # Venue 3: Polymarket (reference consensus)
+        poly_ev = poly_odds.get(frozenset((a_mp, h_mp)), {})
+        poly_s = poly_ev.get(pick) if poly_ev else None
+        poly_mid = poly_s.get('mid') if poly_s else None
+
+        # 3-Venue Sharp Consensus
+        fair_list = [x for x in (dk_fair, kal_fair, poly_mid) if x is not None]
+        mkt_cons = round(float(np.mean(fair_list)), 4) if fair_list else None
+
+        # Best tradable US venue (lowest fee-adjusted cost per $1 payout)
+        venue_cands = []
+        if dk_cost is not None: venue_cands.append(("DK", dk_cost, f"DK {dk_ml}"))
+        if kal_s:
+            venue_cands.append(("K-T", kal_s['taker_cost'], f"K-T {int(round(kal_s['ask']*100))}¢"))
+            venue_cands.append(("K-M", kal_s['maker_cost'], f"K-M {int(round(kal_s['bid']*100))}¢"))
+        if venue_cands:
+            best_venue, best_cost, best_label = min(venue_cands, key=lambda x: x[1])
+            best_edge = round(wp - best_cost, 4)
+        else:
+            best_venue, best_cost, best_label, best_edge = None, None, "-", None
+
+        # Backward-compat ESPN fields for Diagnostics historical audit
+        if dk:
+            espn_cell = f"{dk_ml} ({dk_fair:.0%})"
+            edge_v = round(wp - dk_fair, 4)
+            edge_cell = f"{edge_v:+.1%}"
+        elif gid in prev_odds:
+            espn_cell, edge_cell, edge_v = str(prev_odds[gid]['espn_cell']), str(prev_odds[gid]['edge_cell']), prev_odds[gid]['edge_vs_mkt']
         else:
             espn_cell, edge_cell, edge_v = "-", "-", None
 
+        # Paper Kelly suggestion (for display)
+        pick_bu = (gi.get('home_is_backup', 0) if is_h else gi.get('away_is_backup', 0)) == 1
+        pk_units = quarter_kelly(wp, best_cost) if (not pick_bu and best_cost and (wp - best_cost) >= 0.01) else 0.0
+
         new_preds.append({
             "date": today_str, "game_id": gid, "start_ct": format_start_ct(g.get("startTimeUTC")),
-            "away": away_mp, "home": home_mp,
+            "away": a_mp, "home": h_mp,
             "away_xg_ratio": round(af['xgf_adj'], 4), "home_xg_ratio": round(hf['xgf_adj'], 4),
             "away_gsax": round(af['gsax'], 4), "home_gsax": round(hf['gsax'], 4),
             "away_fin": round(af['fin'], 4), "home_fin": round(hf['fin'], 4),
             "away_b2b": af['b2b'], "home_b2b": hf['b2b'],
-            "home_win_prob": round(home_prob, 4), "away_win_prob": round(1.0 - home_prob, 4),
-            "predicted_winner": pred_winner, "winner_prob": round(winner_prob, 4),
-            "confidence_tier": get_tier(winner_prob), "is_underdog": is_dog,
+            "home_win_prob": round(hp, 4), "away_win_prob": round(1.0 - hp, 4),
+            "predicted_winner": pick, "winner_prob": round(wp, 4),
+            "confidence_tier": get_tier(wp), "is_underdog": is_dog,
             "pick_rank": pick_st['rank'] if pick_st else 0, "opp_rank": opp_st['rank'] if opp_st else 0,
-            "in_net": g_info.get("display", "TBD @ TBD"),
-            "away_goalie": g_info.get("away_display", "TBD"), "home_goalie": g_info.get("home_display", "TBD"),
-            "away_is_backup": g_info.get("away_is_backup", 0), "home_is_backup": g_info.get("home_is_backup", 0),
+            "in_net": gi.get("display", "TBD @ TBD"),
+            "away_goalie": gi.get("away_display", "TBD"), "home_goalie": gi.get("home_display", "TBD"),
+            "away_is_backup": gi.get("away_is_backup", 0), "home_is_backup": gi.get("home_is_backup", 0),
             "espn_cell": espn_cell, "edge_cell": edge_cell, "edge_vs_mkt": edge_v,
-            "pick_injuries": star_injuries.get(pred_winner, []), "opp_injuries": star_injuries.get(opp_team, []),
+            "kal_mid": kal_fair, "kal_bid": kal_s['bid'] if kal_s else None, "kal_ask": kal_s['ask'] if kal_s else None,
+            "poly_mid": poly_mid, "mkt_consensus": mkt_cons, "n_venues": len(fair_list),
+            "best_venue": best_venue, "best_cost": best_cost, "best_label": best_label, "best_edge": best_edge,
+            "paper_kelly_u": pk_units,
+            "pick_injuries": star_injuries.get(pick, []), "opp_injuries": star_injuries.get(opp, []),
             "model_version": "v2"
         })
 
     df_new = pd.DataFrame(new_preds)
     df_final = pd.concat([pd.read_csv(PREDS_PATH).pipe(lambda d: d[~d['game_id'].isin(df_new['game_id'])]), df_new], ignore_index=True) if os.path.exists(PREDS_PATH) else df_new
-    df_export = df_final.copy()
-    for col in ['pick_injuries', 'opp_injuries']:
-        if col in df_export.columns:
-            df_export[col] = df_export[col].map(lambda x: json.dumps(x) if isinstance(x, list) else x)
-    df_export.to_csv(PREDS_PATH, index=False)
+    df_exp = df_final.copy()
+    for col in ('pick_injuries', 'opp_injuries'):
+        if col in df_exp.columns:
+            df_exp[col] = df_exp[col].map(lambda x: json.dumps(x) if isinstance(x, list) else x)
+    df_exp.to_csv(PREDS_PATH, index=False)
+    log_paper_kelly(new_preds, today_str)
     return new_preds, power_rows, mp_health
+
+def build_compact_notes(p):
+    pick, pick_is_home = p['predicted_winner'], (p['predicted_winner'] == p['home'])
+    opp = p['away'] if pick_is_home else p['home']
+    pick_b2b = p['home_b2b'] if pick_is_home else p['away_b2b']
+    opp_b2b = p['away_b2b'] if pick_is_home else p['home_b2b']
+    pick_bu = p.get('home_is_backup', 0) if pick_is_home else p.get('away_is_backup', 0)
+    opp_bu = p.get('away_is_backup', 0) if pick_is_home else p.get('home_is_backup', 0)
+
+    parts = []
+    if p.get('in_net', 'TBD @ TBD') != 'TBD @ TBD': parts.append(f"🥅 `{p['in_net']}`")
+    if p.get('poly_mid') is not None: parts.append(f"Poly `{int(round(p['poly_mid']*100))}¢`")
+    if p.get('kal_bid') is not None and p.get('kal_ask') is not None:
+        parts.append(f"Kal `{int(round(p['kal_bid']*100))}¢/{int(round(p['kal_ask']*100))}¢`")
+    if p.get('paper_kelly_u', 0) > 0:
+        parts.append(f"📝 Paper `{p['paper_kelly_u']*100:.2f}%` {p['best_venue']}")
+
+    p_inj = ", ".join(i['name'].split()[-1] for i in p.get('pick_injuries', []) if i.get('name'))
+    o_inj = ", ".join(i['name'].split()[-1] for i in p.get('opp_injuries', []) if i.get('name'))
+    ib = ([f"{pick} Out: *{p_inj}*"] if p_inj else []) + ([f"{opp} Out: *{o_inj}*"] if o_inj else [])
+    if ib: parts.append("🚑 " + " | ".join(ib))
+
+    if pick_bu == 1 and opp_bu == 1: parts.append("🚨 Both Backups")
+    elif pick_bu == 1: parts.append(f"🚨 {pick} Backup")
+    elif opp_bu == 1: parts.append(f"🎯 {opp} Backup")
+
+    if p.get('edge_vs_mkt') is not None and abs(p['edge_vs_mkt']) >= 0.10:
+        parts.append(f"⚠️ Mkt Gap {p['edge_vs_mkt']:+.1%}")
+    if opp_b2b == 1 and pick_b2b == 0: parts.append("🔋 Rest")
+    elif pick_b2b == 1 and opp_b2b == 1: parts.append("😴 Both B2B")
+    elif pick_b2b == 1: parts.append(f"⚠️ {pick} B2B")
+
+    return " · ".join(parts) if parts else ("🏠 Home Ice" if pick_is_home else "⚖️ Even")
 
 def build_diagnostics_section(df_v2, health):
     out = [
-        "",
-        "<details>",
-        "<summary>🛠️ Diagnostics, Market Audit & Splits</summary>",
-        "",
+        "", "<details>", "<summary>🛠️ Diagnostics, Markets & Paper Kelly</summary>", "",
         "**System Health**",
         f"- MoneyPuck: `{health['mp_active']}/32` live · max date `{health['mp_max_date']}` · stale: `{health['stale_teams'] if health['stale_teams'] else 'None'}`",
-        f"- Goalie Season Key: `{health['season_year']}` · B2B Source: `{'NHL API' if health['b2b_api_ok'] else 'MP fallback'}` · ESPN Inj Feed: `{'OK' if health['inj_ok'] else 'FAIL'}` (`{health['inj_teams']}` teams w/ stars out)",
-        f"- Today Matched: Goalies `{health['dfo_matched']}/{health['games_today']}` · ESPN Odds `{health['espn_matched']}/{health['games_today']}`"
+        f"- Goalie Key: `{health['season_year']}` · B2B: `{'NHL API' if health['b2b_api_ok'] else 'MP'}` · Inj Feed: `{'OK' if health['inj_ok'] else 'FAIL'}` (`{health['inj_teams']}` teams)",
+        f"- Today Matched: DK `{health['espn_matched']}/{health['games_today']}` · Kalshi `{health['kal_matched']}/{health['games_today']}` · Poly `{health['poly_matched']}/{health['games_today']}` · Goalies `{health['dfo_matched']}/{health['games_today']}`"
     ]
+
+    # Paper Kelly Ledger
+    out.extend(["", "**Paper Quarter-Kelly Ledger (`MODE=PAPER`, Fee-Adjusted)**"])
+    if os.path.exists(KELLY_PATH):
+        df_k = pd.read_csv(KELLY_PATH)
+        df_ks = df_k[df_k['settled'] == 1] if not df_k.empty else pd.DataFrame()
+        if not df_ks.empty:
+            out.extend(["", "| Strategy | W-L | Risked | PnL | ROI |", "| :--- | :---: | :---: | :---: | :---: |"])
+            for strat, lbl in [("MODEL_VS_BEST", "Model vs Best"), ("XVENUE_CONS", "X-Venue Cons")]:
+                sub = df_ks[df_ks['strategy'] == strat]
+                if not sub.empty:
+                    w = int(sub['won'].sum()); rsk = float(sub['units'].sum()); pnl = float(sub['pnl'].sum())
+                    out.append(f"| {lbl} | {w}-{len(sub)-w} | {rsk:.3f} | `{pnl:+.3f}` | `{pnl/rsk:+.1%}` |")
+        else:
+            out.append(f"*Pending first settled paper tickets ({len(df_k[df_k['settled']==0])} open today).*")
+    else:
+        out.append("*No paper tickets logged yet.*")
 
     if os.path.exists(PREDS_PATH) and not df_v2.empty:
         df_p = pd.read_csv(PREDS_PATH)
-        p_cols = [c for c in ['game_id', 'espn_cell', 'edge_vs_mkt', 'in_net', 'away_is_backup', 'home_is_backup', 'pick_injuries', 'opp_injuries'] if c in df_p.columns]
-        merged = df_v2.copy()
-        merged['game_id'] = merged['game_id'].astype(int)
-        df_p_sub = df_p[p_cols].drop_duplicates(subset=['game_id'], keep='last').copy()
-        df_p_sub['game_id'] = df_p_sub['game_id'].astype(int)
-        merged = merged.merge(df_p_sub, on='game_id', how='left')
+        cols = [c for c in ['game_id', 'espn_cell', 'edge_vs_mkt', 'in_net', 'away_is_backup', 'home_is_backup', 'pick_injuries', 'opp_injuries'] if c in df_p.columns]
+        merged = df_v2.assign(game_id=df_v2['game_id'].astype(int)).merge(df_p[cols].drop_duplicates('game_id', keep='last').assign(game_id=lambda d: d['game_id'].astype(int)), on='game_id', how='left')
 
-        # Model vs ESPN Market Audit
         if 'edge_vs_mkt' in merged.columns and 'espn_cell' in merged.columns:
             m_df = merged.dropna(subset=['edge_vs_mkt']).copy()
             if not m_df.empty:
-                m_df['mkt_prob'] = (m_df['winner_prob'] - m_df['edge_vs_mkt']).clip(0.01, 0.99)
-                m_df['mkt_brier'] = (m_df['mkt_prob'] - m_df['correct']) ** 2
-                m_df['ml_num'] = m_df['espn_cell'].map(parse_espn_ml_cell)
-                m_df['pnl_1u'] = m_df.apply(lambda r: unit_pnl(r['ml_num'], int(r['correct']) == 1) if pd.notna(r['ml_num']) else np.nan, axis=1)
-
-                out.extend([
-                    "",
-                    f"**Model vs. ESPN Market** *(n={len(m_df)} matched · Model Brier `{m_df['brier'].mean():.5f}` vs ESPN `{m_df['mkt_brier'].mean():.5f}`)*",
-                    "",
-                    "| Bucket | Record | Win % | Flat 1u ROI |",
-                    "| :--- | :---: | :---: | :---: |"
-                ])
-                for lbl, cond in [
-                    ("All Matched", m_df['edge_vs_mkt'].notna()),
-                    ("Edge >= 0%", m_df['edge_vs_mkt'] >= 0.0),
-                    ("Edge >= +3%", m_df['edge_vs_mkt'] >= 0.03),
-                    ("Edge >= +5%", m_df['edge_vs_mkt'] >= 0.05),
-                    ("Edge < 0%", m_df['edge_vs_mkt'] < 0.0)
-                ]:
+                m_df['mkt_p'] = (m_df['winner_prob'] - m_df['edge_vs_mkt']).clip(0.01, 0.99)
+                m_df['mkt_b'] = (m_df['mkt_p'] - m_df['correct']) ** 2
+                def _pnl(r):
+                    s = str(r.get('espn_cell', '')).split()[0]
+                    if re.match(r'^[+-]?\d+$', s):
+                        c = american_to_implied(float(s))
+                        if c: return binary_pnl(1.0, c, int(r['correct']) == 1)
+                    return np.nan
+                m_df['pnl_1u'] = m_df.apply(_pnl, axis=1)
+                out.extend(["", f"**Model vs. ESPN** *(n={len(m_df)} · Model `{m_df['brier'].mean():.5f}` vs ESPN `{m_df['mkt_b'].mean():.5f}`)*", "", "| Bucket | W-L | Win % | 1u ROI |", "| :--- | :---: | :---: | :---: |"])
+                for lbl, cond in [("All", m_df['edge_vs_mkt'].notna()), ("Edge >= 0%", m_df['edge_vs_mkt'] >= 0), ("Edge >= +3%", m_df['edge_vs_mkt'] >= 0.03), ("Edge >= +5%", m_df['edge_vs_mkt'] >= 0.05), ("Edge < 0%", m_df['edge_vs_mkt'] < 0)]:
                     sub = m_df[cond]
                     if not sub.empty:
-                        sw = int(sub['correct'].sum())
-                        psub = sub.dropna(subset=['pnl_1u'])
-                        roi_s = f"{psub['pnl_1u'].mean():+.1%}" if not psub.empty else "-"
-                        out.append(f"| {lbl} | {sw}-{len(sub)-sw} | {sw/len(sub):.1%} | `{roi_s}` |")
+                        sw = int(sub['correct'].sum()); ps = sub.dropna(subset=['pnl_1u'])
+                        out.append(f"| {lbl} | {sw}-{len(sub)-sw} | {sw/len(sub):.1%} | `{f'{ps[\"pnl_1u\"].mean():+.1%}' if not ps.empty else '-'}` |")
 
-        # Alert Impact (Backup & Star Injury Tracking)
-        alert_rows = []
-        if 'in_net' in merged.columns:
-            g_df = merged[merged['in_net'].notna() & (merged['in_net'].astype(str) != 'TBD @ TBD')].copy()
-            if not g_df.empty and 'home_is_backup' in g_df.columns and 'away_is_backup' in g_df.columns:
-                g_df['pick_bu'] = np.where(g_df['predicted_winner'] == g_df['home'], g_df['home_is_backup'].fillna(0), g_df['away_is_backup'].fillna(0))
-                g_df['opp_bu'] = np.where(g_df['predicted_winner'] == g_df['home'], g_df['away_is_backup'].fillna(0), g_df['home_is_backup'].fillna(0))
-                for lbl, sub in [
-                    ("Both Starters", g_df[(g_df['pick_bu'] == 0) & (g_df['opp_bu'] == 0)]),
-                    ("🚨 Pick Backup", g_df[g_df['pick_bu'] == 1]),
-                    ("🎯 Opp Backup", g_df[g_df['opp_bu'] == 1])
-                ]:
-                    if not sub.empty:
-                        sw = int(sub['correct'].sum())
-                        alert_rows.append(f"| {lbl} | {sw}-{len(sub)-sw} | {sw/len(sub):.1%} |")
+        ar = []
+        if 'in_net' in merged.columns and 'home_is_backup' in merged.columns:
+            gd = merged[merged['in_net'].notna() & (merged['in_net'].astype(str) != 'TBD @ TBD')].copy()
+            if not gd.empty:
+                gd['pbu'] = np.where(gd['predicted_winner'] == gd['home'], gd['home_is_backup'].fillna(0), gd['away_is_backup'].fillna(0))
+                gd['obu'] = np.where(gd['predicted_winner'] == gd['home'], gd['away_is_backup'].fillna(0), gd['home_is_backup'].fillna(0))
+                for lbl, sub in [("Both Starters", gd[(gd['pbu']==0)&(gd['obu']==0)]), ("🚨 Pick Backup", gd[gd['pbu']==1]), ("🎯 Opp Backup", gd[gd['obu']==1])]:
+                    if not sub.empty: ar.append(f"| {lbl} | {int(sub['correct'].sum())}-{len(sub)-int(sub['correct'].sum())} | {sub['correct'].mean():.1%} |")
+        if 'pick_injuries' in merged.columns:
+            id_ = merged[merged['pick_injuries'].notna()].copy()
+            if not id_.empty:
+                for lbl, col in [("🚑 Pick Star Out", 'pick_injuries'), ("🎯 Opp Star Out", 'opp_injuries')]:
+                    sub = id_[id_[col].map(safe_json_len) > 0]
+                    if not sub.empty: ar.append(f"| {lbl} | {int(sub['correct'].sum())}-{len(sub)-int(sub['correct'].sum())} | {sub['correct'].mean():.1%} |")
+        if ar: out.extend(["", "| Alert Tag | W-L | Win % |", "| :--- | :---: | :---: |", *ar])
 
-        if 'pick_injuries' in merged.columns and 'opp_injuries' in merged.columns:
-            i_df = merged[merged['pick_injuries'].notna()].copy()
-            if not i_df.empty:
-                i_df['p_inj_n'] = i_df['pick_injuries'].map(safe_json_len)
-                i_df['o_inj_n'] = i_df['opp_injuries'].map(safe_json_len)
-                for lbl, sub in [
-                    ("🚑 Pick Star Out", i_df[i_df['p_inj_n'] > 0]),
-                    ("🎯 Opp Star Out", i_df[i_df['o_inj_n'] > 0])
-                ]:
-                    if not sub.empty:
-                        sw = int(sub['correct'].sum())
-                        alert_rows.append(f"| {lbl} | {sw}-{len(sub)-sw} | {sw/len(sub):.1%} |")
-
-        if alert_rows:
-            out.extend(["", "| Alert Tag | Record | Win % |", "| :--- | :---: | :---: |", *alert_rows])
-
-    # Calibration Tiers
     if not df_v2.empty:
-        out.extend(["", "| Tier | Record | Actual % | Model % | Diff |", "| :--- | :---: | :---: | :---: | :---: |"])
-        for tier in ["50-55%", "55-60%", "60-65%", "65%+"]:
-            sub = df_v2[df_v2['confidence_tier'] == tier]
+        out.extend(["", "| Tier | W-L | Act % | Mod % | Diff |", "| :--- | :---: | :---: | :---: | :---: |"])
+        for t in ("50-55%", "55-60%", "60-65%", "65%+"):
+            sub = df_v2[df_v2['confidence_tier'] == t]
             if not sub.empty:
-                tw = int(sub['correct'].sum())
-                actual, exp = tw / len(sub), float(sub['winner_prob'].mean())
-                out.append(f"| {TIER_BADGES[tier]} | {tw}-{len(sub)-tw} | {actual:.1%} | {exp:.1%} | `{actual-exp:+.1%}` |")
-
-        df_v2 = df_v2.copy()
-        df_v2['month'] = df_v2['date'].astype(str).str[:7]
-        out.extend(["", "| Month | Record | Win % | Brier |", "| :--- | :---: | :---: | :---: |"])
-        for m, grp in df_v2.groupby('month'):
+                tw, exp = int(sub['correct'].sum()), float(sub['winner_prob'].mean())
+                out.append(f"| {TIER_BADGES[t]} | {tw}-{len(sub)-tw} | {tw/len(sub):.1%} | {exp:.1%} | `{tw/len(sub)-exp:+.1%}` |")
+        dm = df_v2.assign(m=df_v2['date'].astype(str).str[:7])
+        out.extend(["", "| Month | W-L | Win % | Brier |", "| :--- | :---: | :---: | :---: |"])
+        for m, grp in dm.groupby('m'):
             mw = int(grp['correct'].sum())
             out.append(f"| {m} | {mw}-{len(grp)-mw} | {mw/len(grp):.1%} | `{float(grp['brier'].mean()):.5f}` |")
-
-        t_stats = [(tm, int(g['correct'].sum()), len(g) - int(g['correct'].sum()), g['correct'].mean()) for tm, g in df_v2.groupby('predicted_winner') if len(g) >= 3]
-        if t_stats:
-            t_stats.sort(key=lambda x: (-x[3], -x[1], x[2]))
-            best_t = [t for t in t_stats if t[3] >= 0.50][:3]
-            best_n = {t[0] for t in best_t}
-            worst_t = [t for t in sorted(t_stats, key=lambda x: (x[3], -x[2], x[1])) if t[0] not in best_n and t[3] < 0.50][:3]
-            if best_t or worst_t:
-                out.extend(["", "| Group | Team | Record | Win % |", "| :--- | :---: | :---: | :---: |"])
-                for tm, tw, tl, pct in best_t: out.append(f"| 🟢 Best | **{tm}** | {tw}-{tl} | {pct:.1%} |")
-                for tm, tw, tl, pct in worst_t: out.append(f"| 🔴 Cold | {tm} | {tw}-{tl} | {pct:.1%} |")
-
     out.extend(["", "</details>"])
     return out
 
 def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_rows, health):
     dot = "🟢" if (health['mp_active'] == 32 and not health['stale_teams'] and health['b2b_api_ok']) else "🔴"
     lines = [
-        "# 🏒 NHL Predictor (v2)",
+        "# 🏒 NHL Predictor (v2.5)",
         "",
-        f"**Updated:** {now_ct_str} · **Health:** {dot} `{health['mp_active']}/32` · Odds `{health['espn_matched']}/{health['games_today']}` · Goalies `{health['dfo_matched']}/{health['games_today']}`",
-        "",
-        f"## 🎯 Today's Slate ({today_str})",
-        ""
+        f"**Updated:** {now_ct_str} · {dot} `{health['mp_active']}/32` · DK `{health['espn_matched']}/{health['games_today']}` · Kal `{health['kal_matched']}/{health['games_today']}` · Poly `{health['poly_matched']}/{health['games_today']}` · G `{health['dfo_matched']}/{health['games_today']}`",
+        "", f"## 🎯 Today's Slate ({today_str})", ""
     ]
 
     if todays_preds:
-        sorted_preds = sorted(todays_preds, key=lambda x: x['winner_prob'], reverse=True)
-        top_pick = sorted_preds[0]
-        top_fair = prob_to_fair_odds(top_pick['winner_prob'])
-        if top_pick.get('is_underdog') == 1:
-            lines.append(f"⭐🐶 **Top Pick & Dog:** **{top_pick['predicted_winner']}** (`{top_pick['winner_prob']:.1%}` · Fair `{top_fair}`)")
+        sp = sorted(todays_preds, key=lambda x: x['winner_prob'], reverse=True)
+        tp = sp[0]
+        if tp.get('is_underdog') == 1:
+            lines.append(f"⭐🐶 **Top Pick & Dog:** **{tp['predicted_winner']}** (`{tp['winner_prob']:.1%}` · Fair `{prob_to_fair_odds(tp['winner_prob'])}`)")
         else:
-            lines.append(f"⭐ **Top Pick:** **{top_pick['predicted_winner']}** (`{top_pick['winner_prob']:.1%}` · Fair `{top_fair}`)")
-            dogs_today = [p for p in sorted_preds if p.get('is_underdog') == 1]
-            if dogs_today:
-                td = dogs_today[0]
-                lines.append(f"🐶 **Top Dog:** **{td['predicted_winner']}** (`{td['winner_prob']:.1%}` · Fair `{prob_to_fair_odds(td['winner_prob'])}`)")
+            lines.append(f"⭐ **Top Pick:** **{tp['predicted_winner']}** (`{tp['winner_prob']:.1%}` · Fair `{prob_to_fair_odds(tp['winner_prob'])}`)")
+            dg = [p for p in sp if p.get('is_underdog') == 1]
+            if dg: lines.append(f"🐶 **Top Dog:** **{dg[0]['predicted_winner']}** (`{dg[0]['winner_prob']:.1%}` · Fair `{prob_to_fair_odds(dg[0]['winner_prob'])}`)")
 
-        lines.extend(["", "| Game | Pick | Model | ESPN | Edge |", "| :--- | :---: | :---: | :---: | :---: |"])
-        for p in sorted_preds:
-            icon = TIER_BADGES.get(p['confidence_tier'], "🪙").split()[0]
-            road_t = " ✈️" if p['predicted_winner'] == p['away'] else ""
-            dog_t = " 🐶" if p.get('is_underdog') == 1 else ""
-            lines.append(f"| {p['away']}@{p['home']} {p.get('start_ct', '-')} | {icon} **{p['predicted_winner']}**{dog_t}{road_t} | {p['winner_prob']:.1%} (`{prob_to_fair_odds(p['winner_prob'])}`) | {p.get('espn_cell', '-')} | `{p.get('edge_cell', '-')}` |")
+        lines.extend(["", "| Game | Pick | Model | Best (Fee-Adj) | Edge |", "| :--- | :---: | :---: | :---: | :---: |"])
+        for p in sp:
+            ic = TIER_BADGES.get(p['confidence_tier'], "🪙").split()[0]
+            tags = (" 🐶" if p.get('is_underdog') == 1 else "") + (" ✈️" if p['predicted_winner'] == p['away'] else "")
+            bl = p.get('best_label', '-')
+            be = f"{p['best_edge']:+.1%}" if p.get('best_edge') is not None else "-"
+            lines.append(f"| {p['away']}@{p['home']} {p.get('start_ct', '-')} | {ic} **{p['predicted_winner']}**{tags} | {p['winner_prob']:.1%} (`{prob_to_fair_odds(p['winner_prob'])}`) | {bl} | `{be}` |")
 
-        lines.extend(["", "### 🥅 Goalies & Alerts"])
-        for p in sorted_preds:
+        lines.extend(["", "### 🥅 Goalies, Markets & Alerts"])
+        for p in sp:
             lines.append(f"- **{p['predicted_winner']}** *({p['away']}@{p['home']})* — {build_compact_notes(p)}")
     else:
         lines.append(f"*No NHL games scheduled for {today_str}.*")
 
     df_s = pd.read_csv(SETTLE_PATH) if os.path.exists(SETTLE_PATH) else pd.DataFrame()
-    if not df_s.empty:
-        df_s['model_version'] = df_s['model_version'].fillna("v1") if 'model_version' in df_s.columns else "v1"
-        df_v2 = df_s[df_s['model_version'] == "v2"].sort_values(['date', 'game_id']).reset_index(drop=True)
-    else:
-        df_v2 = pd.DataFrame()
+    df_v2 = df_s[df_s['model_version'].fillna('v1') == 'v2'].sort_values(['date', 'game_id']).reset_index(drop=True) if (not df_s.empty and 'model_version' in df_s.columns) else pd.DataFrame()
 
     lines.extend(["", "## 📊 v2 Record", ""])
     if not df_v2.empty:
-        total_g, wins = len(df_v2), int(df_v2['correct'].sum())
-        brier = float(df_v2['brier'].mean())
-        seq = df_v2['correct'].tolist()
-        lv = seq[-1]
-        sc = 0
-        for val in reversed(seq):
-            if val == lv: sc += 1
+        tg_, w = len(df_v2), int(df_v2['correct'].sum())
+        br = float(df_v2['brier'].mean())
+        seq = df_v2['correct'].tolist(); lv = seq[-1]; sc = 0
+        for v in reversed(seq):
+            if v == lv: sc += 1
             else: break
-        streak = f"{'🔥 W' if lv == 1 else '❄️ L'}{sc}"
-
-        yest_str = (today_date_obj - timedelta(days=1)).strftime("%Y-%m-%d")
-        last_date = str(df_v2['date'].iloc[-1])
-        sub_last = df_v2[df_v2['date'].astype(str) == last_date]
-        lw, ll_c = int(sub_last['correct'].sum()), len(sub_last) - int(sub_last['correct'].sum())
-        s_lbl = "Yesterday" if last_date == yest_str else "Last Slate"
-
-        sub_7d = df_v2[df_v2['date'] >= (today_date_obj - timedelta(days=7)).strftime("%Y-%m-%d")]
-        w7, l7 = int(sub_7d['correct'].sum()), len(sub_7d) - int(sub_7d['correct'].sum())
-
+        ld = str(df_v2['date'].iloc[-1]); sub_l = df_v2[df_v2['date'].astype(str) == ld]
+        lw = int(sub_l['correct'].sum())
+        slbl = "Yesterday" if ld == (today_date_obj - timedelta(days=1)).strftime("%Y-%m-%d") else "Last Slate"
+        s7 = df_v2[df_v2['date'] >= (today_date_obj - timedelta(days=7)).strftime("%Y-%m-%d")]
         hi = df_v2[df_v2['winner_prob'] >= 0.60]
-        hw_i, hl_i = int(hi['correct'].sum()), len(hi) - int(hi['correct'].sum())
-
-        dogs = df_v2[df_v2['is_underdog'] == 1] if 'is_underdog' in df_v2.columns else pd.DataFrame()
-        favs = df_v2[df_v2['is_underdog'] == 0] if 'is_underdog' in df_v2.columns else pd.DataFrame()
-        hm = df_v2[df_v2['predicted_winner'] == df_v2['home']]
-        aw = df_v2[df_v2['predicted_winner'] == df_v2['away']]
-
+        fv = df_v2[df_v2['is_underdog'] == 0] if 'is_underdog' in df_v2.columns else pd.DataFrame()
+        dg = df_v2[df_v2['is_underdog'] == 1] if 'is_underdog' in df_v2.columns else pd.DataFrame()
+        hm, aw = df_v2[df_v2['predicted_winner'] == df_v2['home']], df_v2[df_v2['predicted_winner'] == df_v2['away']]
         lines.extend([
-            "| Category | Record | Win % |",
-            "| :--- | :---: | :---: |",
-            f"| **Overall** | **{wins}-{total_g-wins}** | **{wins/total_g:.1%}** |",
-            f"| {s_lbl} (`{last_date}`) | {lw}-{ll_c} | {lw/len(sub_last):.1%} |",
-            f"| Last 7 Days | {w7}-{l7} | {w7/len(sub_7d):.1%} |" if len(sub_7d) > 0 else "| Last 7 Days | 0-0 | - |",
-            f"| High Conf (`60%+`) | {hw_i}-{hl_i} | {hw_i/len(hi):.1%} |" if len(hi) > 0 else "| High Conf (`60%+`) | 0-0 | - |",
-            f"| Better Rec (`👑`) | {int(favs['correct'].sum())}-{len(favs)-int(favs['correct'].sum())} | {favs['correct'].mean():.1%} |" if not favs.empty else "| Better Rec (`👑`) | 0-0 | - |",
-            f"| Worse Rec (`🐶`) | {int(dogs['correct'].sum())}-{len(dogs)-int(dogs['correct'].sum())} | {dogs['correct'].mean():.1%} |" if not dogs.empty else "| Worse Rec (`🐶`) | 0-0 | - |",
-            f"| Home (`🏠`) / Road (`✈️`) | {int(hm['correct'].sum())}-{len(hm)-int(hm['correct'].sum())} / {int(aw['correct'].sum())}-{len(aw)-int(aw['correct'].sum())} | {hm['correct'].mean():.0%} / {aw['correct'].mean():.0%} |",
-            "",
-            f"*Streak: {streak} · Brier: `{brier:.5f}` (`{(0.25-brier)/0.25:+.1%}` vs 50/50)*",
-            "",
-            "<details>",
-            f"<summary>📝 {s_lbl} Results ({last_date} · {lw}-{ll_c})</summary>",
-            "",
-            "| Final | Pick | Prob | Result |",
-            "| :--- | :---: | :---: | :---: |"
+            "| Category | Record | Win % |", "| :--- | :---: | :---: |",
+            f"| **Overall** | **{w}-{tg_-w}** | **{w/tg_:.1%}** |",
+            f"| {slbl} (`{ld}`) | {lw}-{len(sub_l)-lw} | {lw/len(sub_l):.1%} |",
+            f"| Last 7 Days | {int(s7['correct'].sum())}-{len(s7)-int(s7['correct'].sum())} | {s7['correct'].mean():.1%} |" if not s7.empty else "| Last 7 Days | 0-0 | - |",
+            f"| High Conf (`60%+`) | {int(hi['correct'].sum())}-{len(hi)-int(hi['correct'].sum())} | {hi['correct'].mean():.1%} |" if not hi.empty else "| High Conf (`60%+`) | 0-0 | - |",
+            f"| Better Rec (`👑`) | {int(fv['correct'].sum())}-{len(fv)-int(fv['correct'].sum())} | {fv['correct'].mean():.1%} |" if not fv.empty else "| Better Rec (`👑`) | 0-0 | - |",
+            f"| Worse Rec (`🐶`) | {int(dg['correct'].sum())}-{len(dg)-int(dg['correct'].sum())} | {dg['correct'].mean():.1%} |" if not dg.empty else "| Worse Rec (`🐶`) | 0-0 | - |",
+            f"| Home / Road | {int(hm['correct'].sum())}-{len(hm)-int(hm['correct'].sum())} / {int(aw['correct'].sum())}-{len(aw)-int(aw['correct'].sum())} | {hm['correct'].mean():.0%} / {aw['correct'].mean():.0%} |",
+            "", f"*Streak: {'🔥 W' if lv == 1 else '❄️ L'}{sc} · Brier: `{br:.5f}` (`{(0.25-br)/0.25:+.1%}` vs 50/50)*", "",
+            "<details>", f"<summary>📝 {slbl} Results ({ld} · {lw}-{len(sub_l)-lw})</summary>", "",
+            "| Final | Pick | Prob | Result |", "| :--- | :---: | :---: | :---: |"
         ])
-        for _, r in sub_last.iloc[::-1].iterrows():
-            dog_b = " 🐶" if ('is_underdog' in r and pd.notna(r['is_underdog']) and int(r['is_underdog']) == 1) else ""
-            lines.append(f"| {r['away']} {int(r['away_score'])}-{r['home']} {int(r['home_score'])} | **{r['predicted_winner']}**{dog_b} | {float(r['winner_prob']):.1%} | {'✅ WIN' if int(r['correct']) == 1 else '❌ LOSS'} |")
+        for _, r in sub_l.iloc[::-1].iterrows():
+            db = " 🐶" if ('is_underdog' in r and pd.notna(r['is_underdog']) and int(r['is_underdog']) == 1) else ""
+            lines.append(f"| {r['away']} {int(r['away_score'])}-{r['home']} {int(r['home_score'])} | **{r['predicted_winner']}**{db} | {float(r['winner_prob']):.1%} | {'✅ WIN' if int(r['correct']) == 1 else '❌ LOSS'} |")
         lines.extend(["", "</details>"])
-    else:
-        lines.append("*0-0 (Pending first v2 graded slate).*")
 
     lines.extend(build_diagnostics_section(df_v2, health))
 
     if power_rows:
-        lines.extend([
-            "",
-            "<details>",
-            "<summary>🏆 Power Index & Watchlist (32 Teams)</summary>",
-            "",
-            "| Model | Team | Power % | 5v5 | GSAx | NHL |",
-            "| :---: | :---: | :---: | :---: | :---: | :---: |"
-        ])
+        lines.extend(["", "<details>", "<summary>🏆 Power Index & Watchlist (32 Teams)</summary>", "", "| Model | Team | Power % | 5v5 | GSAx | NHL |", "| :---: | :---: | :---: | :---: | :---: | :---: |"])
         for r in power_rows:
             rc = f"#{r['model_rank']} {r['move_str']}" if r['move_str'] != "-" else f"#{r['model_rank']}"
             lines.append(f"| {rc} | **{r['team']}** | {r['power_pct']:.1%} | {r['xgf_pct']:.1%} | {r['gsax']:+.2f} | {r['nhl_rank']} |")
@@ -957,63 +960,44 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
             for r in ovr: lines.append(f"| 📉 Overrated | {r['team']} | #{r['model_rank']} vs {r['nhl_rank']} | `{r['rank_diff']}` |")
         lines.extend(["", "</details>"])
 
-    lines.extend([
-        "",
-        "---",
-        "*Full history: [winner_settlements.csv](data/winner_settlements.csv) · Holdout (2023–2026, n=4,550): 58.24% Acc, 0.23850 Brier.*"
-    ])
-
+    lines.extend(["", "---", "*`K-T`/`K-M` = Kalshi Taker/Maker (fee-adj) · `Poly` = read-only ref · Full log: [winner_settlements.csv](data/winner_settlements.csv)*"])
     with open("README.md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
 def run():
-    os.makedirs("data", exist_ok=True)
-    os.makedirs("docs", exist_ok=True)
-
-    tz_et, tz_ct = pytz.timezone("US/Eastern"), pytz.timezone("US/Central")
-    now_et, now_ct = datetime.now(tz_et), datetime.now(tz_ct)
+    os.makedirs("data", exist_ok=True); os.makedirs("docs", exist_ok=True)
+    now_et, now_ct = datetime.now(pytz.timezone("US/Eastern")), datetime.now(pytz.timezone("US/Central"))
     today_str = now_et.strftime("%Y-%m-%d")
     now_ct_str = now_ct.strftime("%Y-%m-%d ") + now_ct.strftime("%I:%M %p").lstrip("0") + " CT"
 
-    print(f"--- RUNNING V2 WINNER ENGINE FOR {today_str} ---")
     settled_cnt = settle_past_games(today_str)
     standings = fetch_standings(today_str)
     b2b_teams, b2b_api_ok = fetch_yesterday_b2b_teams(now_et.date())
     team_starters, season_year = fetch_team_starters(now_et.date())
     dfo_goalies = fetch_dailyfaceoff_goalies(team_starters)
     espn_odds = fetch_espn_odds(today_str)
+    kal_odds = fetch_kalshi_odds(now_et.date())
+    poly_odds = fetch_polymarket_odds(now_et.date())
     star_skaters = fetch_star_skaters(now_et.date())
     star_injuries, inj_ok = fetch_espn_injuries(star_skaters)
 
     todays_preds, power_rows, mp_health = predict_today(
-        today_str, now_et.date(), standings, dfo_goalies,
-        b2b_teams, b2b_api_ok, espn_odds, star_injuries
+        today_str, now_et.date(), standings, dfo_goalies, b2b_teams, b2b_api_ok,
+        espn_odds, kal_odds, poly_odds, star_injuries
     )
-
     health = {
-        **mp_health,
-        "season_year": season_year,
-        "b2b_api_ok": b2b_api_ok,
-        "inj_ok": inj_ok,
-        "inj_teams": len(star_injuries),
-        "games_today": len(todays_preds),
+        **mp_health, "season_year": season_year, "b2b_api_ok": b2b_api_ok,
+        "inj_ok": inj_ok, "inj_teams": len(star_injuries), "games_today": len(todays_preds),
         "dfo_matched": sum(1 for p in todays_preds if p.get("in_net", "TBD @ TBD") != "TBD @ TBD"),
-        "espn_matched": sum(1 for p in todays_preds if p.get("espn_cell", "-") != "-")
+        "espn_matched": sum(1 for p in todays_preds if p.get("espn_cell", "-") != "-"),
+        "kal_matched": sum(1 for p in todays_preds if p.get("kal_mid") is not None),
+        "poly_matched": sum(1 for p in todays_preds if p.get("poly_mid") is not None)
     }
-
     render_readme(today_str, now_et.date(), now_ct_str, todays_preds, power_rows, health)
-
     with open("docs/STATE.md", "w") as f:
-        f.write(
-            f"# STATE\nPhase: v2 Live (Clean README + Diagnostics Drawer)\n"
-            f"Last Run: {now_ct_str}\n"
-            f"Status: Settled {settled_cnt} past games, predicted {len(todays_preds)} games, Health {health['mp_active']}/32.\n"
-        )
-    print("--- V2 WINNER ENGINE COMPLETE ---")
+        f.write(f"# STATE\nPhase: v2.5 Live (DK + Kalshi + Polymarket + Paper Kelly)\nLast Run: {now_ct_str}\nStatus: Settled {settled_cnt}, Predicted {len(todays_preds)}, Kal {health['kal_matched']}/{health['games_today']}, Poly {health['poly_matched']}/{health['games_today']}.\n")
 
 if __name__ == "__main__":
-    try:
-        run()
+    try: run()
     except Exception as e:
-        print(f"CRITICAL FAILURE: {e}")
-        exit(1)
+        print(f"CRITICAL FAILURE: {e}"); exit(1)
