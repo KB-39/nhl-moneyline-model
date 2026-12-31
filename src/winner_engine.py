@@ -1,3 +1,4 @@
+# src/winner_engine.py
 import os
 import io
 import re
@@ -8,7 +9,7 @@ import requests
 import unicodedata
 import numpy as np
 import pandas as pd
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import pytz
 
 # V2 MODEL: HL=35, OffKeep=0.35, C=2.0, Platt=False (12 features, 2016-2025 NHL-API reconciled targets).
@@ -70,6 +71,7 @@ NICKNAME_TO_MP = {
 SORTED_NICKS = sorted(NICKNAME_TO_MP.keys(), key=len, reverse=True)
 
 TIER_BADGES = {"65%+": "🔥 65%+", "60-65%": "🟢 60-65%", "55-60%": "🟡 55-60%", "50-55%": "🪙 50-55%"}
+MAX_PM_SPREAD = 0.08
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 BROWSER_HEADERS = {"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Cache-Control": "no-cache"}
@@ -97,12 +99,22 @@ def prob_to_fair_odds(prob):
 def american_to_implied(odds):
     if odds is None or (isinstance(odds, float) and pd.isna(odds)): return None
     o = float(odds)
-    if o < 0: return abs(o) / (abs(o) + 100.0)
-    if o > 0: return 100.0 / (o + 100.0)
+    if o <= -100.0: return abs(o) / (abs(o) + 100.0)
+    if o >= 100.0: return 100.0 / (o + 100.0)
     return None
 
+def implied_to_american(prob):
+    if prob is None or pd.isna(prob) or prob <= 0.0 or prob >= 1.0:
+        return None
+    if prob >= 0.50:
+        return int(round(-100.0 * prob / (1.0 - prob)))
+    return int(round(100.0 * (1.0 - prob) / prob))
+
+def fmt_cents(cost):
+    return f"{cost * 100.0:.1f}".rstrip("0").rstrip(".") + "¢"
+
 def quarter_kelly(prob, cost, max_cap=0.03):
-    if prob is None or cost is None or cost <= 0.01 or cost >= 0.99: return 0.0
+    if prob is None or cost is None or pd.isna(prob) or pd.isna(cost) or cost <= 0.01 or cost >= 0.99: return 0.0
     f_star = (prob - cost) / (1.0 - cost)
     if f_star <= 0: return 0.0
     return round(min(max_cap, 0.25 * f_star), 4)
@@ -133,10 +145,24 @@ def format_sv_pct(sv_raw):
 def format_start_ct(raw_utc):
     if not raw_utc: return "-"
     try:
-        dt = datetime.strptime(raw_utc, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=pytz.utc).astimezone(pytz.timezone("US/Central"))
+        dt = datetime.strptime(raw_utc[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).astimezone(pytz.timezone("US/Central"))
         return dt.strftime("%I:%M%p").lstrip("0").lower().replace(":00", "").replace("am", "a").replace("pm", "p")
     except Exception:
         return "-"
+
+def is_game_pregame(g, now_utc):
+    state = str(g.get("gameState", "")).upper()
+    if state and state not in ("FUT", "PRE"):
+        return False
+    raw_utc = g.get("startTimeUTC")
+    if raw_utc:
+        try:
+            start_dt = datetime.strptime(raw_utc[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+            if now_utc >= start_dt:
+                return False
+        except Exception:
+            pass
+    return True
 
 def safe_json_len(val):
     if isinstance(val, list): return len(val)
@@ -183,17 +209,18 @@ def fetch_espn_odds(today_str):
                     if c.get("homeAway") == "home": h_abbr = mp
                     else: a_abbr = mp
                 if not h_abbr or not a_abbr: continue
-                ap, hp, aml, hml = [], [], [], []
+                ap, hp = [], []
                 for odd in comp.get("odds", []):
                     ao, ho = _extract_side_ml(odd, "away"), _extract_side_ml(odd, "home")
                     pa, ph = american_to_implied(ao), american_to_implied(ho)
                     if pa is not None and ph is not None:
-                        ap.append(pa); hp.append(ph); aml.append(ao); hml.append(ho)
+                        ap.append(pa); hp.append(ph)
                 if ap:
                     pam, phm = float(np.median(ap)), float(np.median(hp))
+                    hml_med, aml_med = implied_to_american(phm), implied_to_american(pam)
                     odds_map[(a_abbr, h_abbr)] = {
-                        "home_ml": f"{int(float(np.median(hml))):+d}",
-                        "away_ml": f"{int(float(np.median(aml))):+d}",
+                        "home_ml": f"{hml_med:+d}" if hml_med is not None else "-",
+                        "away_ml": f"{aml_med:+d}" if aml_med is not None else "-",
                         "home_raw_cost": round(phm, 4),
                         "away_raw_cost": round(pam, 4),
                         "home_mkt_prob": round(phm / (pam + phm), 4),
@@ -224,12 +251,8 @@ def fetch_kalshi_odds(today_date_obj):
                 try:
                     bid = float(m.get("yes_bid_dollars") or 0.0)
                     ask = float(m.get("yes_ask_dollars") or 0.0)
-                    if ask <= 0:
-                        lp = float(m.get("last_price_dollars") or 0.0)
-                        bid = ask = lp
                     vol = float(m.get("volume_fp") or 0.0)
-                    if 0.01 <= ask <= 0.99:
-                        if bid <= 0.01: bid = ask
+                    if 0.01 <= bid <= ask <= 0.99 and (ask - bid) <= MAX_PM_SPREAD:
                         mid = 0.5 * (bid + ask)
                         t_cost = min(0.995, ask + 0.07 * ask * (1.0 - ask))
                         m_cost = min(0.995, bid + 0.0175 * bid * (1.0 - bid))
@@ -266,7 +289,7 @@ def fetch_polymarket_us_odds(today_date_obj):
             if d_str not in slug_ev:
                 if start_t:
                     try:
-                        dt_et = datetime.strptime(start_t[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=pytz.utc).astimezone(pytz.timezone("US/Eastern"))
+                        dt_et = datetime.strptime(start_t[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).astimezone(pytz.timezone("US/Eastern"))
                         if dt_et.strftime("%Y-%m-%d") != d_str:
                             continue
                     except Exception:
@@ -306,7 +329,7 @@ def fetch_polymarket_us_odds(today_date_obj):
                 try:
                     l_bid = float((md.get("bestBid") or {}).get("value") or 0.0)
                     l_ask = float((md.get("bestAsk") or {}).get("value") or 0.0)
-                    if not (0.01 <= l_bid <= l_ask <= 0.99):
+                    if not (0.01 <= l_bid <= l_ask <= 0.99 and (l_ask - l_bid) <= MAX_PM_SPREAD):
                         continue
                     l_mid = 0.5 * (l_bid + l_ask)
                     s_bid = max(0.01, round(1.0 - l_ask, 4))
@@ -374,7 +397,9 @@ def fetch_espn_injuries(star_skaters):
                         ms = tm_stars.get(norm_p)
                         if not ms and norm_p:
                             last = norm_p.split()[-1]
-                            ms = next((sd for sn, sd in tm_stars.items() if sn.endswith(last)), None)
+                            matches = [sd for sn, sd in tm_stars.items() if sn.split() and sn.split()[-1] == last]
+                            if len(matches) == 1:
+                                ms = matches[0]
                         if ms and ms['display_name'] not in seen:
                             seen.add(ms['display_name'])
                             team_injuries.setdefault(matched_tm, []).append(ms)
@@ -483,19 +508,24 @@ def settle_past_games(today_str):
     if os.path.exists(PREDS_PATH):
         df_p = pd.read_csv(PREDS_PATH)
         df_s = pd.read_csv(SETTLE_PATH) if os.path.exists(SETTLE_PATH) else pd.DataFrame()
-        done_ids = set(df_s['game_id'].astype(str).tolist()) if not df_s.empty else set()
-        todo = df_p[(df_p['date'] < today_str) & (~df_p['game_id'].astype(str).isin(done_ids))]
+        done_ids = set(pd.to_numeric(df_s['game_id'], errors='coerce').dropna().astype(int).tolist()) if (not df_s.empty and 'game_id' in df_s.columns) else set()
+        df_p['gid_int'] = pd.to_numeric(df_p['game_id'], errors='coerce')
+        todo = df_p[(df_p['date'].astype(str) < today_str) & (df_p['gid_int'].notna()) & (~df_p['gid_int'].fillna(-1).astype(int).isin(done_ids))]
         new_rows = []
         for d_str, grp in todo.groupby('date'):
-            smap = get_scores(d_str)
+            try:
+                smap = get_scores(str(d_str))
+            except Exception as e:
+                print(f"WARNING: Score fetch failed for {d_str} ({e}).")
+                continue
             for _, row in grp.iterrows():
-                gid = int(row['game_id'])
+                gid = int(row['gid_int'])
                 if gid not in smap: continue
                 hs, aws = smap[gid]
                 hw = 1 if hs > aws else 0
                 act = row['home'] if hw == 1 else row['away']
                 new_rows.append({
-                    "date": d_str, "game_id": gid, "away": row['away'], "home": row['home'],
+                    "date": str(d_str), "game_id": gid, "away": row['away'], "home": row['home'],
                     "away_score": aws, "home_score": hs, "home_win": hw,
                     "home_win_prob": float(row['home_win_prob']), "predicted_winner": row['predicted_winner'],
                     "winner_prob": float(row['winner_prob']), "confidence_tier": row['confidence_tier'],
@@ -512,11 +542,14 @@ def settle_past_games(today_str):
     if os.path.exists(KELLY_PATH):
         df_k = pd.read_csv(KELLY_PATH)
         if not df_k.empty and 'settled' in df_k.columns:
-            pend_idx = df_k[(df_k['settled'] == 0) & (df_k['date'] < today_str)].index
+            settled_num = pd.to_numeric(df_k['settled'], errors='coerce').fillna(0).astype(int)
+            pend_idx = df_k[(settled_num == 0) & (df_k['date'].astype(str) < today_str)].index
             changed = False
             for idx in pend_idx:
                 d_str = str(df_k.at[idx, 'date'])
-                gid = int(df_k.at[idx, 'game_id'])
+                gid_raw = pd.to_numeric(df_k.at[idx, 'game_id'], errors='coerce')
+                if pd.isna(gid_raw): continue
+                gid = int(gid_raw)
                 try:
                     smap = get_scores(d_str)
                 except Exception:
@@ -611,45 +644,92 @@ def compute_power_rankings(today_str, model, feature_cols, feat_dict, standings)
         r['move_str'] = "-" if d is None else (f"▲+{d}" if d > 0 else (f"▼{d}" if d < 0 else "•"))
     return rows
 
-def log_paper_kelly(new_preds, today_str):
+def _rehydrate_pred_row(row):
+    d = row.to_dict()
+    for k in ('edge_vs_mkt', 'kal_mid', 'kal_bid', 'kal_ask', 'pmus_mid', 'pmus_bid', 'pmus_ask',
+              'mkt_consensus', 'best_cost', 'best_edge', 'best_taker_cost', 'best_taker_edge'):
+        if k in d and pd.isna(d[k]): d[k] = None
+    for k in ('best_venue', 'best_taker_venue'):
+        if k in d and pd.isna(d[k]): d[k] = None
+    for k in ('espn_cell', 'edge_cell', 'best_label', 'start_ct'):
+        if k not in d or pd.isna(d[k]): d[k] = "-"
+    for k in ('away_goalie', 'home_goalie'):
+        if k not in d or pd.isna(d[k]): d[k] = "TBD"
+    if 'in_net' not in d or pd.isna(d['in_net']): d['in_net'] = "TBD @ TBD"
+    for k in ('is_underdog', 'pick_rank', 'opp_rank', 'away_is_backup', 'home_is_backup', 'n_venues', 'away_b2b', 'home_b2b'):
+        d[k] = int(d[k]) if (k in d and pd.notna(d[k])) else 0
+    d['paper_kelly_u'] = float(d['paper_kelly_u']) if ('paper_kelly_u' in d and pd.notna(d['paper_kelly_u'])) else 0.0
+    for k in ('pick_injuries', 'opp_injuries'):
+        val = d.get(k)
+        if isinstance(val, str) and val.startswith("["):
+            try: d[k] = json.loads(val)
+            except Exception: d[k] = []
+        elif not isinstance(val, list):
+            d[k] = []
+    d['game_id'] = int(d['game_id'])
+    d['winner_prob'] = float(d['winner_prob'])
+    d['home_win_prob'] = float(d['home_win_prob'])
+    d['away_win_prob'] = float(d['away_win_prob'])
+    return d
+
+def log_paper_kelly(new_preds, today_str, unlocked_gids):
+    if not unlocked_gids:
+        return
     tickets = []
     for p in new_preds:
+        gid = int(p['game_id'])
+        if gid not in unlocked_gids:
+            continue
         pick, home, away = p['predicted_winner'], p['home'], p['away']
         pick_bu = (p['home_is_backup'] if pick == home else p['away_is_backup']) == 1
         bcost, bvenue = p.get('best_cost'), p.get('best_venue')
-        if bcost is None or not bvenue:
-            continue
+        tcost, tvenue = p.get('best_taker_cost'), p.get('best_taker_venue')
 
-        if not pick_bu and (p['winner_prob'] - bcost) >= 0.01:
+        if bcost is not None and bvenue and not pick_bu and (p['winner_prob'] - bcost) >= 0.01:
             u = quarter_kelly(p['winner_prob'], bcost)
             if u > 0:
                 tickets.append({
-                    "ticket_id": f"{today_str}_{p['game_id']}_MODEL", "strategy": "MODEL_VS_BEST",
-                    "date": today_str, "game_id": p['game_id'], "away": away, "home": home,
+                    "ticket_id": f"{today_str}_{gid}_MODEL", "strategy": "MODEL_VS_BEST",
+                    "date": today_str, "game_id": gid, "away": away, "home": home,
                     "pick": pick, "venue": bvenue, "cost": bcost, "est_prob": p['winner_prob'],
                     "edge": round(p['winner_prob'] - bcost, 4), "units": u, "settled": 0, "won": np.nan, "pnl": np.nan
                 })
 
+        if tcost is not None and tvenue and not pick_bu and (p['winner_prob'] - tcost) >= 0.01:
+            ut = quarter_kelly(p['winner_prob'], tcost)
+            if ut > 0:
+                tickets.append({
+                    "ticket_id": f"{today_str}_{gid}_TAKER", "strategy": "MODEL_TAKER",
+                    "date": today_str, "game_id": gid, "away": away, "home": home,
+                    "pick": pick, "venue": tvenue, "cost": tcost, "est_prob": p['winner_prob'],
+                    "edge": round(p['winner_prob'] - tcost, 4), "units": ut, "settled": 0, "won": np.nan, "pnl": np.nan
+                })
+
         cons_p = p.get('mkt_consensus')
         n_venues = p.get('n_venues', 0)
-        if n_venues >= 2 and cons_p is not None and (cons_p - bcost) >= 0.015:
+        if bcost is not None and bvenue and n_venues >= 2 and cons_p is not None and (cons_p - bcost) >= 0.015:
             u2 = quarter_kelly(cons_p, bcost)
             if u2 > 0:
                 tickets.append({
-                    "ticket_id": f"{today_str}_{p['game_id']}_XVEN", "strategy": "XVENUE_CONS",
-                    "date": today_str, "game_id": p['game_id'], "away": away, "home": home,
+                    "ticket_id": f"{today_str}_{gid}_XVEN", "strategy": "XVENUE_CONS",
+                    "date": today_str, "game_id": gid, "away": away, "home": home,
                     "pick": pick, "venue": bvenue, "cost": bcost, "est_prob": cons_p,
                     "edge": round(cons_p - bcost, 4), "units": u2, "settled": 0, "won": np.nan, "pnl": np.nan
                 })
 
-    if tickets:
-        df_tk = pd.DataFrame(tickets)
-        if os.path.exists(KELLY_PATH):
-            df_old = pd.read_csv(KELLY_PATH)
-            keep = df_old[~((df_old['settled'] == 0) & (df_old['date'] == today_str))]
-            df_out = pd.concat([keep, df_tk], ignore_index=True)
+    if os.path.exists(KELLY_PATH):
+        df_old = pd.read_csv(KELLY_PATH)
+        if not df_old.empty:
+            s_num = pd.to_numeric(df_old['settled'], errors='coerce').fillna(0).astype(int)
+            g_num = pd.to_numeric(df_old['game_id'], errors='coerce').fillna(-1).astype(int)
+            keep = df_old[~((s_num == 0) & (df_old['date'].astype(str) == today_str) & (g_num.isin(unlocked_gids)))]
+            df_out = pd.concat([keep, pd.DataFrame(tickets)], ignore_index=True) if tickets else keep
         else:
-            df_out = df_tk
+            df_out = pd.DataFrame(tickets)
+    else:
+        df_out = pd.DataFrame(tickets)
+
+    if not df_out.empty:
         df_out.to_csv(KELLY_PATH, index=False)
 
 def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, b2b_api_ok, espn_odds, kal_odds, pmus_odds, star_injuries):
@@ -672,20 +752,33 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
     if not todays_games:
         return [], power_rows, mp_health
 
+    existing_today_map = {}
     prev_odds = {}
+    df_existing_all = None
     if os.path.exists(PREDS_PATH):
         try:
-            df_pr = pd.read_csv(PREDS_PATH)
-            for _, r in df_pr[df_pr['date'] == today_str].iterrows():
+            df_existing_all = pd.read_csv(PREDS_PATH)
+            for _, r in df_existing_all[df_existing_all['date'].astype(str) == today_str].iterrows():
+                gid_raw = pd.to_numeric(r.get('game_id'), errors='coerce')
+                if pd.isna(gid_raw): continue
+                gid_i = int(gid_raw)
+                existing_today_map[gid_i] = _rehydrate_pred_row(r)
                 if 'espn_cell' in r and pd.notna(r['espn_cell']) and str(r['espn_cell']) != "-":
-                    prev_odds[int(r['game_id'])] = {k: r.get(k) for k in ('espn_cell', 'edge_cell', 'edge_vs_mkt')}
-        except Exception: pass
+                    prev_odds[gid_i] = {k: r.get(k) for k in ('espn_cell', 'edge_cell', 'edge_vs_mkt')}
+        except Exception:
+            pass
 
+    now_utc = datetime.now(timezone.utc)
     def_s = {'xgf_adj': 0.5, 'gsax': 0.0, 'pp': 0.5, 'pk': 0.5, 'fin': 0.0, 'b2b': 0}
-    new_preds = []
+    all_today_preds, to_write_preds, unlocked_gids = [], [], set()
 
     for g in todays_games:
         gid = int(g['id'])
+        pregame = is_game_pregame(g, now_utc)
+        if not pregame and gid in existing_today_map:
+            all_today_preds.append(existing_today_map[gid])
+            continue
+
         a_mp = NHL_TO_MP.get(g['awayTeam']['abbrev'], g['awayTeam']['abbrev'])
         h_mp = NHL_TO_MP.get(g['homeTeam']['abbrev'], g['homeTeam']['abbrev'])
         hf, af = dict(feat_dict.get(h_mp, def_s)), dict(feat_dict.get(a_mp, def_s))
@@ -697,60 +790,68 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         hp = float(model.predict_proba(X)[0][1])
         pick = h_mp if hp >= 0.5 else a_mp
         opp = a_mp if pick == h_mp else h_mp
-        wp = max(hp, 1.0 - hp)
+        wp_round = round(max(hp, 1.0 - hp), 4)
         is_h = (pick == h_mp)
 
         pick_st, opp_st = standings.get(pick), standings.get(opp)
         is_dog = 1 if (pick_st and opp_st and pick_st['pts_pct'] < opp_st['pts_pct']) else 0
-        gi = dfo_goalies.get((a_mp, h_mp), {})
+        gi = dfo_goalies.get((a_mp, h_mp), {}) if pregame else {}
 
-        # Venue 1: ESPN / DraftKings
-        dk = espn_odds.get((a_mp, h_mp), {})
+        # Strict R2 guard: never query live market odds if game already started before first prediction
+        dk = espn_odds.get((a_mp, h_mp), {}) if pregame else {}
         dk_fair = (dk['home_mkt_prob'] if is_h else dk['away_mkt_prob']) if dk else None
         dk_cost = (dk['home_raw_cost'] if is_h else dk['away_raw_cost']) if dk else None
         dk_ml = (dk['home_ml'] if is_h else dk['away_ml']) if dk else None
 
-        # Venue 2: Kalshi (fee-adjusted maker & taker)
-        kal_ev = kal_odds.get(frozenset((a_mp, h_mp)), {})
+        kal_ev = kal_odds.get(frozenset((a_mp, h_mp)), {}) if pregame else {}
         kal_s = kal_ev.get(pick) if kal_ev else None
         kal_fair = kal_s.get('fair_prob') if kal_s else None
 
-        # Venue 3: Polymarket US (0% Maker, 0.11*p*(1-p) Taker)
-        pmus_ev = pmus_odds.get(frozenset((a_mp, h_mp)), {})
+        pmus_ev = pmus_odds.get(frozenset((a_mp, h_mp)), {}) if pregame else {}
         pmus_s = pmus_ev.get(pick) if pmus_ev else None
         pmus_mid = pmus_s.get('mid') if pmus_s else None
 
         fair_list = [x for x in (dk_fair, kal_fair, pmus_mid) if x is not None]
         mkt_cons = round(float(np.mean(fair_list)), 4) if fair_list else None
 
-        venue_cands = []
-        if dk_cost is not None: venue_cands.append(("DK", dk_cost, f"DK {dk_ml}"))
+        venue_cands, taker_cands = [], []
+        if dk_cost is not None:
+            cand = ("DK", dk_cost, f"DK {dk_ml}")
+            venue_cands.append(cand); taker_cands.append(cand)
         if kal_s:
-            venue_cands.append(("K-T", kal_s['taker_cost'], f"K-T {int(round(kal_s['ask']*100))}¢"))
-            venue_cands.append(("K-M", kal_s['maker_cost'], f"K-M {int(round(kal_s['bid']*100))}¢"))
+            tc = ("K-T", kal_s['taker_cost'], f"K-T {fmt_cents(kal_s['taker_cost'])}")
+            mc = ("K-M", kal_s['maker_cost'], f"K-M {fmt_cents(kal_s['maker_cost'])}")
+            venue_cands.extend([tc, mc]); taker_cands.append(tc)
         if pmus_s:
-            venue_cands.append(("PU-T", pmus_s['taker_cost'], f"PU-T {int(round(pmus_s['ask']*100))}¢"))
-            venue_cands.append(("PU-M", pmus_s['maker_cost'], f"PU-M {int(round(pmus_s['bid']*100))}¢"))
+            tc = ("PU-T", pmus_s['taker_cost'], f"PU-T {fmt_cents(pmus_s['taker_cost'])}")
+            mc = ("PU-M", pmus_s['maker_cost'], f"PU-M {fmt_cents(pmus_s['maker_cost'])}")
+            venue_cands.extend([tc, mc]); taker_cands.append(tc)
 
         if venue_cands:
             best_venue, best_cost, best_label = min(venue_cands, key=lambda x: x[1])
-            best_edge = round(wp - best_cost, 4)
+            best_edge = round(wp_round - best_cost, 4)
         else:
             best_venue, best_cost, best_label, best_edge = None, None, "-", None
 
+        if taker_cands:
+            best_taker_venue, best_taker_cost, _ = min(taker_cands, key=lambda x: x[1])
+            best_taker_edge = round(wp_round - best_taker_cost, 4)
+        else:
+            best_taker_venue, best_taker_cost, best_taker_edge = None, None, None
+
         if dk:
             espn_cell = f"{dk_ml} ({dk_fair:.0%})"
-            edge_v = round(wp - dk_fair, 4)
+            edge_v = round(wp_round - dk_fair, 4)
             edge_cell = f"{edge_v:+.1%}"
-        elif gid in prev_odds:
+        elif pregame and gid in prev_odds:
             espn_cell, edge_cell, edge_v = str(prev_odds[gid]['espn_cell']), str(prev_odds[gid]['edge_cell']), prev_odds[gid]['edge_vs_mkt']
         else:
             espn_cell, edge_cell, edge_v = "-", "-", None
 
         pick_bu = (gi.get('home_is_backup', 0) if is_h else gi.get('away_is_backup', 0)) == 1
-        pk_units = quarter_kelly(wp, best_cost) if (not pick_bu and best_cost and (wp - best_cost) >= 0.01) else 0.0
+        pk_units = quarter_kelly(wp_round, best_cost) if (pregame and not pick_bu and best_cost and (wp_round - best_cost) >= 0.01) else 0.0
 
-        new_preds.append({
+        row_dict = {
             "date": today_str, "game_id": gid, "start_ct": format_start_ct(g.get("startTimeUTC")),
             "away": a_mp, "home": h_mp,
             "away_xg_ratio": round(af['xgf_adj'], 4), "home_xg_ratio": round(hf['xgf_adj'], 4),
@@ -758,8 +859,8 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
             "away_fin": round(af['fin'], 4), "home_fin": round(hf['fin'], 4),
             "away_b2b": af['b2b'], "home_b2b": hf['b2b'],
             "home_win_prob": round(hp, 4), "away_win_prob": round(1.0 - hp, 4),
-            "predicted_winner": pick, "winner_prob": round(wp, 4),
-            "confidence_tier": get_tier(wp), "is_underdog": is_dog,
+            "predicted_winner": pick, "winner_prob": wp_round,
+            "confidence_tier": get_tier(wp_round), "is_underdog": is_dog,
             "pick_rank": pick_st['rank'] if pick_st else 0, "opp_rank": opp_st['rank'] if opp_st else 0,
             "in_net": gi.get("display", "TBD @ TBD"),
             "away_goalie": gi.get("away_display", "TBD"), "home_goalie": gi.get("home_display", "TBD"),
@@ -769,20 +870,32 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
             "pmus_mid": pmus_mid, "pmus_bid": pmus_s['bid'] if pmus_s else None, "pmus_ask": pmus_s['ask'] if pmus_s else None,
             "mkt_consensus": mkt_cons, "n_venues": len(fair_list),
             "best_venue": best_venue, "best_cost": best_cost, "best_label": best_label, "best_edge": best_edge,
+            "best_taker_venue": best_taker_venue, "best_taker_cost": best_taker_cost, "best_taker_edge": best_taker_edge,
             "paper_kelly_u": pk_units,
             "pick_injuries": star_injuries.get(pick, []), "opp_injuries": star_injuries.get(opp, []),
             "model_version": "v2"
-        })
+        }
+        all_today_preds.append(row_dict)
+        to_write_preds.append(row_dict)
+        if pregame:
+            unlocked_gids.add(gid)
 
-    df_new = pd.DataFrame(new_preds)
-    df_final = pd.concat([pd.read_csv(PREDS_PATH).pipe(lambda d: d[~d['game_id'].isin(df_new['game_id'])]), df_new], ignore_index=True) if os.path.exists(PREDS_PATH) else df_new
-    df_exp = df_final.copy()
-    for col in ('pick_injuries', 'opp_injuries'):
-        if col in df_exp.columns:
-            df_exp[col] = df_exp[col].map(lambda x: json.dumps(x) if isinstance(x, list) else x)
-    df_exp.to_csv(PREDS_PATH, index=False)
-    log_paper_kelly(new_preds, today_str)
-    return new_preds, power_rows, mp_health
+    if to_write_preds:
+        df_new = pd.DataFrame(to_write_preds)
+        if df_existing_all is not None and not df_existing_all.empty:
+            ex_gids = pd.to_numeric(df_existing_all['game_id'], errors='coerce')
+            keep_df = df_existing_all[~ex_gids.isin(df_new['game_id'])]
+            df_final = pd.concat([keep_df, df_new], ignore_index=True)
+        else:
+            df_final = df_new
+        df_exp = df_final.copy()
+        for col in ('pick_injuries', 'opp_injuries'):
+            if col in df_exp.columns:
+                df_exp[col] = df_exp[col].map(lambda x: json.dumps(x) if isinstance(x, list) else x)
+        df_exp.to_csv(PREDS_PATH, index=False)
+
+    log_paper_kelly(to_write_preds, today_str, unlocked_gids)
+    return all_today_preds, power_rows, mp_health
 
 def build_compact_notes(p):
     pick, pick_is_home = p['predicted_winner'], (p['predicted_winner'] == p['home'])
@@ -794,11 +907,11 @@ def build_compact_notes(p):
 
     parts = []
     if p.get('in_net', 'TBD @ TBD') != 'TBD @ TBD': parts.append(f"🥅 `{p['in_net']}`")
-    if p.get('pmus_bid') is not None and p.get('pmus_ask') is not None:
+    if p.get('pmus_bid') is not None and p.get('pmus_ask') is not None and pd.notna(p['pmus_bid']) and pd.notna(p['pmus_ask']):
         parts.append(f"PMUS `{int(round(p['pmus_bid']*100))}¢/{int(round(p['pmus_ask']*100))}¢`")
-    if p.get('kal_bid') is not None and p.get('kal_ask') is not None:
+    if p.get('kal_bid') is not None and p.get('kal_ask') is not None and pd.notna(p['kal_bid']) and pd.notna(p['kal_ask']):
         parts.append(f"Kal `{int(round(p['kal_bid']*100))}¢/{int(round(p['kal_ask']*100))}¢`")
-    if p.get('paper_kelly_u', 0) > 0:
+    if p.get('paper_kelly_u', 0) and pd.notna(p['paper_kelly_u']) and p['paper_kelly_u'] > 0:
         parts.append(f"📝 Paper `{p['paper_kelly_u']*100:.2f}%` {p['best_venue']}")
 
     p_inj = ", ".join(str(i.get('display_name') or i.get('name', '')).split()[-1] for i in p.get('pick_injuries', []) if (i.get('display_name') or i.get('name')))
@@ -810,7 +923,7 @@ def build_compact_notes(p):
     elif pick_bu == 1: parts.append(f"🚨 {pick} Backup")
     elif opp_bu == 1: parts.append(f"🎯 {opp} Backup")
 
-    if p.get('edge_vs_mkt') is not None and abs(p['edge_vs_mkt']) >= 0.10:
+    if p.get('edge_vs_mkt') is not None and pd.notna(p['edge_vs_mkt']) and abs(p['edge_vs_mkt']) >= 0.10:
         parts.append(f"⚠️ Mkt Gap {p['edge_vs_mkt']:+.1%}")
     if opp_b2b == 1 and pick_b2b == 0: parts.append("🔋 Rest")
     elif pick_b2b == 1 and opp_b2b == 1: parts.append("😴 Both B2B")
@@ -830,24 +943,30 @@ def build_diagnostics_section(df_v2, health):
     out.extend(["", "**Paper Quarter-Kelly Ledger (`MODE=PAPER`, Fee-Adjusted)**"])
     if os.path.exists(KELLY_PATH):
         df_k = pd.read_csv(KELLY_PATH)
-        df_ks = df_k[df_k['settled'] == 1] if not df_k.empty else pd.DataFrame()
+        s_num = pd.to_numeric(df_k['settled'], errors='coerce').fillna(0).astype(int) if (not df_k.empty and 'settled' in df_k.columns) else pd.Series(dtype=int)
+        df_ks = df_k[s_num == 1] if not df_k.empty else pd.DataFrame()
         if not df_ks.empty:
             out.extend(["", "| Strategy | W-L | Risked | PnL | ROI |", "| :--- | :---: | :---: | :---: | :---: |"])
-            for strat, lbl in [("MODEL_VS_BEST", "Model vs Best"), ("XVENUE_CONS", "X-Venue Cons")]:
+            for strat, lbl in [("MODEL_VS_BEST", "Model vs Best"), ("MODEL_TAKER", "Model (Taker)"), ("XVENUE_CONS", "X-Venue Cons")]:
                 sub = df_ks[df_ks['strategy'] == strat]
                 if not sub.empty:
                     w = int(sub['won'].sum()); rsk = float(sub['units'].sum()); pnl = float(sub['pnl'].sum())
                     out.append(f"| {lbl} | {w}-{len(sub)-w} | {rsk:.3f} | `{pnl:+.3f}` | `{pnl/rsk:+.1%}` |")
         else:
-            open_cnt = len(df_k[df_k['settled'] == 0]) if not df_k.empty else 0
+            open_cnt = int((s_num == 0).sum()) if not df_k.empty else 0
             out.append(f"*Pending first settled paper tickets ({open_cnt} open today).*")
     else:
         out.append("*No paper tickets logged yet.*")
 
     if os.path.exists(PREDS_PATH) and not df_v2.empty:
         df_p = pd.read_csv(PREDS_PATH)
-        cols = [c for c in ['game_id', 'espn_cell', 'edge_vs_mkt', 'in_net', 'away_is_backup', 'home_is_backup', 'pick_injuries', 'opp_injuries'] if c in df_p.columns]
-        merged = df_v2.assign(game_id=df_v2['game_id'].astype(int)).merge(df_p[cols].drop_duplicates('game_id', keep='last').assign(game_id=lambda d: d['game_id'].astype(int)), on='game_id', how='left')
+        df_p['gid_int'] = pd.to_numeric(df_p['game_id'], errors='coerce')
+        df_p = df_p[df_p['gid_int'].notna()].copy()
+        cols = [c for c in ['gid_int', 'espn_cell', 'edge_vs_mkt', 'in_net', 'away_is_backup', 'home_is_backup', 'pick_injuries', 'opp_injuries'] if c in df_p.columns]
+        merged = df_v2.assign(gid_int=pd.to_numeric(df_v2['game_id'], errors='coerce').astype(int)).merge(
+            df_p[cols].drop_duplicates('gid_int', keep='last').assign(gid_int=lambda d: d['gid_int'].astype(int)),
+            on='gid_int', how='left'
+        )
 
         if 'edge_vs_mkt' in merged.columns and 'espn_cell' in merged.columns:
             m_df = merged.dropna(subset=['edge_vs_mkt']).copy()
@@ -924,7 +1043,7 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
             ic = TIER_BADGES.get(p['confidence_tier'], "🪙").split()[0]
             tags = (" 🐶" if p.get('is_underdog') == 1 else "") + (" ✈️" if p['predicted_winner'] == p['away'] else "")
             bl = p.get('best_label', '-')
-            be = f"{p['best_edge']:+.1%}" if p.get('best_edge') is not None else "-"
+            be = f"{p['best_edge']:+.1%}" if (p.get('best_edge') is not None and pd.notna(p['best_edge'])) else "-"
             lines.append(f"| {p['away']}@{p['home']} {p.get('start_ct', '-')} | {ic} **{p['predicted_winner']}**{tags} | {p['winner_prob']:.1%} (`{prob_to_fair_odds(p['winner_prob'])}`) | {bl} | `{be}` |")
 
         lines.extend(["", "### 🥅 Goalies, Markets & Alerts"])
@@ -947,8 +1066,8 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
         ld = str(df_v2['date'].iloc[-1]); sub_l = df_v2[df_v2['date'].astype(str) == ld]
         lw = int(sub_l['correct'].sum())
         slbl = "Yesterday" if ld == (today_date_obj - timedelta(days=1)).strftime("%Y-%m-%d") else "Last Slate"
-        s7 = df_v2[df_v2['date'] >= (today_date_obj - timedelta(days=7)).strftime("%Y-%m-%d")]
-        hi = df_v2[df_v2['winner_prob'] >= 0.60]
+        s7 = df_v2[df_v2['date'].astype(str) >= (today_date_obj - timedelta(days=7)).strftime("%Y-%m-%d")]
+        hi = df_v2[df_v2['confidence_tier'].isin(['60-65%', '65%+'])] if 'confidence_tier' in df_v2.columns else df_v2[df_v2['winner_prob'] >= 0.60]
         fv = df_v2[df_v2['is_underdog'] == 0] if 'is_underdog' in df_v2.columns else pd.DataFrame()
         dg = df_v2[df_v2['is_underdog'] == 1] if 'is_underdog' in df_v2.columns else pd.DataFrame()
         hm, aw = df_v2[df_v2['predicted_winner'] == df_v2['home']], df_v2[df_v2['predicted_winner'] == df_v2['away']]
@@ -1016,8 +1135,8 @@ def run():
         "inj_ok": inj_ok, "inj_teams": len(star_injuries), "games_today": len(todays_preds),
         "dfo_matched": sum(1 for p in todays_preds if p.get("in_net", "TBD @ TBD") != "TBD @ TBD"),
         "espn_matched": sum(1 for p in todays_preds if p.get("espn_cell", "-") != "-"),
-        "kal_matched": sum(1 for p in todays_preds if p.get("kal_mid") is not None),
-        "pmus_matched": sum(1 for p in todays_preds if p.get("pmus_mid") is not None)
+        "kal_matched": sum(1 for p in todays_preds if p.get("kal_mid") is not None and pd.notna(p.get("kal_mid"))),
+        "pmus_matched": sum(1 for p in todays_preds if p.get("pmus_mid") is not None and pd.notna(p.get("pmus_mid")))
     }
     render_readme(today_str, now_et.date(), now_ct_str, todays_preds, power_rows, health)
     with open("docs/STATE.md", "w") as f:
