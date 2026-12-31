@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2)
 
-**Updated:** 2026-12-30 5:55 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
+**Updated:** 2026-12-30 8:52 PM CT · *HL=35 Decayed + Goalies, Injuries & ESPN Odds*
 
 ## 🎯 Today's Slate (2026-12-30)
 
@@ -15,11 +15,11 @@
 | SEA@VAN 8:30p | 🪙 **SEA** ✈️ | 52.7% (`-111`) | -118 (52%) | `+0.9%` |
 
 ### 🥅 Goalies & Alerts
-- **L.A** *(TOR@L.A)* — 🥅 `Bobrovsky 🚨.881 @ Forsberg 🚨.907✅` · 🚑 L.A Out: *Anderson* · 🚨 Both Backups · ⚠️ Mkt Gap +10.3% · 🔋 Rest · 5v5 `+2.9%`
-- **FLA** *(BUF@FLA)* — 🥅 `Luukkonen .888✅ @ Markstrom .902✅` · 🚑 BUF Out: *Quinn, Samuelsson, Ostlund*
-- **WSH** *(WSH@NYI)* — 🥅 `Thompson .893✅ @ Sorokin .920✅` · 🚑 NYI Out: *Horvat* · 5v5 `+5.2%`
-- **EDM** *(EDM@BOS)* — 🥅 `Levi .905⏳ @ DiPietro 🚨.924✅` · 🚑 BOS Out: *Borgen, Lindholm, Zadorov* · 🎯 BOS Backup
-- **SEA** *(SEA@VAN)* — 🥅 `Daccord 🚨.874 @ Merilainen 🚨.882⏳` · 🚑 SEA Out: *Evans* | VAN Out: *Pettersson, Buium, Chytil* · 🚨 Both Backups · ⚠️ SEA B2B · 5v5 `+3.4%`
+- **L.A** *(TOR@L.A)* — 🥅 `Bobrovsky 🚨.881✅ @ Forsberg 🚨.907✅` · 🚑 L.A Out: *Byfield, Anderson* · 🚨 Both Backups · ⚠️ Mkt Gap +10.3% · 🔋 Rest · 5v5 `+2.9%`
+- **FLA** *(BUF@FLA)* — 🥅 `Luukkonen .888✅ @ Markstrom .901✅` · 🚑 BUF Out: *Quinn, Samuelsson, Ostlund*
+- **WSH** *(WSH@NYI)* — 🥅 `Thompson .893✅ @ Sorokin .918✅` · 🚑 NYI Out: *Pulock, Horvat* · 5v5 `+5.2%`
+- **EDM** *(EDM@BOS)* — 🥅 `Levi .906✅ @ DiPietro 🚨.922✅` · 🚑 BOS Out: *Borgen, Lindholm, Zadorov* · 🎯 BOS Backup
+- **SEA** *(SEA@VAN)* — 🥅 `Daccord 🚨.874✅ @ Merilainen 🚨.882✅` · 🚑 SEA Out: *Evans* | VAN Out: *Pettersson, Buium, Chytil* · 🚨 Both Backups · ⚠️ SEA B2B · 5v5 `+3.4%`
 
 *Legend: `🔥65%+` `🟢60-65%` `🟡55-60%` `🪙50-55%` · `🚨` Backup · `✅` Confirmed · `⏳` Projected · `🚑` Star Out · `🐶` Dog · `✈️` Road*
 
