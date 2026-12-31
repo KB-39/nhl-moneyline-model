@@ -1,0 +1,26 @@
+name: Generate Codebase Bundle
+on:
+  workflow_dispatch:
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+      - name: Run Bundle Script
+        run: python src/create_bundle.py
+      - name: Commit and Push
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add docs/CODEBASE_BUNDLE.md || true
+          git commit -m "Auto-Update: Repository codebase bundle for new chat" || echo "No changes to commit"
+          git push
