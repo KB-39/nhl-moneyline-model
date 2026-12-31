@@ -204,7 +204,6 @@ def fetch_espn_odds(today_str):
     return odds_map
 
 def fetch_kalshi_odds(today_date_obj):
-    # Kalshi NHL fees (eff. July 7, 2026): taker = 0.07*p*(1-p), maker = 0.0175*p*(1-p)
     date_tag = today_date_obj.strftime("%y%b%d").upper()
     url = "https://api.elections.kalshi.com/trade-api/v2/events?series_ticker=KXNHLGAME&status=open&with_nested_markets=true&limit=200"
     kal_map = {}
@@ -253,7 +252,6 @@ def fetch_kalshi_odds(today_date_obj):
     return kal_map
 
 def fetch_polymarket_odds(today_date_obj):
-    # Read-only Gamma API consensus reference (international Poly geoblocked in US)
     d0 = today_date_obj.strftime("%Y-%m-%d")
     d1 = (today_date_obj + timedelta(days=1)).strftime("%Y-%m-%d")
     url = "https://gamma-api.polymarket.com/events?tag_slug=nhl&active=true&closed=false&limit=200"
@@ -277,8 +275,7 @@ def fetch_polymarket_odds(today_date_obj):
                 smt = str(m.get("sportsMarketType", "")).lower()
                 if smt and smt not in ("moneyline",):
                     continue
-                raw_out = m.get("outcomes")
-                raw_prc = m.get("outcomePrices")
+                raw_out, raw_prc = m.get("outcomes"), m.get("outcomePrices")
                 try:
                     outs = json.loads(raw_out) if isinstance(raw_out, str) else (raw_out or [])
                     prcs = json.loads(raw_prc) if isinstance(raw_prc, str) else (raw_prc or [])
@@ -765,8 +762,8 @@ def build_compact_notes(p):
     if p.get('paper_kelly_u', 0) > 0:
         parts.append(f"📝 Paper `{p['paper_kelly_u']*100:.2f}%` {p['best_venue']}")
 
-    p_inj = ", ".join(i['name'].split()[-1] for i in p.get('pick_injuries', []) if i.get('name'))
-    o_inj = ", ".join(i['name'].split()[-1] for i in p.get('opp_injuries', []) if i.get('name'))
+    p_inj = ", ".join(str(i.get('display_name') or i.get('name', '')).split()[-1] for i in p.get('pick_injuries', []) if (i.get('display_name') or i.get('name')))
+    o_inj = ", ".join(str(i.get('display_name') or i.get('name', '')).split()[-1] for i in p.get('opp_injuries', []) if (i.get('display_name') or i.get('name')))
     ib = ([f"{pick} Out: *{p_inj}*"] if p_inj else []) + ([f"{opp} Out: *{o_inj}*"] if o_inj else [])
     if ib: parts.append("🚑 " + " | ".join(ib))
 
