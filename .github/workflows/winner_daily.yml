@@ -1,9 +1,9 @@
 name: Daily NHL Winner Predictor
 on:
   schedule:
-    - cron: '0 14 * * *'   # ~8:00 AM CST / 9:00 AM CDT (morning slate & settle)
-    - cron: '30 18 * * *'  # ~12:30 PM CST / 1:30 PM CDT (post-morning skate goalie update)
-    - cron: '30 22 * * *'  # ~4:30 PM CST / 5:30 PM CDT (pre-warmups confirmed goalies refresh)
+    - cron: '0 14 * * *'   # ~8:00 AM CST / 9:00 AM CDT
+    - cron: '30 18 * * *'  # ~12:30 PM CST / 1:30 PM CDT
+    - cron: '30 22 * * *'  # ~4:30 PM CST / 5:30 PM CDT
   workflow_dispatch:
 jobs:
   predict_and_settle:
@@ -19,7 +19,7 @@ jobs:
           python-version: '3.11'
       - name: Install Dependencies
         run: pip install -r requirements.txt
-      - name: Run GitHub-Only Winner Engine
+      - name: Run v2.5 Winner & Multi-Venue Engine
         run: python src/winner_engine.py
       - name: Commit and Push
         run: |
@@ -30,5 +30,6 @@ jobs:
           git add data/winner_predictions.csv || true
           git add data/winner_settlements.csv || true
           git add data/power_ranks_history.json || true
-          git commit -m "Auto-Update: Daily NHL Winner Predictions & Results" || echo "No changes to commit"
+          git add data/paper_kelly.csv || true
+          git commit -m "Auto-Update: v2.5 Predictions, Markets & Paper Kelly" || echo "No changes to commit"
           git push
