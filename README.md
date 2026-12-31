@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2.5)
 
-**Updated:** 2026-12-31 9:07 AM CT · 🟢 `32/32` · DK `8/8` · Kal `8/8` · Poly `7/8` · G `8/8`
+**Updated:** 2026-12-31 9:14 AM CT · 🟢 `32/32` · DK `8/8` · Kal `8/8` · Poly `7/8` · G `8/8`
 
 ## 🎯 Today's Slate (2026-12-31)
 
@@ -19,13 +19,13 @@
 | WSH@CBJ 1p | 🪙 **WSH** ✈️ | 52.9% (`-112`) | K-M 51¢ | `+1.5%` |
 
 ### 🥅 Goalies, Markets & Alerts
-- **CAR** *(CAR@DET)* — 🥅 `Kochetkov .911 @ Postava 🚨.937` · Poly `72¢` · Kal `72¢/73¢` · 📝 Paper `1.21%` K-M · 🎯 DET Backup
-- **OTT** *(PIT@OTT)* — 🥅 `Silovs .873 @ Ullmark .928` · Poly `64¢` · Kal `64¢/65¢` · 📝 Paper `0.72%` K-M
+- **CAR** *(CAR@DET)* — 🥅 `Kochetkov .911 @ Postava 🚨.937` · Poly `72¢` · Kal `72¢/73¢` · 📝 Paper `1.21%` K-M · 🚑 DET Out: *Arvidsson* · 🎯 DET Backup
+- **OTT** *(PIT@OTT)* — 🥅 `Silovs .873 @ Ullmark .928` · Poly `64¢` · Kal `64¢/65¢` · 📝 Paper `0.72%` K-M · 🚑 PIT Out: *Girard, Rakell*
 - **VGK** *(STL@VGK)* — 🥅 `Hofer .916 @ Hart .885` · Poly `58¢` · Kal `58¢/59¢` · 📝 Paper `3.00%` K-M
-- **DAL** *(NYR@DAL)* — 🥅 `Korpisalo 🚨.893 @ Oettinger .904` · Poly `57¢` · Kal `57¢/58¢` · 📝 Paper `2.77%` K-M · 🎯 NYR Backup
-- **T.B** *(MTL@T.B)* — 🥅 `Fowler .906 @ Vasilevskiy .897` · Poly `48¢` · Kal `48¢/49¢` · 📝 Paper `3.00%` K-M
+- **DAL** *(NYR@DAL)* — 🥅 `Korpisalo 🚨.893 @ Oettinger .904` · Poly `57¢` · Kal `57¢/58¢` · 📝 Paper `2.77%` K-M · 🚑 DAL Out: *Robertson, Rantanen* · 🎯 NYR Backup
+- **T.B** *(MTL@T.B)* — 🥅 `Fowler .906 @ Vasilevskiy .897` · Poly `48¢` · Kal `48¢/49¢` · 📝 Paper `3.00%` K-M · 🚑 T.B Out: *Kucherov* | MTL Out: *Larkin, Guhle*
 - **COL** *(COL@UTA)* — 🥅 `Wedgewood 🚨.887✅ @ Vejmelka .884✅` · Kal `53¢/54¢` · 🚨 COL Backup
-- **WPG** *(WPG@CGY)* — 🥅 `Skinner .891⏳ @ Wolf .885` · Poly `56¢` · Kal `55¢/56¢`
+- **WPG** *(WPG@CGY)* — 🥅 `Skinner .891⏳ @ Wolf .885` · Poly `56¢` · Kal `55¢/56¢` · 🚑 WPG Out: *Vilardi* | CGY Out: *Bahl*
 - **WSH** *(WSH@CBJ)* — 🥅 `Lindgren 🚨.849✅ @ Greaves 🚨.886` · Poly `52¢` · Kal `51¢/52¢` · 🚨 Both Backups · ⚠️ WSH B2B
 
 ## 📊 v2 Record
