@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 import pytz
 
 # V2 MODEL: HL=35, OffKeep=0.35, C=2.0, Platt=False (12 features, 2016-2025 NHL-API reconciled targets).
-# V2.5 LAYERS: ESPN/DK + Kalshi KXNHLGAME (fee-adjusted maker/taker) + Polymarket Gamma (ref) + Paper Quarter-Kelly.
+# V2.5 LAYERS: ESPN/DK + Kalshi KXNHLGAME + Polymarket US (gateway.polymarket.us) + Paper Quarter-Kelly.
 
 NHL_TO_MP = {
     "ANA": "ANA", "BOS": "BOS", "BUF": "BUF", "CAR": "CAR", "CBJ": "CBJ", "CGY": "CGY",
@@ -251,56 +251,86 @@ def fetch_kalshi_odds(today_date_obj):
         print(f"WARNING: Kalshi fetch failed ({e}).")
     return kal_map
 
-def fetch_polymarket_odds(today_date_obj):
-    d0 = today_date_obj.strftime("%Y-%m-%d")
-    d1 = (today_date_obj + timedelta(days=1)).strftime("%Y-%m-%d")
-    url = "https://gamma-api.polymarket.com/events?tag_slug=nhl&active=true&closed=false&limit=200"
-    poly_map = {}
+def fetch_polymarket_us_odds(today_date_obj):
+    # CFTC-regulated Polymarket US: Maker = $0.00 fee; Tier 1 retail Taker = 0.11 * p * (1 - p)
+    d_str = today_date_obj.strftime("%Y-%m-%d")
+    url = "https://gateway.polymarket.us/v2/leagues/nhl/events"
+    pmus_map = {}
     try:
         r = requests.get(url, headers={"User-Agent": UA, "Accept": "application/json"}, timeout=15)
         if r.status_code != 200:
-            return poly_map
-        events = r.json()
-        if not isinstance(events, list):
-            return poly_map
-        for ev in events:
-            slug = str(ev.get("slug", "")).lower()
-            end_d = str(ev.get("endDate", ""))
-            title = str(ev.get("title", ""))
-            if not (d0 in slug or d0 in end_d or d1 in end_d):
-                continue
-            if " vs" not in title.lower():
-                continue
-            for m in ev.get("markets", []):
-                smt = str(m.get("sportsMarketType", "")).lower()
-                if smt and smt not in ("moneyline",):
-                    continue
-                raw_out, raw_prc = m.get("outcomes"), m.get("outcomePrices")
-                try:
-                    outs = json.loads(raw_out) if isinstance(raw_out, str) else (raw_out or [])
-                    prcs = json.loads(raw_prc) if isinstance(raw_prc, str) else (raw_prc or [])
-                except Exception:
-                    continue
-                if len(outs) != 2 or len(prcs) != 2:
-                    continue
-                t0, t1 = match_nick(outs[0]), match_nick(outs[1])
-                if not t0 or not t1 or t0 == t1:
-                    continue
-                try:
-                    p0, p1 = float(prcs[0]), float(prcs[1])
-                    psum = p0 + p1
-                    if psum <= 0:
+            return pmus_map
+        for ev in r.json().get("events", []):
+            slug_ev = str(ev.get("slug", ""))
+            start_t = str(ev.get("startTime", ""))
+            if d_str not in slug_ev:
+                if start_t:
+                    try:
+                        dt_et = datetime.strptime(start_t[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=pytz.utc).astimezone(pytz.timezone("US/Eastern"))
+                        if dt_et.strftime("%Y-%m-%d") != d_str:
+                            continue
+                    except Exception:
                         continue
-                    poly_map[frozenset((t0, t1))] = {
-                        t0: {"mid": round(p0 / psum, 4), "vol": int(round(float(m.get("volume") or 0)))},
-                        t1: {"mid": round(p1 / psum, 4), "vol": int(round(float(m.get("volume") or 0)))}
+                else:
+                    continue
+
+            for m in ev.get("markets", []):
+                if m.get("closed") or not m.get("active"):
+                    continue
+                if str(m.get("sportsMarketType", "")) != "hockey_team_full_game_winner" and str(m.get("marketType", "")) != "moneyline":
+                    continue
+                sides_raw = m.get("marketSides", [])
+                if len(sides_raw) != 2:
+                    continue
+
+                long_mp = short_mp = None
+                for sd in sides_raw:
+                    tm_obj = sd.get("team") or {}
+                    ab = str(tm_obj.get("abbreviation", "")).upper()
+                    mp = ESPN_TO_MP.get(ab, NHL_TO_MP.get(ab, "")) or match_nick(tm_obj.get("name", "") or sd.get("description", ""))
+                    if sd.get("long") is True:
+                        long_mp = mp
+                    else:
+                        short_mp = mp
+
+                if not long_mp or not short_mp or long_mp == short_mp:
+                    continue
+
+                mslug = m.get("slug")
+                if not mslug:
+                    continue
+                rb = requests.get(f"https://gateway.polymarket.us/v1/markets/{mslug}/bbo", headers={"User-Agent": UA, "Accept": "application/json"}, timeout=10)
+                if rb.status_code != 200:
+                    continue
+                md = rb.json().get("marketData", {})
+                try:
+                    l_bid = float((md.get("bestBid") or {}).get("value") or 0.0)
+                    l_ask = float((md.get("bestAsk") or {}).get("value") or 0.0)
+                    if not (0.01 <= l_bid <= l_ask <= 0.99):
+                        continue
+                    l_mid = 0.5 * (l_bid + l_ask)
+                    s_bid = max(0.01, round(1.0 - l_ask, 4))
+                    s_ask = min(0.99, round(1.0 - l_bid, 4))
+                    s_mid = round(1.0 - l_mid, 4)
+
+                    pmus_map[frozenset((long_mp, short_mp))] = {
+                        long_mp: {
+                            "bid": round(l_bid, 4), "ask": round(l_ask, 4), "mid": round(l_mid, 4),
+                            "maker_cost": round(l_bid, 4),
+                            "taker_cost": round(min(0.995, l_ask + 0.11 * l_ask * (1.0 - l_ask)), 4)
+                        },
+                        short_mp: {
+                            "bid": round(s_bid, 4), "ask": round(s_ask, 4), "mid": round(s_mid, 4),
+                            "maker_cost": round(s_bid, 4),
+                            "taker_cost": round(min(0.995, s_ask + 0.11 * s_ask * (1.0 - s_ask)), 4)
+                        }
                     }
                     break
                 except Exception:
                     continue
     except Exception as e:
-        print(f"WARNING: Polymarket fetch failed ({e}).")
-    return poly_map
+        print(f"WARNING: Polymarket US fetch failed ({e}).")
+    return pmus_map
 
 def fetch_star_skaters(today_date_obj):
     season_year = today_date_obj.year if today_date_obj.month >= 9 else today_date_obj.year - 1
@@ -622,7 +652,7 @@ def log_paper_kelly(new_preds, today_str):
             df_out = df_tk
         df_out.to_csv(KELLY_PATH, index=False)
 
-def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, b2b_api_ok, espn_odds, kal_odds, poly_odds, star_injuries):
+def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, b2b_api_ok, espn_odds, kal_odds, pmus_odds, star_injuries):
     if not os.path.exists(MODEL_PATH) or not os.path.exists(CONFIG_PATH):
         print("CRITICAL FAILURE: v2_winner_model.pkl or config missing.")
         exit(1)
@@ -674,20 +704,23 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         is_dog = 1 if (pick_st and opp_st and pick_st['pts_pct'] < opp_st['pts_pct']) else 0
         gi = dfo_goalies.get((a_mp, h_mp), {})
 
+        # Venue 1: ESPN / DraftKings
         dk = espn_odds.get((a_mp, h_mp), {})
         dk_fair = (dk['home_mkt_prob'] if is_h else dk['away_mkt_prob']) if dk else None
         dk_cost = (dk['home_raw_cost'] if is_h else dk['away_raw_cost']) if dk else None
         dk_ml = (dk['home_ml'] if is_h else dk['away_ml']) if dk else None
 
+        # Venue 2: Kalshi (fee-adjusted maker & taker)
         kal_ev = kal_odds.get(frozenset((a_mp, h_mp)), {})
         kal_s = kal_ev.get(pick) if kal_ev else None
         kal_fair = kal_s.get('fair_prob') if kal_s else None
 
-        poly_ev = poly_odds.get(frozenset((a_mp, h_mp)), {})
-        poly_s = poly_ev.get(pick) if poly_ev else None
-        poly_mid = poly_s.get('mid') if poly_s else None
+        # Venue 3: Polymarket US (0% Maker, 0.11*p*(1-p) Taker)
+        pmus_ev = pmus_odds.get(frozenset((a_mp, h_mp)), {})
+        pmus_s = pmus_ev.get(pick) if pmus_ev else None
+        pmus_mid = pmus_s.get('mid') if pmus_s else None
 
-        fair_list = [x for x in (dk_fair, kal_fair, poly_mid) if x is not None]
+        fair_list = [x for x in (dk_fair, kal_fair, pmus_mid) if x is not None]
         mkt_cons = round(float(np.mean(fair_list)), 4) if fair_list else None
 
         venue_cands = []
@@ -695,6 +728,10 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         if kal_s:
             venue_cands.append(("K-T", kal_s['taker_cost'], f"K-T {int(round(kal_s['ask']*100))}¢"))
             venue_cands.append(("K-M", kal_s['maker_cost'], f"K-M {int(round(kal_s['bid']*100))}¢"))
+        if pmus_s:
+            venue_cands.append(("PU-T", pmus_s['taker_cost'], f"PU-T {int(round(pmus_s['ask']*100))}¢"))
+            venue_cands.append(("PU-M", pmus_s['maker_cost'], f"PU-M {int(round(pmus_s['bid']*100))}¢"))
+
         if venue_cands:
             best_venue, best_cost, best_label = min(venue_cands, key=lambda x: x[1])
             best_edge = round(wp - best_cost, 4)
@@ -729,7 +766,8 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
             "away_is_backup": gi.get("away_is_backup", 0), "home_is_backup": gi.get("home_is_backup", 0),
             "espn_cell": espn_cell, "edge_cell": edge_cell, "edge_vs_mkt": edge_v,
             "kal_mid": kal_fair, "kal_bid": kal_s['bid'] if kal_s else None, "kal_ask": kal_s['ask'] if kal_s else None,
-            "poly_mid": poly_mid, "mkt_consensus": mkt_cons, "n_venues": len(fair_list),
+            "pmus_mid": pmus_mid, "pmus_bid": pmus_s['bid'] if pmus_s else None, "pmus_ask": pmus_s['ask'] if pmus_s else None,
+            "mkt_consensus": mkt_cons, "n_venues": len(fair_list),
             "best_venue": best_venue, "best_cost": best_cost, "best_label": best_label, "best_edge": best_edge,
             "paper_kelly_u": pk_units,
             "pick_injuries": star_injuries.get(pick, []), "opp_injuries": star_injuries.get(opp, []),
@@ -756,7 +794,8 @@ def build_compact_notes(p):
 
     parts = []
     if p.get('in_net', 'TBD @ TBD') != 'TBD @ TBD': parts.append(f"🥅 `{p['in_net']}`")
-    if p.get('poly_mid') is not None: parts.append(f"Poly `{int(round(p['poly_mid']*100))}¢`")
+    if p.get('pmus_bid') is not None and p.get('pmus_ask') is not None:
+        parts.append(f"PMUS `{int(round(p['pmus_bid']*100))}¢/{int(round(p['pmus_ask']*100))}¢`")
     if p.get('kal_bid') is not None and p.get('kal_ask') is not None:
         parts.append(f"Kal `{int(round(p['kal_bid']*100))}¢/{int(round(p['kal_ask']*100))}¢`")
     if p.get('paper_kelly_u', 0) > 0:
@@ -785,7 +824,7 @@ def build_diagnostics_section(df_v2, health):
         "**System Health**",
         f"- MoneyPuck: `{health['mp_active']}/32` live · max date `{health['mp_max_date']}` · stale: `{health['stale_teams'] if health['stale_teams'] else 'None'}`",
         f"- Goalie Key: `{health['season_year']}` · B2B: `{'NHL API' if health['b2b_api_ok'] else 'MP'}` · Inj Feed: `{'OK' if health['inj_ok'] else 'FAIL'}` (`{health['inj_teams']}` teams)",
-        f"- Today Matched: DK `{health['espn_matched']}/{health['games_today']}` · Kalshi `{health['kal_matched']}/{health['games_today']}` · Poly `{health['poly_matched']}/{health['games_today']}` · Goalies `{health['dfo_matched']}/{health['games_today']}`"
+        f"- Today Matched: DK `{health['espn_matched']}/{health['games_today']}` · Kalshi `{health['kal_matched']}/{health['games_today']}` · PMUS `{health['pmus_matched']}/{health['games_today']}` · Goalies `{health['dfo_matched']}/{health['games_today']}`"
     ]
 
     out.extend(["", "**Paper Quarter-Kelly Ledger (`MODE=PAPER`, Fee-Adjusted)**"])
@@ -866,7 +905,7 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
     lines = [
         "# 🏒 NHL Predictor (v2.5)",
         "",
-        f"**Updated:** {now_ct_str} · {dot} `{health['mp_active']}/32` · DK `{health['espn_matched']}/{health['games_today']}` · Kal `{health['kal_matched']}/{health['games_today']}` · Poly `{health['poly_matched']}/{health['games_today']}` · G `{health['dfo_matched']}/{health['games_today']}`",
+        f"**Updated:** {now_ct_str} · {dot} `{health['mp_active']}/32` · DK `{health['espn_matched']}/{health['games_today']}` · Kal `{health['kal_matched']}/{health['games_today']}` · PMUS `{health['pmus_matched']}/{health['games_today']}` · G `{health['dfo_matched']}/{health['games_today']}`",
         "", f"## 🎯 Today's Slate ({today_str})", ""
     ]
 
@@ -947,7 +986,7 @@ def render_readme(today_str, today_date_obj, now_ct_str, todays_preds, power_row
             for r in ovr: lines.append(f"| 📉 Overrated | {r['team']} | #{r['model_rank']} vs {r['nhl_rank']} | `{r['rank_diff']}` |")
         lines.extend(["", "</details>"])
 
-    lines.extend(["", "---", "*`K-T`/`K-M` = Kalshi Taker/Maker (fee-adj) · `Poly` = read-only ref · Full log: [winner_settlements.csv](data/winner_settlements.csv)*"])
+    lines.extend(["", "---", "*`K-T`/`K-M` = Kalshi Taker/Maker · `PU-T`/`PU-M` = Polymarket US (0% maker fee) · Full log: [winner_settlements.csv](data/winner_settlements.csv)*"])
     with open("README.md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
@@ -964,13 +1003,13 @@ def run():
     dfo_goalies = fetch_dailyfaceoff_goalies(team_starters)
     espn_odds = fetch_espn_odds(today_str)
     kal_odds = fetch_kalshi_odds(now_et.date())
-    poly_odds = fetch_polymarket_odds(now_et.date())
+    pmus_odds = fetch_polymarket_us_odds(now_et.date())
     star_skaters = fetch_star_skaters(now_et.date())
     star_injuries, inj_ok = fetch_espn_injuries(star_skaters)
 
     todays_preds, power_rows, mp_health = predict_today(
         today_str, now_et.date(), standings, dfo_goalies, b2b_teams, b2b_api_ok,
-        espn_odds, kal_odds, poly_odds, star_injuries
+        espn_odds, kal_odds, pmus_odds, star_injuries
     )
     health = {
         **mp_health, "season_year": season_year, "b2b_api_ok": b2b_api_ok,
@@ -978,11 +1017,11 @@ def run():
         "dfo_matched": sum(1 for p in todays_preds if p.get("in_net", "TBD @ TBD") != "TBD @ TBD"),
         "espn_matched": sum(1 for p in todays_preds if p.get("espn_cell", "-") != "-"),
         "kal_matched": sum(1 for p in todays_preds if p.get("kal_mid") is not None),
-        "poly_matched": sum(1 for p in todays_preds if p.get("poly_mid") is not None)
+        "pmus_matched": sum(1 for p in todays_preds if p.get("pmus_mid") is not None)
     }
     render_readme(today_str, now_et.date(), now_ct_str, todays_preds, power_rows, health)
     with open("docs/STATE.md", "w") as f:
-        f.write(f"# STATE\nPhase: v2.5 Live (DK + Kalshi + Polymarket + Paper Kelly)\nLast Run: {now_ct_str}\nStatus: Settled {settled_cnt}, Predicted {len(todays_preds)}, Kal {health['kal_matched']}/{health['games_today']}, Poly {health['poly_matched']}/{health['games_today']}.\n")
+        f.write(f"# STATE\nPhase: v2.5 Live (DK + Kalshi + Polymarket US + Paper Kelly)\nLast Run: {now_ct_str}\nStatus: Settled {settled_cnt}, Predicted {len(todays_preds)}, Kal {health['kal_matched']}/{health['games_today']}, PMUS {health['pmus_matched']}/{health['games_today']}.\n")
 
 if __name__ == "__main__":
     try: run()
