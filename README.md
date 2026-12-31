@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2.5)
 
-**Updated:** 2026-12-31 9:14 AM CT · 🟢 `32/32` · DK `8/8` · Kal `8/8` · Poly `7/8` · G `8/8`
+**Updated:** 2026-12-31 9:27 AM CT · 🟢 `32/32` · DK `8/8` · Kal `8/8` · PMUS `8/8` · G `8/8`
 
 ## 🎯 Today's Slate (2026-12-31)
 
@@ -9,24 +9,24 @@
 
 | Game | Pick | Model | Best (Fee-Adj) | Edge |
 | :--- | :---: | :---: | :---: | :---: |
-| CAR@DET 1p | 🔥 **CAR** ✈️ | 73.7% (`-280`) | K-M 72¢ | `+1.3%` |
-| PIT@OTT 1p | 🔥 **OTT** | 65.4% (`-189`) | K-M 64¢ | `+1.0%` |
-| STL@VGK 2p | 🟢 **VGK** | 63.6% (`-175`) | K-M 58¢ | `+5.2%` |
-| NYR@DAL 8p | 🟢 **DAL** | 62.1% (`-164`) | K-M 57¢ | `+4.7%` |
-| MTL@T.B 1p | 🟡 **T.B** 🐶 | 57.3% (`-134`) | K-M 48¢ | `+8.8%` |
+| CAR@DET 1p | 🔥 **CAR** ✈️ | 73.7% (`-280`) | PU-M 72¢ | `+1.7%` |
+| PIT@OTT 1p | 🔥 **OTT** | 65.4% (`-189`) | PU-M 64¢ | `+1.4%` |
+| STL@VGK 2p | 🟢 **VGK** | 63.6% (`-175`) | PU-M 57¢ | `+6.6%` |
+| NYR@DAL 8p | 🟢 **DAL** | 62.1% (`-164`) | PU-M 57¢ | `+5.1%` |
+| MTL@T.B 1p | 🟡 **T.B** 🐶 | 57.3% (`-134`) | PU-M 48¢ | `+9.3%` |
 | COL@UTA 5p | 🟡 **COL** ✈️ | 55.5% (`-125`) | K-M 53¢ | `+2.1%` |
-| WPG@CGY 7p | 🟡 **WPG** ✈️ | 55.5% (`-125`) | K-M 55¢ | `+0.1%` |
-| WSH@CBJ 1p | 🪙 **WSH** ✈️ | 52.9% (`-112`) | K-M 51¢ | `+1.5%` |
+| WPG@CGY 7p | 🟡 **WPG** ✈️ | 55.5% (`-125`) | PU-M 55¢ | `+0.5%` |
+| WSH@CBJ 1p | 🪙 **WSH** ✈️ | 52.9% (`-112`) | PU-M 51¢ | `+1.9%` |
 
 ### 🥅 Goalies, Markets & Alerts
-- **CAR** *(CAR@DET)* — 🥅 `Kochetkov .911 @ Postava 🚨.937` · Poly `72¢` · Kal `72¢/73¢` · 📝 Paper `1.21%` K-M · 🚑 DET Out: *Arvidsson* · 🎯 DET Backup
-- **OTT** *(PIT@OTT)* — 🥅 `Silovs .873 @ Ullmark .928` · Poly `64¢` · Kal `64¢/65¢` · 📝 Paper `0.72%` K-M · 🚑 PIT Out: *Girard, Rakell*
-- **VGK** *(STL@VGK)* — 🥅 `Hofer .916 @ Hart .885` · Poly `58¢` · Kal `58¢/59¢` · 📝 Paper `3.00%` K-M
-- **DAL** *(NYR@DAL)* — 🥅 `Korpisalo 🚨.893 @ Oettinger .904` · Poly `57¢` · Kal `57¢/58¢` · 📝 Paper `2.77%` K-M · 🚑 DAL Out: *Robertson, Rantanen* · 🎯 NYR Backup
-- **T.B** *(MTL@T.B)* — 🥅 `Fowler .906 @ Vasilevskiy .897` · Poly `48¢` · Kal `48¢/49¢` · 📝 Paper `3.00%` K-M · 🚑 T.B Out: *Kucherov* | MTL Out: *Larkin, Guhle*
-- **COL** *(COL@UTA)* — 🥅 `Wedgewood 🚨.887✅ @ Vejmelka .884✅` · Kal `53¢/54¢` · 🚨 COL Backup
-- **WPG** *(WPG@CGY)* — 🥅 `Skinner .891⏳ @ Wolf .885` · Poly `56¢` · Kal `55¢/56¢` · 🚑 WPG Out: *Vilardi* | CGY Out: *Bahl*
-- **WSH** *(WSH@CBJ)* — 🥅 `Lindgren 🚨.849✅ @ Greaves 🚨.886` · Poly `52¢` · Kal `51¢/52¢` · 🚨 Both Backups · ⚠️ WSH B2B
+- **CAR** *(CAR@DET)* — 🥅 `Kochetkov .911 @ Postava 🚨.937` · PMUS `72¢/73¢` · Kal `72¢/73¢` · 📝 Paper `1.51%` PU-M · 🚑 DET Out: *Arvidsson* · 🎯 DET Backup
+- **OTT** *(PIT@OTT)* — 🥅 `Silovs .873 @ Ullmark .928` · PMUS `64¢/65¢` · Kal `64¢/65¢` · 📝 Paper `0.99%` PU-M · 🚑 PIT Out: *Girard, Rakell*
+- **VGK** *(STL@VGK)* — 🥅 `Hofer .916 @ Hart .885` · PMUS `57¢/58¢` · Kal `58¢/59¢` · 📝 Paper `3.00%` PU-M
+- **DAL** *(NYR@DAL)* — 🥅 `Korpisalo 🚨.893 @ Oettinger .904` · PMUS `57¢/58¢` · Kal `57¢/58¢` · 📝 Paper `2.99%` PU-M · 🚑 DAL Out: *Robertson, Rantanen* · 🎯 NYR Backup
+- **T.B** *(MTL@T.B)* — 🥅 `Fowler .906 @ Vasilevskiy .897` · PMUS `48¢/49¢` · Kal `48¢/49¢` · 📝 Paper `3.00%` PU-M · 🚑 T.B Out: *Kucherov* | MTL Out: *Larkin, Guhle*
+- **COL** *(COL@UTA)* — 🥅 `Wedgewood 🚨.887✅ @ Vejmelka .884✅` · PMUS `54¢/55¢` · Kal `53¢/54¢` · 🚨 COL Backup
+- **WPG** *(WPG@CGY)* — 🥅 `Skinner .891⏳ @ Wolf .885` · PMUS `55¢/56¢` · Kal `55¢/56¢` · 🚑 WPG Out: *Vilardi* | CGY Out: *Bahl*
+- **WSH** *(WSH@CBJ)* — 🥅 `Lindgren 🚨.849✅ @ Greaves 🚨.886` · PMUS `51¢/52¢` · Kal `51¢/52¢` · 🚨 Both Backups · ⚠️ WSH B2B
 
 ## 📊 v2 Record
 
@@ -61,7 +61,7 @@
 **System Health**
 - MoneyPuck: `32/32` live · max date `20261230` · stale: `None`
 - Goalie Key: `2026` · B2B: `NHL API` · Inj Feed: `OK` (`15` teams)
-- Today Matched: DK `8/8` · Kalshi `8/8` · Poly `7/8` · Goalies `8/8`
+- Today Matched: DK `8/8` · Kalshi `8/8` · PMUS `8/8` · Goalies `8/8`
 
 **Paper Quarter-Kelly Ledger (`MODE=PAPER`, Fee-Adjusted)**
 *Pending first settled paper tickets (5 open today).*
@@ -148,4 +148,4 @@
 </details>
 
 ---
-*`K-T`/`K-M` = Kalshi Taker/Maker (fee-adj) · `Poly` = read-only ref · Full log: [winner_settlements.csv](data/winner_settlements.csv)*
+*`K-T`/`K-M` = Kalshi Taker/Maker · `PU-T`/`PU-M` = Polymarket US (0% maker fee) · Full log: [winner_settlements.csv](data/winner_settlements.csv)*
