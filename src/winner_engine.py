@@ -226,6 +226,8 @@ def fetch_espn_odds(today_str):
                         "home_mkt_prob": round(phm / (pam + phm), 4),
                         "away_mkt_prob": round(pam / (pam + phm), 4)
                     }
+        else:
+            print(f"WARNING: ESPN Odds HTTP {r.status_code}.")
     except Exception as e:
         print(f"WARNING: ESPN Odds fetch failed ({e}).")
     return odds_map
@@ -233,10 +235,11 @@ def fetch_espn_odds(today_str):
 def fetch_kalshi_odds(today_date_obj):
     date_tag = today_date_obj.strftime("%y%b%d").upper()
     url = "https://api.elections.kalshi.com/trade-api/v2/events?series_ticker=KXNHLGAME&status=open&with_nested_markets=true&limit=200"
-    kal_map = {}
+    kal_map, spread_rej = {}, 0
     try:
         r = requests.get(url, headers={"User-Agent": UA, "Accept": "application/json"}, timeout=15)
         if r.status_code != 200:
+            print(f"WARNING: Kalshi HTTP {r.status_code}.")
             return kal_map
         for ev in r.json().get("events", []):
             etk = str(ev.get("event_ticker", ""))
@@ -252,7 +255,10 @@ def fetch_kalshi_odds(today_date_obj):
                     bid = float(m.get("yes_bid_dollars") or 0.0)
                     ask = float(m.get("yes_ask_dollars") or 0.0)
                     vol = float(m.get("volume_fp") or 0.0)
-                    if 0.01 <= bid <= ask <= 0.99 and (ask - bid) <= MAX_PM_SPREAD:
+                    if 0.01 <= bid <= ask <= 0.99:
+                        if (ask - bid) > MAX_PM_SPREAD:
+                            spread_rej += 1
+                            continue
                         mid = 0.5 * (bid + ask)
                         t_cost = min(0.995, ask + 0.07 * ask * (1.0 - ask))
                         m_cost = min(0.995, bid + 0.0175 * bid * (1.0 - bid))
@@ -270,6 +276,8 @@ def fetch_kalshi_odds(today_date_obj):
                     sides[tms[0]]["fair_prob"] = round(sides[tms[0]]["mid"] / msum, 4)
                     sides[tms[1]]["fair_prob"] = round(sides[tms[1]]["mid"] / msum, 4)
                 kal_map[frozenset(tms)] = sides
+        if not kal_map and spread_rej > 0:
+            print(f"WARNING: Kalshi rejected {spread_rej} markets with spread > {MAX_PM_SPREAD:.2f}.")
     except Exception as e:
         print(f"WARNING: Kalshi fetch failed ({e}).")
     return kal_map
@@ -278,10 +286,12 @@ def fetch_polymarket_us_odds(today_date_obj):
     # CFTC-regulated Polymarket US: Maker = $0.00 fee; Tier 1 retail Taker = 0.11 * p * (1 - p)
     d_str = today_date_obj.strftime("%Y-%m-%d")
     url = "https://gateway.polymarket.us/v2/leagues/nhl/events"
-    pmus_map = {}
+    pmus_map, spread_rej, bbo_err = {}, 0, 0
     try:
-        r = requests.get(url, headers={"User-Agent": UA, "Accept": "application/json"}, timeout=15)
+        sess = requests.Session()
+        r = sess.get(url, headers={"User-Agent": UA, "Accept": "application/json"}, timeout=15)
         if r.status_code != 200:
+            print(f"WARNING: Polymarket US events HTTP {r.status_code} (geo-block/rate-limit if non-US runner).")
             return pmus_map
         for ev in r.json().get("events", []):
             slug_ev = str(ev.get("slug", ""))
@@ -322,14 +332,18 @@ def fetch_polymarket_us_odds(today_date_obj):
                 mslug = m.get("slug")
                 if not mslug:
                     continue
-                rb = requests.get(f"https://gateway.polymarket.us/v1/markets/{mslug}/bbo", headers={"User-Agent": UA, "Accept": "application/json"}, timeout=10)
+                rb = sess.get(f"https://gateway.polymarket.us/v1/markets/{mslug}/bbo", headers={"User-Agent": UA, "Accept": "application/json"}, timeout=10)
                 if rb.status_code != 200:
+                    bbo_err += 1
                     continue
                 md = rb.json().get("marketData", {})
                 try:
                     l_bid = float((md.get("bestBid") or {}).get("value") or 0.0)
                     l_ask = float((md.get("bestAsk") or {}).get("value") or 0.0)
-                    if not (0.01 <= l_bid <= l_ask <= 0.99 and (l_ask - l_bid) <= MAX_PM_SPREAD):
+                    if not (0.01 <= l_bid <= l_ask <= 0.99):
+                        continue
+                    if (l_ask - l_bid) > MAX_PM_SPREAD:
+                        spread_rej += 1
                         continue
                     l_mid = 0.5 * (l_bid + l_ask)
                     s_bid = max(0.01, round(1.0 - l_ask, 4))
@@ -351,6 +365,8 @@ def fetch_polymarket_us_odds(today_date_obj):
                     break
                 except Exception:
                     continue
+        if not pmus_map and (spread_rej > 0 or bbo_err > 0):
+            print(f"WARNING: Polymarket US 0 matched (bbo_http_err={bbo_err}, spread_rejected={spread_rej}).")
     except Exception as e:
         print(f"WARNING: Polymarket US fetch failed ({e}).")
     return pmus_map
@@ -764,7 +780,7 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
                 gid_i = int(gid_raw)
                 existing_today_map[gid_i] = _rehydrate_pred_row(r)
                 if 'espn_cell' in r and pd.notna(r['espn_cell']) and str(r['espn_cell']) != "-":
-                    prev_odds[gid_i] = {k: r.get(k) for k in ('espn_cell', 'edge_cell', 'edge_vs_mkt')}
+                    prev_odds[gid_i] = {k: r.get(k) for k in ('predicted_winner', 'espn_cell', 'edge_cell', 'edge_vs_mkt')}
         except Exception:
             pass
 
@@ -796,6 +812,7 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         pick_st, opp_st = standings.get(pick), standings.get(opp)
         is_dog = 1 if (pick_st and opp_st and pick_st['pts_pct'] < opp_st['pts_pct']) else 0
         gi = dfo_goalies.get((a_mp, h_mp), {}) if pregame else {}
+        ex = existing_today_map.get(gid) if (pregame and gid in existing_today_map and existing_today_map[gid].get('predicted_winner') == pick) else None
 
         # Strict R2 guard: never query live market odds if game already started before first prediction
         dk = espn_odds.get((a_mp, h_mp), {}) if pregame else {}
@@ -803,12 +820,36 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
         dk_cost = (dk['home_raw_cost'] if is_h else dk['away_raw_cost']) if dk else None
         dk_ml = (dk['home_ml'] if is_h else dk['away_ml']) if dk else None
 
+        if pregame and dk_cost is None and ex and ex.get('espn_cell', '-') != "-":
+            dk_ml_ex = str(ex['espn_cell']).split()[0]
+            parsed_ml = _parse_american_odds(dk_ml_ex)
+            dk_cost = american_to_implied(parsed_ml)
+            if dk_cost is not None:
+                dk_cost = round(dk_cost, 4)
+                dk_ml = dk_ml_ex
+            if ex.get('edge_vs_mkt') is not None:
+                dk_fair = round(max(0.01, min(0.99, wp_round - float(ex['edge_vs_mkt']))), 4)
+
         kal_ev = kal_odds.get(frozenset((a_mp, h_mp)), {}) if pregame else {}
         kal_s = kal_ev.get(pick) if kal_ev else None
+        if pregame and not kal_odds and kal_s is None and ex and ex.get('kal_bid') is not None and ex.get('kal_ask') is not None:
+            kb, ka = float(ex['kal_bid']), float(ex['kal_ask'])
+            kal_s = {
+                "bid": kb, "ask": ka, "fair_prob": ex.get('kal_mid'),
+                "taker_cost": round(min(0.995, ka + 0.07 * ka * (1.0 - ka)), 4),
+                "maker_cost": round(min(0.995, kb + 0.0175 * kb * (1.0 - kb)), 4)
+            }
         kal_fair = kal_s.get('fair_prob') if kal_s else None
 
         pmus_ev = pmus_odds.get(frozenset((a_mp, h_mp)), {}) if pregame else {}
         pmus_s = pmus_ev.get(pick) if pmus_ev else None
+        if pregame and not pmus_odds and pmus_s is None and ex and ex.get('pmus_bid') is not None and ex.get('pmus_ask') is not None:
+            pb, pa = float(ex['pmus_bid']), float(ex['pmus_ask'])
+            pmus_s = {
+                "bid": pb, "ask": pa, "mid": ex.get('pmus_mid'),
+                "maker_cost": round(pb, 4),
+                "taker_cost": round(min(0.995, pa + 0.11 * pa * (1.0 - pa)), 4)
+            }
         pmus_mid = pmus_s.get('mid') if pmus_s else None
 
         fair_list = [x for x in (dk_fair, kal_fair, pmus_mid) if x is not None]
@@ -843,7 +884,7 @@ def predict_today(today_str, today_date_obj, standings, dfo_goalies, b2b_teams, 
             espn_cell = f"{dk_ml} ({dk_fair:.0%})"
             edge_v = round(wp_round - dk_fair, 4)
             edge_cell = f"{edge_v:+.1%}"
-        elif pregame and gid in prev_odds:
+        elif pregame and gid in prev_odds and prev_odds[gid].get('predicted_winner') == pick:
             espn_cell, edge_cell, edge_v = str(prev_odds[gid]['espn_cell']), str(prev_odds[gid]['edge_cell']), prev_odds[gid]['edge_vs_mkt']
         else:
             espn_cell, edge_cell, edge_v = "-", "-", None
