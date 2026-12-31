@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2.5)
 
-**Updated:** 2026-12-31 10:57 AM CT · 🟢 `32/32` · DK `8/8` · Kal `8/8` · PMUS `8/8` · G `8/8`
+**Updated:** 2026-12-31 2:44 PM CT · 🟢 `32/32` · DK `8/8` · Kal `8/8` · PMUS `8/8` · G `8/8`
 
 ## 🎯 Today's Slate (2026-12-31)
 
@@ -12,7 +12,7 @@
 | CAR@DET 1p | 🔥 **CAR** ✈️ | 73.7% (`-280`) | PU-M 71¢ | `+2.7%` |
 | PIT@OTT 1p | 🔥 **OTT** | 65.4% (`-189`) | PU-M 64¢ | `+1.4%` |
 | STL@VGK 2p | 🟢 **VGK** | 63.6% (`-175`) | PU-M 57¢ | `+6.6%` |
-| NYR@DAL 8p | 🟢 **DAL** | 62.1% (`-164`) | PU-M 56¢ | `+6.1%` |
+| NYR@DAL 8p | 🟢 **DAL** | 62.1% (`-164`) | K-M 54.4¢ | `+7.7%` |
 | MTL@T.B 1p | 🟡 **T.B** 🐶 | 57.3% (`-134`) | PU-M 47¢ | `+10.3%` |
 | COL@UTA 5p | 🟡 **COL** ✈️ | 55.5% (`-125`) | PU-M 54¢ | `+1.5%` |
 | WPG@CGY 7p | 🟡 **WPG** ✈️ | 55.5% (`-125`) | PU-M 55¢ | `+0.5%` |
@@ -22,10 +22,10 @@
 - **CAR** *(CAR@DET)* — 🥅 `Kochetkov .911 @ Postava 🚨.937` · PMUS `71¢/72¢` · Kal `72¢/73¢` · 📝 Paper `2.32%` PU-M · 🚑 DET Out: *Arvidsson* · 🎯 DET Backup
 - **OTT** *(PIT@OTT)* — 🥅 `Silovs .873 @ Ullmark .928` · PMUS `64¢/65¢` · Kal `64¢/65¢` · 📝 Paper `0.99%` PU-M · 🚑 PIT Out: *Rakell*
 - **VGK** *(STL@VGK)* — 🥅 `Hofer .916 @ Hart .885` · PMUS `57¢/58¢` · Kal `57¢/58¢` · 📝 Paper `3.00%` PU-M
-- **DAL** *(NYR@DAL)* — 🥅 `Korpisalo 🚨.893 @ DeSmith 🚨.873⏳` · PMUS `56¢/57¢` · Kal `56¢/57¢` · 🚑 DAL Out: *Robertson, Rantanen* · 🚨 Both Backups
+- **DAL** *(NYR@DAL)* — 🥅 `Korpisalo 🚨.893⏳ @ DeSmith 🚨.873✅` · PMUS `55¢/56¢` · Kal `54¢/55¢` · 🚑 DAL Out: *Robertson, Rantanen* · 🚨 Both Backups
 - **T.B** *(MTL@T.B)* — 🥅 `Fowler .906 @ Vasilevskiy .897` · PMUS `47¢/48¢` · Kal `47¢/48¢` · 📝 Paper `3.00%` PU-M · 🚑 T.B Out: *Kucherov* | MTL Out: *Larkin, Guhle*
 - **COL** *(COL@UTA)* — 🥅 `Wedgewood 🚨.887✅ @ Vejmelka .884✅` · PMUS `54¢/55¢` · Kal `54¢/55¢` · 🚨 COL Backup
-- **WPG** *(WPG@CGY)* — 🥅 `Skinner .891⏳ @ Wolf .885` · PMUS `55¢/56¢` · Kal `55¢/56¢` · 🚑 WPG Out: *Vilardi* | CGY Out: *Bahl*
+- **WPG** *(WPG@CGY)* — 🥅 `Skinner .891⏳ @ Wolf .885✅` · PMUS `55¢/56¢` · Kal `55¢/56¢` · 🚑 WPG Out: *Vilardi* | CGY Out: *Bahl*
 - **WSH** *(WSH@CBJ)* — 🥅 `Lindgren 🚨.849✅ @ Talbot .894✅` · PMUS `51¢/52¢` · Kal `51¢/52¢` · 🚨 WSH Backup · ⚠️ WSH B2B
 
 ## 📊 v2 Record
@@ -60,7 +60,7 @@
 
 **System Health**
 - MoneyPuck: `32/32` live · max date `20261230` · stale: `None`
-- Goalie Key: `2026` · B2B: `NHL API` · Inj Feed: `OK` (`15` teams)
+- Goalie Key: `2026` · B2B: `NHL API` · Inj Feed: `OK` (`16` teams)
 - Today Matched: DK `8/8` · Kalshi `8/8` · PMUS `8/8` · Goalies `8/8`
 
 **Paper Quarter-Kelly Ledger (`MODE=PAPER`, Fee-Adjusted)**
