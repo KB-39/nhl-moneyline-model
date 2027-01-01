@@ -1,6 +1,6 @@
 # 🏒 NHL Predictor (v2.5)
 
-**Updated:** 2027-01-01 11:07 AM CT · 🟢 `32/32` · DK `5/5` · Kal `5/5` · PMUS `5/5` · G `5/5`
+**Updated:** 2027-01-01 3:04 PM CT · 🟢 `32/32` · DK `5/5` · Kal `5/5` · PMUS `5/5` · G `5/5`
 
 ## 🎯 Today's Slate (2027-01-01)
 
@@ -9,14 +9,14 @@
 
 | Game | Pick | Model | Best (Fee-Adj) | Edge |
 | :--- | :---: | :---: | :---: | :---: |
-| MIN@PIT 5p | 🔥 **MIN** ✈️ | 67.1% (`-204`) | PU-M 67¢ | `+0.1%` |
+| MIN@PIT 5p | 🔥 **MIN** ✈️ | 67.1% (`-204`) | PU-M 68¢ | `-0.9%` |
 | N.J@ANA 3p | 🟢 **N.J** ✈️ | 63.3% (`-172`) | PU-M 56¢ | `+7.3%` |
 | BOS@CHI 2p | 🟡 **BOS** ✈️ | 59.5% (`-147`) | PU-M 55¢ | `+4.5%` |
 | FLA@NSH 1p | 🟡 **FLA** ✈️ | 58.3% (`-140`) | K-M 56.4¢ | `+1.8%` |
 | PHI@S.J 3p | 🪙 **PHI** 🐶 ✈️ | 50.1% (`-100`) | K-M 46.4¢ | `+3.7%` |
 
 ### 🥅 Goalies, Markets & Alerts
-- **MIN** *(MIN@PIT)* — 🥅 `Wallstedt .904✅ @ Murashov 🚨.888` · PMUS `67¢/68¢` · Kal `67¢/68¢` · 🚑 PIT Out: *Rakell* · 🎯 PIT Backup · 🔋 Rest
+- **MIN** *(MIN@PIT)* — 🥅 `Wallstedt .904✅ @ Murashov 🚨.888⏳` · PMUS `68¢/69¢` · Kal `68¢/69¢` · 🚑 PIT Out: *Malkin, Rakell* · 🎯 PIT Backup · 🔋 Rest
 - **N.J** *(N.J@ANA)* — 🥅 `Hellebuyck .901 @ Brossoit 🚨.870✅` · PMUS `56¢/57¢` · Kal `56¢/57¢` · 📝 Paper `3.00%` PU-M · 🚑 N.J Out: *Pesce* · 🎯 ANA Backup
 - **BOS** *(BOS@CHI)* — 🥅 `DiPietro 🚨.922 @ Knight .883` · PMUS `55¢/56¢` · Kal `55¢/56¢` · 🚑 BOS Out: *Borgen, Lindholm, Zadorov* | CHI Out: *Byram, Bedard* · 🚨 BOS Backup
 - **FLA** *(FLA@NSH)* — 🥅 `Schmid 🚨.889✅ @ Annunen 🚨.881` · PMUS `57¢/58¢` · Kal `56¢/57¢` · 🚨 Both Backups
@@ -57,7 +57,7 @@
 
 **System Health**
 - MoneyPuck: `32/32` live · max date `20261231` · stale: `None`
-- Goalie Key: `2026` · B2B: `NHL API` · Inj Feed: `OK` (`16` teams)
+- Goalie Key: `2026` · B2B: `NHL API` · Inj Feed: `OK` (`15` teams)
 - Today Matched: DK `5/5` · Kalshi `5/5` · PMUS `5/5` · Goalies `5/5`
 
 **Paper Quarter-Kelly Ledger (`MODE=PAPER`, Fee-Adjusted)**
