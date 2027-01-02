@@ -1,4 +1,4 @@
 # STATE
 Phase: v2.5 Live (DK + Kalshi + Polymarket US + Paper Kelly)
-Last Run: 2027-01-01 8:47 PM CT
-Status: Settled 0, Predicted 5, Kal 5/5, PMUS 5/5.
+Last Run: 2027-01-02 1:11 PM CT
+Status: Settled 5, Predicted 14, Kal 13/14, PMUS 9/14.
